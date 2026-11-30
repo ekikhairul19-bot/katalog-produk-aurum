@@ -10,7 +10,7 @@
    ========================================================================== */
 
 // WAJIB DIISI: Tempelkan URL Web App (/exec) dari Google Apps Script (Langkah 1) di bawah ini
-var AURUM_API_URL = 'TEMPEL_URL_WEB_APP_APPS_SCRIPT_EXEC_DISINI';
+var AURUM_API_URL = 'https://script.google.com/macros/s/AKfycbwGnutP8sGHGfvIlw5VOJle5Wr75egfwMd6IOFvIoEUg6sKNuDE4r8V3KS73S8-3DM/exec';
 
 // Nonaktifkan pemulihan posisi scroll otomatis browser agar halaman selalu mulai dari atas
 if ('scrollRestoration' in history) {
