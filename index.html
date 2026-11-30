@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AURUM PROJECT — Katalog Produk &amp; Layanan Digital</title>
+  <meta name="description" content="Interactive Showroom resmi AURUM PROJECT — Web App Operasional Bisnis, Template Produktivitas Google Workspace &amp; Undangan Digital Eksklusif.">
+  <meta name="theme-color" content="#0d2b1d">
+
+  <!-- Open Graph / Social Media Preview (WhatsApp, Instagram, TikTok) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AURUM PROJECT — Interactive Showroom &amp; Katalog Digital">
+  <meta property="og:description" content="Coba langsung live demo Web App operasional bisnis, template produktivitas, dan koleksi undangan digital eksklusif karya AURUM PROJECT.">
+  <meta property="og:image" content="https://placehold.co/1200x630/0d2b1d/facc15?text=AURUM+PROJECT+SHOWCASE">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="organic_lime">
+  <script>
+    /* Terapkan tema terakhir dari cache lokal agar tampil instan tanpa kedip */
+    (function() {
+      try {
+        var cachedTheme = localStorage.getItem('aurum_katalog_theme');
+        if (cachedTheme) {
+          document.body.setAttribute('data-theme', cachedTheme);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <div class="app-shell" id="appShell">
+    <!-- Custom Toast Notification -->
+    <div class="toast-msg" id="toastMsg">Notifikasi</div>
+
+    <!-- Pemutar Audio Kustom Tersembunyi (jika Admin memilih mode URL Audio Kustom) -->
+    <audio id="customBgAudioPlayer" loop preload="auto"></audio>
+
+    <!-- ======================================================================
+         1. HALAMAN UTAMA: KATALOG SHOWROOM PENGUNJUNG
+         ====================================================================== -->
+    <main class="view-container" id="homeView">
+      <!-- Top App Bar -->
+      <header class="top-bar">
+        <button type="button" class="circle-btn" aria-label="Menu Studio" onclick="openStudioSheet()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="15" y2="12"></line>
+            <line x1="4" y1="17" x2="18" y2="17"></line>
+          </svg>
+        </button>
+
+        <div class="brand-lockup" onclick="handleLogoSecretTap()" title="AURUM PROJECT">
+          <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+            <path d="M18 4L31 28H23.5L18 17.5L12.5 28H5L18 4Z" fill="#62734a"/>
+            <path d="M18 14L24.5 26H11.5L18 14Z" fill="#facc15"/>
+          </svg>
+          <div class="brand-text-wrap">
+            <span class="brand-name" id="headerStudioName">AURUM</span>
+            <span class="brand-sub">PROJECT</span>
+          </div>
+        </div>
+
+        <div class="top-bar-actions">
+          <button
+            type="button"
+            class="circle-btn music-toggle-btn"
+            id="musicToggleBtn"
+            aria-label="Putar atau Jeda Musik Latar"
+            title="Musik Latar Ambient"
+            onclick="toggleAmbientMusic()"
+          >
+            <span class="eq-bars" id="musicEqBars">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </span>
+          </button>
+
+          <!-- Tombol Pil + Custom di Pojok Kanan Atas (Selalu Terlihat Tanpa Scroll) -->
+          <button
+            type="button"
+            class="top-custom-pill-btn"
+            aria-label="Form Request Custom"
+            title="Ajukan Request Custom"
+            onclick="openDirectRequest()"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Custom</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Search Bar -->
+      <form class="search-row" onsubmit="event.preventDefault();">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#787e7a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Cari web app, undangan, atau template..."
+          oninput="handleSearchInput()"
+        >
+        <button type="button" id="filterToggleBtn" class="filter-trigger-btn" aria-label="Filter Kategori" onclick="cycleCategoryFilter()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+        </button>
+      </form>
+
+      <!-- Hero Promo Auto-Slider Banner (Tinggi Konstan Terkunci) -->
+      <section class="hero-banner" id="heroBannerSection">
+        <div class="hero-grid">
+          <div class="hero-content">
+            <div class="hero-badge" id="heroBadge">AURUM SHOWCASE</div>
+            <h1 class="hero-title" id="heroTitle">Sistem Digital &amp; Undangan Eksklusif</h1>
+            <p class="hero-desc" id="heroSub">Coba langsung live demo karya AURUM sebelum memesan.</p>
+            <button type="button" class="hero-cta-pill" onclick="handleHeroCta()">
+              <span id="heroCtaText">Ajukan Request</span>
+              <span class="hero-cta-arrow">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </span>
+            </button>
+          </div>
+          <div class="hero-visual">
+            <svg width="104" height="100" viewBox="0 0 110 104" fill="none">
+              <rect x="14" y="10" width="56" height="84" rx="12" fill="#ffffff" fill-opacity="0.96"/>
+              <rect x="20" y="18" width="44" height="18" rx="6" fill="#0d2b1d"/>
+              <circle cx="28" cy="27" r="4" fill="#facc15"/>
+              <rect x="36" y="24" width="22" height="3" rx="1.5" fill="#ffffff"/>
+              <rect x="36" y="29" width="14" height="2.5" rx="1.25" fill="#a3e635"/>
+              <rect x="20" y="42" width="20" height="20" rx="6" fill="#e9f4de"/>
+              <rect x="44" y="42" width="20" height="20" rx="6" fill="#f4f7f5"/>
+              <rect x="20" y="67" width="44" height="18" rx="6" fill="#62734a"/>
+              <rect x="54" y="28" width="46" height="62" rx="11" fill="#141815" stroke="#ffffff" stroke-width="2"/>
+              <rect x="61" y="36" width="32" height="12" rx="4" fill="#a3e635"/>
+              <rect x="61" y="53" width="32" height="6" rx="3" fill="#ffffff" fill-opacity="0.25"/>
+              <rect x="61" y="63" width="24" height="6" rx="3" fill="#ffffff" fill-opacity="0.25"/>
+              <rect x="61" y="75" width="32" height="8" rx="4" fill="#facc15"/>
+            </svg>
+          </div>
+        </div>
+        <div class="hero-dots">
+          <button type="button" class="hero-dot active" aria-label="Slide 1" onclick="manualSetHeroSlide(0)"></button>
+          <button type="button" class="hero-dot" aria-label="Slide 2" onclick="manualSetHeroSlide(1)"></button>
+          <button type="button" class="hero-dot" aria-label="Slide 3" onclick="manualSetHeroSlide(2)"></button>
+        </div>
+      </section>
+
+      <!-- Studio Credibility Trust Bar -->
+      <section class="studio-trust-strip" aria-label="Statistik Kepercayaan Studio">
+        <div class="studio-trust-pill">
+          <span class="trust-num">15+</span>
+          <span class="trust-lbl">Sistem &amp; Tema</span>
+        </div>
+        <div class="studio-trust-pill">
+          <span class="trust-num">500+</span>
+          <span class="trust-lbl">Pengguna Aktif</span>
+        </div>
+        <div class="studio-trust-pill">
+          <span class="trust-num">100%</span>
+          <span class="trust-lbl">Tanpa Langganan</span>
+        </div>
+      </section>
+
+      <!-- Kategori Karya -->
+      <div class="section-head">
+        <h2 class="section-title">Kategori Karya</h2>
+        <button type="button" class="section-link" onclick="selectCategory('Semua')">Lihat Semua</button>
+      </div>
+
+      <div class="cat-scroll" id="categoryRow">
+        <button type="button" class="cat-pill" data-cat="Produk Siap Pakai" onclick="selectCategory('Produk Siap Pakai')">
+          <span class="cat-pill-label">Produk Siap Pakai</span>
+          <span class="cat-pill-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </span>
+        </button>
+
+        <button type="button" class="cat-pill" data-cat="Web App Custom" onclick="selectCategory('Web App Custom')">
+          <span class="cat-pill-label">Web App Custom</span>
+          <span class="cat-pill-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+          </span>
+        </button>
+
+        <button type="button" class="cat-pill" data-cat="Undangan Digital" onclick="selectCategory('Undangan Digital')">
+          <span class="cat-pill-label">Undangan Digital</span>
+          <span class="cat-pill-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- Blok Penawaran Custom Request (Ditempatkan di Atas Etalase Agar Langsung Terlihat Tanpa Scroll) -->
+      <div class="custom-callout" id="customCalloutSection">
+        <div>
+          <h4>Punya Konsep Sistem Sendiri?</h4>
+          <p>Konsultasikan kebutuhan Web App bisnis atau tema undangan eksklusif langsung dengan tim AURUM.</p>
+        </div>
+        <button type="button" class="btn-gold-pill" onclick="openDirectRequest()">Isi Form</button>
+      </div>
+
+      <!-- Etalase Karya -->
+      <div class="section-head">
+        <h2 class="section-title" id="gridSectionTitle">Karya &amp; Templat</h2>
+        <button type="button" class="section-link" id="gridCountLabel" onclick="selectCategory('Semua')">Semua</button>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+
+      <div class="load-more-wrap" id="loadMoreWrap" style="display: none;">
+        <button type="button" class="btn-outline-pill" id="loadMoreBtn" onclick="loadMoreItems()">
+          Muat Karya Lainnya
+        </button>
+      </div>
+    </main>
+
+    <!-- ======================================================================
+         FLOATING BOTTOM NAVIGATION BAR (TERKUNCI DIAM SAAT SCROLL)
+         ====================================================================== -->
+    <div class="bottom-nav-wrap" id="bottomNavWrap">
+      <nav class="bottom-nav" aria-label="Navigasi Utama">
+        <button type="button" class="nav-item active" id="navHome" onclick="switchBottomTab('home')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>Katalog</span>
+        </button>
+
+        <button type="button" class="nav-item" id="navDemo" onclick="openDemoHubSheet()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span>Live Demo</span>
+        </button>
+
+        <button type="button" class="nav-item" id="navSaved" onclick="switchBottomTab('saved')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span>Tersimpan</span>
+        </button>
+
+        <button type="button" class="nav-item" id="navContact" onclick="openStudioSheet()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Kontak</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ======================================================================
+         2. LAYAR DETAIL KARYA (STICKY CHECKOUT BAR TERKUNCI DIAM)
+         ====================================================================== -->
+    <section class="detail-screen" id="detailScreen" aria-hidden="true">
+      <div class="detail-header">
+        <button type="button" class="circle-btn" aria-label="Kembali" onclick="closeDetail()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <span class="detail-header-title">Detail Karya</span>
+        <button type="button" class="circle-btn" aria-label="Salin Tautan Produk" title="Salin tautan langsung karya ini" onclick="copyCurrentItemDeepLink()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="detail-scroll" id="detailScrollBody">
+        <!-- Galeri Multi-Slide Interaktif (Format Persegi 1:1) -->
+        <div class="detail-hero-box" id="detailHeroBox">
+          <div class="detail-hero-img-wrap" id="detailMediaWrap"></div>
+          <div class="detail-dots" id="detailGalleryDots"></div>
+        </div>
+
+        <div class="detail-title-row">
+          <div>
+            <div class="detail-cat-label" id="detailCategory">Kategori</div>
+            <h2 class="detail-title" id="detailTitle">Judul Karya</h2>
+          </div>
+          <button type="button" class="circle-btn" id="detailWishBtn" aria-label="Simpan ke Favorit" onclick="toggleDetailWishlist()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Baris Social Proof Rating & Status Slot Pengerjaan -->
+        <div class="detail-badges-row">
+          <div class="social-proof-strip" id="detailRatingStrip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#facc15" stroke="#ca8a04" stroke-width="1.5">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span id="detailRatingText">4.9 / 5 • Terverifikasi AURUM</span>
+          </div>
+
+          <div class="slot-status-pill" id="detailSlotBadge" style="display: none;">
+            <span class="slot-dot-pulse"></span>
+            <span>Slot Pengerjaan Tersedia</span>
+          </div>
+        </div>
+
+        <!-- Kotak Kode Promo 1-Klik Salin (Opsional jika tersedia) -->
+        <div class="promo-code-card" id="detailPromoCodeBox" style="display: none;">
+          <div>
+            <div style="font-size: 10px; font-weight: 700; color: var(--text-muted);">KODE VOUCHER DISKON LYNK.ID</div>
+            <div style="font-size: 13.5px; font-weight: 800; color: var(--dark-pine); letter-spacing: 0.06em;" id="detailPromoCodeVal">AURUMHEMAT</div>
+          </div>
+          <button type="button" class="btn-copy-promo" onclick="copyCurrentPromoCode()">Salin Kode</button>
+        </div>
+
+        <!-- Interactive Color Switcher khusus Undangan Digital -->
+        <div class="color-swatch-card" id="detailColorSection" style="display: none;">
+          <div class="variant-label" style="margin-bottom: 6px;">Simulasi Nuansa Warna Tema</div>
+          <div class="color-swatches-row" id="detailColorSwatchesWrap"></div>
+        </div>
+
+        <!-- Studio Official & Tombol Coba Live Demo (Terproteksi Tanpa Tab Baru) -->
+        <div class="studio-demo-card">
+          <div class="studio-left">
+            <div class="studio-avatar">
+              <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
+                <path d="M18 4L31 28H23.5L18 17.5L12.5 28H5L18 4Z" fill="#62734a"/>
+                <path d="M18 14L24.5 26H11.5L18 14Z" fill="#facc15"/>
+              </svg>
+            </div>
+            <div>
+              <div class="studio-name-row">
+                <span>AURUM PROJECT</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#0d2b1d">
+                  <path d="M12 2l2.4 2.4 3.4-.5.5 3.4L20.7 9.7l-1.5 3 1.5 3-2.4 2.4-.5 3.4-3.4-.5L12 23.4l-2.4-2.4-3.4.5-.5-3.4L3.3 15.7l1.5-3-1.5-3 2.4-2.4.5-3.4 3.4.5L12 2zm-1.2 13.6l5.4-5.4-1.4-1.4-4 4-1.8-1.8-1.4 1.4 3.2 3.2z"/>
+                </svg>
+              </div>
+              <div class="studio-sub">Official Studio • Interactive Preview</div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-demo-dark" id="detailDemoBtn" onclick="openInAppDevicePreview()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>Coba Demo</span>
+          </button>
+        </div>
+
+        <!-- Kartu Perbandingan Paket dengan Badge "Paling Banyak Dipilih" -->
+        <div class="variant-label" id="variantSectionLabel">Pilih Paket / Opsi Layanan</div>
+        <div class="variant-cards-grid" id="variantCardsWrap"></div>
+
+        <!-- Problem-Solution Hook ("Cocok Untuk Kamu Jika...") -->
+        <div class="cocok-card" id="cocokCardWrap" style="display: none;">
+          <div class="cocok-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#689f38" stroke-width="2.4">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="6"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+            <span>Cocok Untuk Kamu Jika...</span>
+          </div>
+          <ul class="cocok-list" id="detailCocokList"></ul>
+        </div>
+
+        <!-- Deskripsi & Fitur Kunci -->
+        <div class="detail-desc-title">Deskripsi &amp; Fitur Utama</div>
+        <p class="detail-desc-text" id="detailDesc"></p>
+        <ul class="feature-list" id="detailFeatures"></ul>
+
+        <!-- Kutipan Ulasan Klien -->
+        <div class="review-card" id="reviewCardWrap" style="display: none;">
+          <p class="review-quote" id="detailReviewQuote"></p>
+          <div class="review-author" id="detailReviewAuthor"></div>
+        </div>
+
+        <!-- 3 Trust Badges (Risk Reversal) -->
+        <div class="trust-grid">
+          <div class="trust-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span class="trust-item-title">100% Privasi</span>
+            <span class="trust-item-sub">Google Drive Pribadi</span>
+          </div>
+          <div class="trust-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span class="trust-item-title">Sekali Bayar</span>
+            <span class="trust-item-sub">Tanpa Langganan</span>
+          </div>
+          <div class="trust-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span class="trust-item-title">Panduan &amp; WA</span>
+            <span class="trust-item-sub">Dibantu Sampai Bisa</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Checkout Bar (Terkunci Permanen di Bawah Layar Detail) -->
+      <div class="sticky-action-bar" id="stickyCheckoutBar">
+        <div class="price-block">
+          <div class="price-block-label" id="detailPriceLabel">Harga Resmi</div>
+          <span class="price-block-old" id="detailPriceOld"></span>
+          <span class="price-block-val" id="detailPriceVal">Rp 49.000</span>
+        </div>
+        <div class="cta-group-right">
+          <button type="button" class="btn-wa-round" aria-label="Tanya Produk via WhatsApp" title="Tanya dulu via WhatsApp" onclick="askProductViaWhatsApp()">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn-primary-checkout" id="detailPrimaryCta" onclick="executePrimaryAction()">
+            <span id="detailPrimaryCtaText">Dapatkan Sekarang</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. FULL-DIMENSION LIVE DEMO VIEWPORT (TERPROTEKSI TANPA TAB BARU + AUTOPLAY)
+         ====================================================================== -->
+    <section class="device-preview-screen" id="devicePreviewScreen" aria-hidden="true">
+      <div class="device-preview-top">
+        <button type="button" class="circle-btn" aria-label="Tutup Simulasi" onclick="closeInAppDevicePreview()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="preview-header-center">
+          <div class="preview-mode-badge">SIMULASI INTERAKTIF LIVE</div>
+          <div class="preview-header-title" id="devicePreviewTitle">Pratinjau Karya</div>
+        </div>
+
+        <div class="preview-viewport-switch" id="previewViewportSwitch">
+          <button type="button" class="vp-switch-btn active" id="btnVpMobile" onclick="setDemoViewportMode('mobile')" title="Ukuran Layar HP (390px)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+          </button>
+          <button type="button" class="vp-switch-btn" id="btnVpWide" onclick="setDemoViewportMode('wide')" title="Ukuran Layar Lebar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="device-frame-stage" id="deviceFrameStage">
+        <div class="preview-canvas-wrapper mode-mobile" id="previewCanvasWrapper">
+          <iframe
+            id="devicePreviewIframe"
+            class="preview-full-iframe"
+            title="Live Preview Karya AURUM"
+            allow="autoplay; fullscreen"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
+          ></iframe>
+
+          <div class="phone-fallback-overlay" id="deviceFallbackOverlay" style="display: none;">
+            <div style="width: 48px; height: 48px; border-radius: 16px; background: var(--organic-soft); color: var(--dark-pine); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <line x1="9" y1="3" x2="9" y2="21"></line>
+              </svg>
+            </div>
+            <div style="font-size: 14px; font-weight: 800; color: var(--dark-pine); margin-bottom: 6px;">Pratinjau Etalase Resmi AURUM</div>
+            <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5; max-width: 300px; margin-bottom: 16px;">
+              Simulasi produk ini ditampilkan melalui halaman etalase resmi agar seluruh fitur &amp; panduan dapat dilihat dengan lengkap.
+            </p>
+            <button type="button" class="btn-demo-dark" onclick="closeInAppDevicePreview(); executePrimaryAction();">
+              <span>Lihat di Etalase Resmi</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tanpa tombol Tab Baru agar link asli Web App tidak bocor -->
+      <div class="device-preview-bottom">
+        <button type="button" class="btn-outline-pill" onclick="reloadDevicePreviewFrame()" title="Muat ulang simulasi">
+          Muat Ulang
+        </button>
+        <button type="button" class="btn-primary-checkout" style="flex: 1; max-width: none;" onclick="closeInAppDevicePreview(); executePrimaryAction();">
+          <span id="devicePreviewCtaText">Gunakan Tema / Sistem Ini</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. PANEL ADMIN TERPROTEKSI PIN (TERSEMBUNYI DARI KLIEN & LEBIH RAPI)
+         ====================================================================== -->
+    <section class="admin-screen" id="adminScreen" aria-hidden="true">
+      <div class="admin-topbar">
+        <div>
+          <div class="admin-topbar-title">Admin Studio AURUM</div>
+          <div class="admin-topbar-sub">Kelola Karya, Tema, Musik &amp; Statistik</div>
+        </div>
+        <button type="button" class="admin-exit-btn" onclick="exitAdminPanel()">Keluar Admin</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab-btn active" id="admTabProducts" onclick="switchAdminTab('products')">Katalog</button>
+        <button type="button" class="admin-tab-btn" id="admTabSettings" onclick="switchAdminTab('settings')">Tampilan &amp; Audio</button>
+        <button type="button" class="admin-tab-btn" id="admTabStats" onclick="switchAdminTab('stats')">Statistik</button>
+      </div>
+
+      <div class="admin-scroll" id="adminScrollBody">
+        <!-- Ringkasan KPI Admin -->
+        <div class="admin-kpi-row">
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-val" id="admKpiProducts">0</div>
+            <div class="admin-kpi-lbl">Item Katalog</div>
+          </div>
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-val" id="admKpiDemos">0</div>
+            <div class="admin-kpi-lbl">Klik Demo</div>
+          </div>
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-val" id="admKpiOrders">0</div>
+            <div class="admin-kpi-lbl">Klik Order</div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 1: DAFTAR PRODUK & TEMA (DENGAN SEARCH & FILTER KATEGORI) -->
+        <div id="adminPaneProducts">
+          <button type="button" class="btn-admin-add" onclick="openAdminProductEditor(null)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Tambah Karya / Tema Baru</span>
+          </button>
+
+          <!-- Pencarian & Filter Cepat Admin -->
+          <div class="admin-filter-box">
+            <input
+              type="text"
+              id="adminSearchInput"
+              class="form-input"
+              placeholder="Cari nama produk atau tema di admin..."
+              oninput="renderAdminProductListOnly()"
+            >
+            <div class="admin-cat-chips" id="adminCatChips">
+              <button type="button" class="adm-chip active" data-acat="Semua" onclick="setAdminCategoryFilter('Semua')">Semua</button>
+              <button type="button" class="adm-chip" data-acat="Produk Siap Pakai" onclick="setAdminCategoryFilter('Produk Siap Pakai')">Siap Pakai</button>
+              <button type="button" class="adm-chip" data-acat="Web App Custom" onclick="setAdminCategoryFilter('Web App Custom')">Web App</button>
+              <button type="button" class="adm-chip" data-acat="Undangan Digital" onclick="setAdminCategoryFilter('Undangan Digital')">Undangan</button>
+            </div>
+          </div>
+
+          <div id="adminProductList"></div>
+        </div>
+
+        <!-- SUB-TAB 2: KUSTOMISASI TAMPILAN, MUSIK LATAR, BANNER MULTI-SLIDE & TAUTAN STUDIO -->
+        <div id="adminPaneSettings" style="display: none;">
+          <form id="adminSettingsForm" onsubmit="event.preventDefault(); saveAdminSettingsForm();">
+            <div class="admin-card-group">
+              <div class="admin-group-heading">1. Tema Visual &amp; Tata Letak Beranda</div>
+              <div class="form-group">
+                <label class="form-label">Preset Tema Warna Studio</label>
+                <select class="form-select" id="setTemaWarna">
+                  <option value="organic_lime">Organic Lime &amp; Dark Pine</option>
+                  <option value="classic_gold">Classic Gold &amp; Charcoal</option>
+                  <option value="soft_sand">Soft Sand &amp; Botanical</option>
+                </select>
+              </div>
+              <div class="admin-grid-2">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label">Tampilkan Hero Banner</label>
+                  <select class="form-select" id="setTampilHero">
+                    <option value="YA">Tampilkan</option>
+                    <option value="TIDAK">Sembunyikan</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label">Blok Custom Request</label>
+                  <select class="form-select" id="setTampilCallout">
+                    <option value="YA">Tampilkan</option>
+                    <option value="TIDAK">Sembunyikan</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-card-group">
+              <div class="admin-group-heading">2. Pengaturan Musik Latar &amp; Audio Studio</div>
+              <div class="admin-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Status Musik Latar</label>
+                  <select class="form-select" id="setMusikLatar">
+                    <option value="AKTIF">Aktif Otomatis</option>
+                    <option value="NONAKTIF">Nonaktif</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tingkat Volume</label>
+                  <select class="form-select" id="setMusikVolume" onchange="previewAdminAudioLiveUpdate()">
+                    <option value="35">Lembut (35%)</option>
+                    <option value="65" selected>Seimbang (65%)</option>
+                    <option value="90">Jelas (90%)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Gaya / Preset Musik Latar</label>
+                <select class="form-select" id="setMusikPreset" onchange="handleAdminAudioPresetChange()">
+                  <option value="luxury_lounge">Luxury Rhodes Lounge (Hangat &amp; Eksklusif)</option>
+                  <option value="fintech_pulse">Modern Fintech Pulse (Bersih &amp; Profesional)</option>
+                  <option value="serene_botanical">Serene Botanical (Organik &amp; Menenangkan)</option>
+                  <option value="custom_url">URL Audio Kustom (MP3 / Google Drive)</option>
+                </select>
+              </div>
+
+              <div class="form-group" id="adminCustomAudioGroup" style="display: none;">
+                <label class="form-label">Tautan File Audio (MP3 / Share Google Drive)</label>
+                <input
+                  type="url"
+                  class="form-input"
+                  id="setMusikCustomUrl"
+                  placeholder="https://drive.google.com/file/d/.../view"
+                >
+                <span class="form-hint">Pastikan file MP3/M4A di Google Drive sudah diatur ke "Siapa saja yang memiliki link".</span>
+              </div>
+
+              <button type="button" class="btn-admin-test-audio" id="btnTestAdminAudio" onclick="toggleAdminTestAudio()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span id="btnTestAdminAudioLabel">Tes Suara Audio Sekarang</span>
+              </button>
+            </div>
+
+            <div class="admin-card-group">
+              <div class="admin-group-heading">3. Teks Banner Utama (Slide 1)</div>
+              <div class="form-group">
+                <label class="form-label">Badge Kecil</label>
+                <input type="text" class="form-input" id="setHeroBadge">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Judul Slide 1</label>
+                <input type="text" class="form-input" id="setHeroJudul">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Subjudul Slide 1</label>
+                <input type="text" class="form-input" id="setHeroSub">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Teks Tombol Slide 1</label>
+                <input type="text" class="form-input" id="setHeroCta">
+              </div>
+            </div>
+
+            <div class="admin-card-group">
+              <div class="admin-group-heading">4. Teks Banner Otomatis (Slide 2 &amp; Slide 3)</div>
+              <div class="form-group">
+                <label class="form-label">Judul Slide 2</label>
+                <input type="text" class="form-input" id="setSlide2Judul">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Subjudul Slide 2</label>
+                <input type="text" class="form-input" id="setSlide2Sub">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Judul Slide 3</label>
+                <input type="text" class="form-input" id="setSlide3Judul">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Subjudul Slide 3</label>
+                <input type="text" class="form-input" id="setSlide3Sub">
+              </div>
+            </div>
+
+            <div class="admin-card-group">
+              <div class="admin-group-heading">5. Tautan Studio &amp; Keamanan Sandi</div>
+              <div class="form-group">
+                <label class="form-label">Tagline Studio</label>
+                <input type="text" class="form-input" id="setTagline">
+              </div>
+              <div class="form-group">
+                <label class="form-label">URL Form Request (Apps Script)</label>
+                <input type="url" class="form-input" id="setUrlForm">
+              </div>
+              <div class="form-group">
+                <label class="form-label">URL Etalase Utama Lynk.id</label>
+                <input type="url" class="form-input" id="setUrlLynk">
+              </div>
+              <div class="admin-grid-2">
+                <div class="form-group">
+                  <label class="form-label">WhatsApp CS (628...)</label>
+                  <input type="text" class="form-input" id="setWaCs">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Username Instagram</label>
+                  <input type="text" class="form-input" id="setIgUser">
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Ubah Sandi / PIN Admin (Opsional)</label>
+                <input type="password" class="form-input" id="setNewPin" placeholder="Kosongkan jika tidak ingin mengubah sandi">
+              </div>
+            </div>
+
+            <button type="submit" class="btn-admin-add" id="btnSaveSettings">Simpan Semua Pengaturan</button>
+          </form>
+        </div>
+
+        <!-- SUB-TAB 3: STATISTIK MINAT & LOG KLIK (TERSTRUKTUR RAPI) -->
+        <div id="adminPaneStats" style="display: none;">
+          <div class="admin-card-group" id="adminConversionSummaryCard">
+            <div class="admin-group-heading">Ringkasan Performa &amp; Konversi</div>
+            <div class="stat-summary-grid">
+              <div class="stat-mini-box">
+                <span class="stat-mini-num" id="statConvRate">0%</span>
+                <span class="stat-mini-lbl">Rasio Demo &rarr; Order</span>
+              </div>
+              <div class="stat-mini-box">
+                <span class="stat-mini-num" id="statWaCount">0</span>
+                <span class="stat-mini-lbl">Tanya via WA</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-card-group">
+            <div class="admin-group-heading">Peringkat Minat Karya</div>
+            <div id="adminTopProductsList"></div>
+          </div>
+
+          <div class="admin-card-group" style="margin-bottom: 0;">
+            <div class="admin-group-heading">Aktivitas Klik Terbaru</div>
+            <div id="adminRecentLogsList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. LAYAR EDITOR PRODUK ADMIN 3-TAB (RAPI, LEGA & STICKY SAVE BAR)
+         ====================================================================== -->
+    <section class="admin-editor-screen" id="adminEditorScreen" aria-hidden="true">
+      <div class="admin-editor-topbar">
+        <button type="button" class="circle-btn" aria-label="Batal Edit" onclick="closeAdminProductEditor()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <div style="flex: 1; min-width: 0; padding: 0 8px;">
+          <div style="font-size: 10px; font-weight: 800; color: var(--organic-lime-dark); letter-spacing: 0.06em;">EDITOR KATALOG STUDIO</div>
+          <div style="font-size: 14px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="adminEditorTitle">Tambah Karya Baru</div>
+        </div>
+        <span class="editor-id-pill" id="adminEditorIdBadge">BARU</span>
+      </div>
+
+      <!-- 3 Tab Editor Ringkas agar Form Tidak Menumpuk -->
+      <div class="admin-editor-tabs">
+        <button type="button" class="ed-tab-btn active" id="admEditTab1" onclick="switchAdminEditorTab(1)">1. Info &amp; Harga</button>
+        <button type="button" class="ed-tab-btn" id="admEditTab2" onclick="switchAdminEditorTab(2)">2. Paket &amp; Fitur</button>
+        <button type="button" class="ed-tab-btn" id="admEditTab3" onclick="switchAdminEditorTab(3)">3. Media &amp; Demo</button>
+      </div>
+
+      <form class="admin-editor-scroll" id="adminProductForm" onsubmit="event.preventDefault(); submitAdminProductForm();">
+        <input type="hidden" id="editProdId">
+
+        <!-- TAB 1: INFO DASAR, HARGA & DESKRIPSI -->
+        <div id="admEditPane1">
+          <div class="admin-card-group">
+            <div class="admin-group-heading">Identitas Karya &amp; Jalur Order</div>
+            <div class="form-group">
+              <label class="form-label">Nama Produk / Tema *</label>
+              <input type="text" class="form-input" id="editProdNama" required placeholder="Contoh: Ultimate Money Map">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Kategori Jalur *</label>
+              <select class="form-select" id="editProdKategori" onchange="handleAdminCategoryChange()">
+                <option value="Produk Siap Pakai">Produk Siap Pakai (Ke Lynk.id)</option>
+                <option value="Web App Custom">Web App Custom (Ke Form Request)</option>
+                <option value="Undangan Digital">Undangan Digital (Ke Form Request)</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Sub Label / Jenis Singkat</label>
+              <input type="text" class="form-input" id="editProdSubLabel" placeholder="Contoh: Web App Finansial Pribadi">
+            </div>
+          </div>
+
+          <div class="admin-card-group">
+            <div class="admin-group-heading">Harga, Kode Voucher &amp; Visibilitas</div>
+            <div class="admin-grid-2">
+              <div class="form-group">
+                <label class="form-label">Harga Tampil *</label>
+                <input type="text" class="form-input" id="editProdHarga" required placeholder="Rp 49.000">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Harga Coret</label>
+                <input type="text" class="form-input" id="editProdHargaCoret" placeholder="Rp 99.000">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Kode Voucher Promo (Opsional)</label>
+              <input type="text" class="form-input" id="editProdKodePromo" placeholder="Contoh: AURUM10 (Kosongkan jika tidak ada)">
+            </div>
+
+            <div class="admin-grid-3">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Badge Label</label>
+                <input type="text" class="form-input" id="editProdBadge" placeholder="POPULER">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Urutan</label>
+                <input type="number" class="form-input" id="editProdUrutan" value="1">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Status</label>
+                <select class="form-select" id="editProdStatus">
+                  <option value="Aktif">Aktif</option>
+                  <option value="Arsip">Arsip</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-card-group">
+            <div class="admin-group-heading">Penjelasan Produk / Tema</div>
+            <div class="form-group">
+              <label class="form-label">Deskripsi Singkat (Tampil di Kartu Depan)</label>
+              <textarea class="form-textarea" id="editProdDescSingkat" style="min-height: 56px;" placeholder="Ringkasan 1-2 kalimat..."></textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Deskripsi Lengkap (Tampil di Halaman Detail)</label>
+              <textarea class="form-textarea" id="editProdDescLengkap" placeholder="Penjelasan lengkap manfaat karya ini..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PAKET HARGA DINAMIS, WARNA TEMA & KEUNGGULAN -->
+        <div id="admEditPane2" style="display: none;">
+          <div class="admin-card-group">
+            <div class="builder-header-bar">
+              <div class="admin-group-heading" style="margin: 0;">Pilihan Paket &amp; Harga Dinamis</div>
+              <button type="button" class="btn-builder-add" onclick="addAdminVariantRow('', '', '', false)">+ Paket</button>
+            </div>
+            <div id="adminVariantBuilderList"></div>
+          </div>
+
+          <div class="admin-card-group" id="adminColorBuilderGroup">
+            <div class="builder-header-bar">
+              <div class="admin-group-heading" style="margin: 0;">Simulasi Nuansa Warna Tema</div>
+              <button type="button" class="btn-builder-add" onclick="addAdminColorRow('Sage Gold', '#62734a', '#facc15')">+ Warna</button>
+            </div>
+            <div id="adminColorBuilderList"></div>
+          </div>
+
+          <div class="admin-card-group">
+            <div class="builder-header-bar">
+              <div class="admin-group-heading" style="margin: 0;">Poin "Cocok Untuk Kamu Jika..."</div>
+              <button type="button" class="btn-builder-add" onclick="addAdminTextListRow('adminCocokBuilderList', 'Contoh: Gaji sering habis tanpa jejak...')">+ Poin</button>
+            </div>
+            <div id="adminCocokBuilderList"></div>
+          </div>
+
+          <div class="admin-card-group">
+            <div class="builder-header-bar">
+              <div class="admin-group-heading" style="margin: 0;">Daftar Fitur Utama</div>
+              <button type="button" class="btn-builder-add" onclick="addAdminTextListRow('adminFeatureBuilderList', 'Contoh: 100% Privasi di Google Drive')">+ Fitur</button>
+            </div>
+            <div id="adminFeatureBuilderList"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: GAMBAR (LIVE PREVIEW PERSEGI 1:1), LINK DEMO & TESTIMONI -->
+        <div id="admEditPane3" style="display: none;">
+          <div class="admin-card-group">
+            <div class="admin-group-heading">Gambar Sampul (Format Persegi 1:1) &amp; Galeri</div>
+            <div class="form-group">
+              <label class="form-label">URL Gambar Sampul Utama</label>
+              <input
+                type="url"
+                class="form-input"
+                id="editProdGambar"
+                placeholder="Tempel link gambar persegi atau link share Google Drive"
+                oninput="updateAdminCoverPreview()"
+              >
+              <span class="form-hint">Gunakan gambar rasio 1:1 (misal 800x800 px). Link Google Drive otomatis dikonversi.</span>
+            </div>
+
+            <!-- Live Thumbnail Preview Persegi 1:1 -->
+            <div class="admin-img-preview-box" id="editProdGambarPreviewWrap">
+              <img id="editProdGambarPreviewImg" src="https://placehold.co/600x600/e8efe9/0d2b1d?text=Pratinjau+Sampul+1:1" alt="Pratinjau Gambar Sampul">
+            </div>
+
+            <div class="builder-header-bar" style="margin-top: 12px;">
+              <label class="form-label" style="margin: 0;">Galeri Slide Tambahan</label>
+              <button type="button" class="btn-builder-add" onclick="addAdminTextListRow('adminGalleryBuilderList', 'https://...')">+ Slide</button>
+            </div>
+            <div id="adminGalleryBuilderList"></div>
+          </div>
+
+          <div class="admin-card-group">
+            <div class="admin-group-heading">Tautan Simulasi Demo &amp; Checkout</div>
+            <div class="form-group">
+              <label class="form-label">URL Live Demo / Simulasi</label>
+              <input type="url" class="form-input" id="editProdDemo" placeholder="https://...">
+              <span class="form-hint">Gunakan URL khusus versi demo sandbox agar tautan asli produk tetap terlindungi.</span>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">URL Tujuan Checkout Lynk.id (Khusus Produk Siap Pakai)</label>
+              <input type="url" class="form-input" id="editProdTujuan" placeholder="https://lynk.id/aurum__">
+            </div>
+          </div>
+
+          <div class="admin-card-group">
+            <div class="admin-group-heading">Rating &amp; Testimoni Klien</div>
+            <div class="form-group">
+              <label class="form-label">Badge Rating &amp; Jumlah Pengguna</label>
+              <input type="text" class="form-input" id="editProdRating" placeholder="4.9 / 5 • 120+ Pengguna">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Nama &amp; Profesi Klien</label>
+              <input type="text" class="form-input" id="editProdReviewerName" placeholder="Raka Pratama (Karyawan Swasta)">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Isi Kutipan Ulasan</label>
+              <textarea class="form-textarea" id="editProdReviewerText" style="min-height: 54px;" placeholder="Tampilannya bersih dan sangat membantu..."></textarea>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Sticky Save Bar di Bawah Layar Editor Admin -->
+      <div class="admin-editor-sticky-bar">
+        <button type="button" class="btn-modal-cancel" onclick="closeAdminProductEditor()">Batal</button>
+        <button type="button" class="btn-primary-checkout" style="flex: 1.8; max-width: none;" id="btnSubmitProduct" onclick="submitAdminProductForm()">
+          <span>Simpan Perubahan</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BOTTOM SHEET: PUSAT LIVE DEMO INTERAKTIF
+         ====================================================================== -->
+    <div class="sheet-backdrop" id="demoSheetBackdrop" onclick="closeSheets(event)">
+      <div class="bottom-sheet" onclick="event.stopPropagation();">
+        <div class="sheet-handle"></div>
+        <div class="section-head">
+          <h3 class="section-title">Coba Live Demo Karya AURUM</h3>
+          <button type="button" class="section-link" onclick="forceCloseSheets()">Tutup</button>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45;">
+          Pilih salah satu simulasi aktif di bawah ini untuk merasakan langsung antarmuka dan fitur buatan AURUM PROJECT.
+        </p>
+        <div id="demoHubList"></div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         BOTTOM SHEET: KONTAK & IDENTITAS STUDIO AURUM (TANPA JEJAK ADMIN)
+         ====================================================================== -->
+    <div class="sheet-backdrop" id="studioSheetBackdrop" onclick="closeSheets(event)">
+      <div class="bottom-sheet" onclick="event.stopPropagation();">
+        <div class="sheet-handle"></div>
+        <div class="section-head">
+          <h3 class="section-title">AURUM PROJECT Official</h3>
+          <button type="button" class="section-link" onclick="forceCloseSheets()">Tutup</button>
+        </div>
+        <p id="studioTaglineText" style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45;">
+          Web App Operasional Bisnis, Template Produktivitas &amp; Undangan Digital.
+        </p>
+
+        <div class="sheet-link-card" onclick="openDirectRequest()">
+          <div>
+            <div style="font-size: 13px; font-weight: 800;">Form Request Web App &amp; Undangan</div>
+            <div style="font-size: 11px; color: var(--text-muted);">Ajukan pemesanan custom &amp; konsultasi konsep</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </div>
+
+        <div class="sheet-link-card" onclick="openExternalLink('lynk')">
+          <div>
+            <div style="font-size: 13px; font-weight: 800;">Etalase Produk Siap Pakai (Lynk.id)</div>
+            <div style="font-size: 11px; color: var(--text-muted);">lynk.id/aurum__ • Akses instan seumur hidup</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </div>
+
+        <div class="sheet-link-card" onclick="openExternalLink('wa')">
+          <div>
+            <div style="font-size: 13px; font-weight: 800;">WhatsApp Customer Success</div>
+            <div style="font-size: 11px; color: var(--text-muted);">0822-3799-8997 • Bantuan cepat &amp; diskusi</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </div>
+
+        <div class="sheet-link-card" onclick="openExternalLink('ig')">
+          <div>
+            <div style="font-size: 13px; font-weight: 800;">Instagram Resmi AURUM</div>
+            <div style="font-size: 11px; color: var(--text-muted);">@_aurumproject__ • Portofolio &amp; edukasi</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         CENTER MODAL 1: VERIFIKASI SANDI ADMIN (TANPA PETUNJUK DEFAULT PIN)
+         ====================================================================== -->
+    <div class="center-modal-backdrop" id="adminPinModal" onclick="closeCenterModal('adminPinModal')">
+      <div class="center-modal-card" onclick="event.stopPropagation();">
+        <h3 style="font-size: 15.5px; font-weight: 800; color: var(--dark-pine); margin-bottom: 4px;">Akses Terbatas Studio</h3>
+        <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px;">
+          Masukkan sandi otorisasi pemilik untuk membuka dashboard pengelolaan katalog.
+        </p>
+        <form onsubmit="event.preventDefault(); submitAdminPin();">
+          <input
+            type="password"
+            id="adminPinInput"
+            class="form-input"
+            placeholder="Masukkan Sandi Otorisasi"
+            autocomplete="off"
+            style="text-align: center; font-size: 16px; letter-spacing: 0.25em; font-weight: 800;"
+            required
+          >
+          <div id="adminPinError" style="font-size: 11px; color: var(--danger); font-weight: 700; margin-top: 6px; display: none;"></div>
+          <div class="modal-btn-row">
+            <button type="button" class="btn-modal-cancel" onclick="closeCenterModal('adminPinModal')">Batal</button>
+            <button type="submit" class="btn-modal-confirm" id="btnVerifyPin">Verifikasi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         CENTER MODAL 2: KONFIRMASI HAPUS PRODUK ADMIN
+         ====================================================================== -->
+    <div class="center-modal-backdrop" id="deleteConfirmModal" onclick="closeCenterModal('deleteConfirmModal')">
+      <div class="center-modal-card" onclick="event.stopPropagation();">
+        <h3 style="font-size: 15px; font-weight: 800; color: var(--danger); margin-bottom: 6px;">Hapus Item Katalog?</h3>
+        <p style="font-size: 12px; color: var(--text-muted); line-height: 1.45;" id="deleteModalText">
+          Data karya yang dihapus tidak dapat dikembalikan. Jika hanya ingin menyembunyikan sementara, gunakan tombol Arsipkan.
+        </p>
+        <div class="modal-btn-row">
+          <button type="button" class="btn-modal-cancel" onclick="closeCenterModal('deleteConfirmModal')">Batal</button>
+          <button type="button" class="btn-modal-confirm" style="background: var(--danger);" onclick="confirmDeleteProduct()">Ya, Hapus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skrip Utama Frontend Statis (GitHub + Vercel) -->
+  <script src="app.js"></script>
+</body>
+</html>
