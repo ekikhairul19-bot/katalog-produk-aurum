@@ -1,12 +1,12 @@
 /* ==========================================================================
-AURUM PROJECT — DESIGN SYSTEM & ADAPTIVE STYLES (v4.1 GitHub + Vercel)
+AURUM PROJECT — DESIGN SYSTEM & ADAPTIVE STYLES (v4.2 GitHub + Vercel)
 File: style.css
 Deskripsi: Sistem visual Clean Luxury organik dengan 3 preset tema warna,
-tombol pil + Custom di bilah atas, grid produk simetris 50%:50%
-anti besar sebelah, gambar format persegi 1:1 penuh, ruang gulir
-bawah lega anti-terpotong bilah navigasi, equalizer musik latar,
-tinggi Hero Banner konstan, simulasi demo ukuran penuh, serta
-tata letak Admin 3-Tab.
+tombol pil + Custom di bilah atas, bar kategori 3-kolom utuh
+anti-terpotong, grid produk simetris 50%:50%, gambar rasio
+persegi 1:1 penuh, ruang gulir bawah lega (136px) & scrollbar
+desktop halus, tinggi Hero Banner konstan, simulasi demo ukuran
+penuh, serta tata letak Admin 3-Tab.
 ========================================================================== */
 
 /* 1. DESIGN TOKENS & PRESET TEMA STUDIO */
@@ -153,7 +153,7 @@ overflow-y: auto;
 overflow-x: hidden;
 overscroll-behavior-y: contain;
 overflow-anchor: none;
-padding: 14px 16px 124px 16px;
+padding: 12px 16px 136px 16px;
 scrollbar-width: none;
 }
 
@@ -161,12 +161,33 @@ scrollbar-width: none;
 display: none;
 }
 
+@media (min-width: 640px) {
+.view-container {
+scrollbar-width: thin;
+scrollbar-color: rgba(13, 43, 29, 0.22) transparent;
+}
+
+.view-container::-webkit-scrollbar {
+display: block;
+width: 5px;
+}
+
+.view-container::-webkit-scrollbar-track {
+background: transparent;
+}
+
+.view-container::-webkit-scrollbar-thumb {
+background: rgba(13, 43, 29, 0.22);
+border-radius: 999px;
+}
+}
+
 .top-bar {
 display: flex;
 align-items: center;
 justify-content: space-between;
 gap: 8px;
-margin-bottom: 12px;
+margin-bottom: 10px;
 }
 
 .circle-btn {
@@ -315,8 +336,8 @@ gap: 8px;
 background: var(--surface);
 border: 1px solid var(--border-soft);
 border-radius: 999px;
-padding: 5px 6px 5px 14px;
-margin-bottom: 14px;
+padding: 4px 6px 4px 14px;
+margin-bottom: 11px;
 box-shadow: 0 3px 10px rgba(13, 43, 29, 0.03);
 }
 
@@ -359,14 +380,14 @@ color: #ffffff;
 .hero-banner {
 position: relative;
 width: 100%;
-height: 174px;
-min-height: 174px;
-max-height: 174px;
+height: 158px;
+min-height: 158px;
+max-height: 158px;
 border-radius: 22px;
 background: linear-gradient(135deg, var(--hero-grad-start) 0%, var(--hero-grad-end) 100%);
 color: #ffffff;
-padding: 16px 18px 24px 18px;
-margin-bottom: 12px;
+padding: 14px 16px 22px 16px;
+margin-bottom: 10px;
 display: flex;
 flex-direction: column;
 justify-content: space-between;
@@ -408,19 +429,19 @@ align-items: flex-start;
 display: inline-block;
 background: rgba(13, 43, 29, 0.72);
 color: #ffffff;
-font-size: 9px;
+font-size: 8.5px;
 font-weight: 800;
 letter-spacing: 0.08em;
-padding: 4px 10px;
+padding: 3px 9px;
 border-radius: 999px;
-margin-bottom: 6px;
+margin-bottom: 5px;
 text-transform: uppercase;
 }
 
 .hero-title {
-font-size: 16px;
+font-size: 15.5px;
 font-weight: 800;
-line-height: 1.22;
+line-height: 1.2;
 margin-bottom: 4px;
 display: -webkit-box;
 -webkit-line-clamp: 2;
@@ -429,10 +450,10 @@ overflow: hidden;
 }
 
 .hero-desc {
-font-size: 11px;
-line-height: 1.38;
+font-size: 10.5px;
+line-height: 1.35;
 color: rgba(255, 255, 255, 0.92);
-margin-bottom: 10px;
+margin-bottom: 8px;
 display: -webkit-box;
 -webkit-line-clamp: 2;
 -webkit-box-orient: vertical;
@@ -447,17 +468,17 @@ background: var(--charcoal);
 color: #ffffff;
 border: none;
 border-radius: 999px;
-padding: 6px 6px 6px 13px;
+padding: 5px 5px 5px 12px;
 font-family: inherit;
-font-size: 11px;
+font-size: 10.5px;
 font-weight: 700;
 cursor: pointer;
 margin-top: auto;
 }
 
 .hero-cta-arrow {
-width: 22px;
-height: 22px;
+width: 20px;
+height: 20px;
 border-radius: 50%;
 background: rgba(255, 255, 255, 0.16);
 display: inline-flex;
@@ -474,7 +495,7 @@ justify-content: center;
 
 .hero-dots {
 position: absolute;
-bottom: 9px;
+bottom: 8px;
 left: 50%;
 transform: translateX(-50%);
 display: flex;
@@ -498,33 +519,33 @@ width: 18px;
 background: #ffffff;
 }
 
-/* 6. STUDIO TRUST BAR & KATEGORI */
+/* 6. STUDIO TRUST BAR & KATEGORI 3-KOLOM UTUH ANTI-TERPOTONG */
 .studio-trust-strip {
 display: grid;
 grid-template-columns: repeat(3, minmax(0, 1fr));
 gap: 8px;
-margin-bottom: 14px;
+margin-bottom: 11px;
 }
 
 .studio-trust-pill {
 background: var(--surface);
 border: 1px solid var(--border-soft);
 border-radius: 14px;
-padding: 8px 6px;
+padding: 6px 6px;
 text-align: center;
 min-width: 0;
 }
 
 .trust-num {
 display: block;
-font-size: 13px;
+font-size: 12.5px;
 font-weight: 800;
 color: var(--dark-pine);
 }
 
 .trust-lbl {
 display: block;
-font-size: 9.5px;
+font-size: 9px;
 font-weight: 600;
 color: var(--text-muted);
 margin-top: 1px;
@@ -534,11 +555,11 @@ margin-top: 1px;
 display: flex;
 align-items: center;
 justify-content: space-between;
-margin-bottom: 10px;
+margin-bottom: 8px;
 }
 
 .section-title {
-font-size: 14.5px;
+font-size: 14px;
 font-weight: 800;
 color: var(--text-main);
 }
@@ -554,45 +575,51 @@ cursor: pointer;
 }
 
 .cat-scroll {
-display: flex;
-gap: 8px;
-overflow-x: auto;
-padding-bottom: 4px;
-margin-bottom: 12px;
-scrollbar-width: none;
-}
-
-.cat-scroll::-webkit-scrollbar {
-display: none;
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 7px;
+margin-bottom: 11px;
+width: 100%;
 }
 
 .cat-pill {
-display: inline-flex;
+display: flex;
+flex-direction: column;
 align-items: center;
-gap: 8px;
+justify-content: center;
+text-align: center;
+gap: 5px;
 background: var(--surface);
 border: 1px solid var(--border-soft);
-border-radius: 999px;
-padding: 6px 8px 6px 13px;
+border-radius: 16px;
+padding: 9px 6px;
 font-family: inherit;
-font-size: 11.5px;
-font-weight: 700;
 color: var(--text-main);
-white-space: nowrap;
 cursor: pointer;
-flex-shrink: 0;
+min-width: 0;
+width: 100%;
 transition: all 0.18s ease;
 }
 
 .cat-pill-icon {
-width: 24px;
-height: 24px;
+width: 26px;
+height: 26px;
 border-radius: 50%;
 background: var(--surface-soft);
 color: var(--dark-pine);
 display: inline-flex;
 align-items: center;
 justify-content: center;
+flex-shrink: 0;
+}
+
+.cat-pill-label {
+display: block;
+font-size: 10.5px;
+font-weight: 700;
+line-height: 1.2;
+white-space: normal;
+word-break: break-word;
 }
 
 .cat-pill.active {
@@ -610,25 +637,25 @@ color: var(--gold-amber);
 .custom-callout {
 background: var(--dark-pine);
 color: #ffffff;
-border-radius: 20px;
-padding: 13px 15px;
+border-radius: 18px;
+padding: 11px 14px;
 display: flex;
 align-items: center;
 justify-content: space-between;
-gap: 12px;
-margin-bottom: 14px;
+gap: 10px;
+margin-bottom: 12px;
 box-shadow: 0 6px 18px rgba(13, 43, 29, 0.1);
 }
 
 .custom-callout h4 {
-font-size: 12.5px;
+font-size: 12px;
 font-weight: 800;
 margin-bottom: 2px;
 }
 
 .custom-callout p {
-font-size: 10.5px;
-line-height: 1.38;
+font-size: 10px;
+line-height: 1.35;
 color: rgba(255, 255, 255, 0.82);
 }
 
@@ -637,7 +664,7 @@ background: var(--gold-amber);
 color: var(--charcoal);
 border: none;
 border-radius: 999px;
-padding: 9px 15px;
+padding: 8px 14px;
 font-family: inherit;
 font-size: 11px;
 font-weight: 800;
