@@ -1,17 +1,17 @@
 /* ==========================================================================
-AURUM PROJECT — DESIGN SYSTEM & ADAPTIVE STYLES (v4.3 Full-Screen Fluid)
+AURUM PROJECT — DESIGN SYSTEM & ADAPTIVE STYLES (v4.4 Proportional)
 File: style.css
-Deskripsi: Sistem visual Clean Luxury organik tanpa batasan kotak sempit
-440px (tampil 100% penuh dari ujung ke ujung di HP dan melebar
-proporsional di laptop/PC), bilah atas 3-kolom simetris,
-Hero Banner lega tanpa pemotongan tinggi kaku, grid produk
-seimbang dengan tinggi kartu sejajar, serta Panel Admin 3-Tab.
+Deskripsi: Sistem visual Clean Luxury organik yang tampil 100% penuh ujung
+ke ujung di layar HP (< 600px) dan terpusat proporsional 520px
+di layar laptop/PC (tidak melar melebar atau terpotong ke kanan),
+bilah atas 3-kolom simetris, Hero Banner lega, serta grid produk
+2-kolom seimbang.
 ========================================================================== */
 
 /* 1. DESIGN TOKENS & PRESET TEMA STUDIO */
 :root,
 body[data-theme="organic_lime"] {
---bg-outer: #f4f7f5;
+--bg-outer: #e5ece8;
 --bg-app: #f4f7f5;
 --surface: #ffffff;
 --surface-soft: #edf2ee;
@@ -33,7 +33,7 @@ body[data-theme="organic_lime"] {
 }
 
 body[data-theme="classic_gold"] {
---bg-outer: #f7f6f2;
+--bg-outer: #e6e4df;
 --bg-app: #f7f6f2;
 --surface: #ffffff;
 --surface-soft: #efede7;
@@ -55,7 +55,7 @@ body[data-theme="classic_gold"] {
 }
 
 body[data-theme="soft_sand"] {
---bg-outer: #f6f7f4;
+--bg-outer: #e7e9e4;
 --bg-app: #f6f7f4;
 --surface: #ffffff;
 --surface-soft: #ecefe9;
@@ -76,9 +76,10 @@ body[data-theme="soft_sand"] {
 --hero-grad-end: #3d5442;
 }
 
-/* 2. RESET & LAYAR PENUH TANPA PEMBATASAN KOTAK SEMPIT */
-
-{
+/* 2. RESET & KONTAINER RESPONSIF (100% PENUH DI HP, PROPORSIONAL 520px DI LAPTOP) */
+*,
+*::before,
+*::after {
 box-sizing: border-box;
 margin: 0;
 padding: 0;
@@ -102,17 +103,34 @@ width: 100%;
 max-width: 100%;
 height: 100%;
 height: 100dvh;
-margin: 0;
+margin: 0 auto;
 background-color: var(--bg-app);
 position: relative;
 display: flex;
 flex-direction: column;
 overflow: hidden;
+transition: max-width 0.25s ease;
+}
+
+@media (min-width: 600px) {
+html,
+body {
+background-color: var(--bg-outer);
+}
+
+.app-shell {
+max-width: 520px;
+box-shadow: 0 0 40px rgba(13, 43, 29, 0.08);
+}
+
+.app-shell.wide-preview-active {
+max-width: 960px;
+}
 }
 
 /* Toast Notification */
 .toast-msg {
-position: fixed;
+position: absolute;
 top: 66px;
 left: 50%;
 transform: translate(-50%, -14px);
@@ -142,11 +160,12 @@ transform: translate(-50%, 0);
 .view-container {
 flex: 1;
 width: 100%;
+min-width: 0;
 overflow-y: auto;
 overflow-x: hidden;
 overscroll-behavior-y: contain;
 overflow-anchor: none;
-padding: 14px 16px calc(120px + env(safe-area-inset-bottom, 0px)) 16px;
+padding: 14px 16px calc(116px + env(safe-area-inset-bottom, 0px)) 16px;
 scrollbar-width: none;
 }
 
@@ -154,16 +173,15 @@ scrollbar-width: none;
 display: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 600px) {
 .view-container {
-padding: 20px max(24px, calc((100vw - 1040px) / 2)) 124px max(24px, calc((100vw - 1040px) / 2));
 scrollbar-width: thin;
-scrollbar-color: rgba(13, 43, 29, 0.22) transparent;
+scrollbar-color: rgba(13, 43, 29, 0.2) transparent;
 }
 
 .view-container::-webkit-scrollbar {
 display: block;
-width: 6px;
+width: 5px;
 }
 
 .view-container::-webkit-scrollbar-track {
@@ -171,7 +189,7 @@ background: transparent;
 }
 
 .view-container::-webkit-scrollbar-thumb {
-background: rgba(13, 43, 29, 0.22);
+background: rgba(13, 43, 29, 0.2);
 border-radius: 999px;
 }
 }
@@ -405,7 +423,7 @@ background: var(--dark-pine);
 color: #ffffff;
 }
 
-/* 5. HERO BANNER (LEGA TANPA BATAS MAX-HEIGHT KAKU & SIMETRIS KIRI-KANAN) */
+/* 5. HERO BANNER (SIMETRIS KIRI-KANAN & LEGA TANPA TERPOTONG) */
 .hero-banner {
 position: relative;
 width: 100%;
@@ -415,20 +433,13 @@ min-height: 176px;
 border-radius: 22px;
 background: linear-gradient(135deg, var(--hero-grad-start) 0%, var(--hero-grad-end) 100%);
 color: #ffffff;
-padding: 16px 18px 28px 18px;
+padding: 16px 18px 26px 18px;
 margin-bottom: 12px;
 display: flex;
 flex-direction: column;
 justify-content: space-between;
 overflow: hidden;
 box-shadow: 0 10px 24px rgba(13, 43, 29, 0.14);
-}
-
-@media (min-width: 768px) {
-.hero-banner {
-min-height: 192px;
-padding: 22px 26px 32px 26px;
-}
 }
 
 .hero-banner::after {
@@ -447,7 +458,7 @@ pointer-events: none;
 display: flex;
 align-items: center;
 justify-content: space-between;
-gap: 12px;
+gap: 10px;
 width: 100%;
 min-width: 0;
 position: relative;
@@ -483,25 +494,12 @@ margin-bottom: 5px;
 word-break: break-word;
 }
 
-@media (min-width: 768px) {
-.hero-title {
-font-size: 20px;
-}
-}
-
 .hero-desc {
 font-size: 11px;
-line-height: 1.42;
+line-height: 1.4;
 color: rgba(255, 255, 255, 0.92);
-margin-bottom: 12px;
+margin-bottom: 11px;
 word-break: break-word;
-}
-
-@media (min-width: 768px) {
-.hero-desc {
-font-size: 13px;
-max-width: 540px;
-}
 }
 
 .hero-cta-pill {
@@ -542,12 +540,6 @@ height: auto;
 display: block;
 }
 
-@media (min-width: 768px) {
-.hero-visual svg {
-width: 116px;
-}
-}
-
 .hero-dots {
 position: absolute;
 bottom: 9px;
@@ -580,7 +572,7 @@ display: grid;
 grid-template-columns: repeat(3, minmax(0, 1fr));
 gap: 8px;
 width: 100%;
-margin-bottom: 13px;
+margin-bottom: 12px;
 }
 
 .studio-trust-pill {
@@ -612,7 +604,7 @@ display: flex;
 align-items: center;
 justify-content: space-between;
 width: 100%;
-margin-bottom: 9px;
+margin-bottom: 8px;
 }
 
 .section-title {
@@ -650,7 +642,7 @@ gap: 6px;
 background: var(--surface);
 border: 1px solid var(--border-soft);
 border-radius: 16px;
-padding: 10px 8px;
+padding: 9px 6px;
 font-family: inherit;
 color: var(--text-main);
 cursor: pointer;
@@ -659,17 +651,9 @@ width: 100%;
 transition: all 0.18s ease;
 }
 
-@media (min-width: 640px) {
-.cat-pill {
-flex-direction: row;
-padding: 11px 14px;
-gap: 10px;
-}
-}
-
 .cat-pill-icon {
-width: 28px;
-height: 28px;
+width: 26px;
+height: 26px;
 border-radius: 50%;
 background: var(--surface-soft);
 color: var(--dark-pine);
@@ -681,7 +665,7 @@ flex-shrink: 0;
 
 .cat-pill-label {
 display: block;
-font-size: 11px;
+font-size: 10.5px;
 font-weight: 700;
 line-height: 1.22;
 white-space: normal;
@@ -705,11 +689,11 @@ width: 100%;
 background: var(--dark-pine);
 color: #ffffff;
 border-radius: 18px;
-padding: 12px 15px;
+padding: 12px 14px;
 display: flex;
 align-items: center;
 justify-content: space-between;
-gap: 12px;
+gap: 10px;
 margin-bottom: 14px;
 box-shadow: 0 6px 18px rgba(13, 43, 29, 0.1);
 }
@@ -731,7 +715,7 @@ background: var(--gold-amber);
 color: var(--charcoal);
 border: none;
 border-radius: 999px;
-padding: 9px 15px;
+padding: 9px 14px;
 font-family: inherit;
 font-size: 11px;
 font-weight: 800;
@@ -740,7 +724,7 @@ cursor: pointer;
 flex-shrink: 0;
 }
 
-/* 7. PRODUCT GRID & KARTU PRODUK (SEIMBANG & RESPONSIF SEMUA LAYAR) */
+/* 7. PRODUCT GRID & KARTU PRODUK (PRESISI 50%:50% SIMETRIS & GAMBAR 1:1) */
 .product-grid {
 display: grid;
 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -750,24 +734,10 @@ margin-bottom: 16px;
 width: 100%;
 }
 
-@media (min-width: 640px) {
-.product-grid {
-grid-template-columns: repeat(3, minmax(0, 1fr));
-gap: 14px;
-}
-}
-
-@media (min-width: 960px) {
-.product-grid {
-grid-template-columns: repeat(4, minmax(0, 1fr));
-gap: 16px;
-}
-}
-
 .skeleton-card {
 width: 100%;
 min-width: 0;
-height: 250px;
+height: 245px;
 border-radius: 20px;
 background: linear-gradient(90deg, var(--surface) 25%, var(--surface-soft) 50%, var(--surface) 75%);
 background-size: 200% 100%;
@@ -978,9 +948,9 @@ border-radius: 999px;
 cursor: pointer;
 }
 
-/* 8. FLOATING BOTTOM NAVIGATION BAR (PENUH DI HP, PROPORSIONAL DI DESKTOP) */
+/* 8. FLOATING BOTTOM NAVIGATION BAR (TERKUNCI DIAM DI DALAM WADAH UTAMA) */
 .bottom-nav-wrap {
-position: fixed;
+position: absolute;
 left: 0;
 right: 0;
 bottom: 0;
@@ -993,8 +963,6 @@ pointer-events: none;
 .bottom-nav {
 pointer-events: auto;
 width: 100%;
-max-width: 460px;
-margin: 0 auto;
 background: var(--surface);
 border: 1px solid var(--border-soft);
 border-radius: 999px;
@@ -1038,7 +1006,7 @@ display: inline;
 
 /* 9. LAYAR DETAIL KARYA & STICKY CHECKOUT BAR TERKUNCI DIAM */
 .detail-screen {
-position: fixed;
+position: absolute;
 inset: 0;
 background: var(--bg-app);
 z-index: 50;
@@ -1063,12 +1031,6 @@ border-bottom: 1px solid var(--border-soft);
 flex-shrink: 0;
 }
 
-@media (min-width: 768px) {
-.detail-header {
-padding: 12px max(24px, calc((100vw - 680px) / 2));
-}
-}
-
 .detail-header-title {
 font-size: 14px;
 font-weight: 800;
@@ -1082,12 +1044,6 @@ overflow-x: hidden;
 overscroll-behavior-y: contain;
 padding: 14px 16px 28px 16px;
 scrollbar-width: none;
-}
-
-@media (min-width: 768px) {
-.detail-scroll {
-padding: 20px max(24px, calc((100vw - 680px) / 2)) 32px max(24px, calc((100vw - 680px) / 2));
-}
 }
 
 .detail-scroll::-webkit-scrollbar {
@@ -1105,8 +1061,6 @@ box-shadow: var(--shadow-card);
 
 .detail-hero-img-wrap {
 width: 100%;
-max-width: 440px;
-margin: 0 auto;
 aspect-ratio: 1 / 1;
 border-radius: 16px;
 overflow: hidden;
@@ -1544,12 +1498,6 @@ gap: 10px;
 z-index: 5;
 }
 
-@media (min-width: 768px) {
-.sticky-action-bar {
-padding: 12px max(24px, calc((100vw - 680px) / 2)) 14px max(24px, calc((100vw - 680px) / 2));
-}
-}
-
 .price-block-label {
 font-size: 10px;
 font-weight: 700;
@@ -1615,7 +1563,7 @@ box-shadow: 0 8px 18px rgba(104, 159, 56, 0.28);
 
 /* 10. LAYAR SIMULASI DEMO FULL-DIMENSION */
 .device-preview-screen {
-position: fixed;
+position: absolute;
 inset: 0;
 background: var(--bg-app);
 z-index: 70;
@@ -1702,7 +1650,7 @@ padding: 0;
 
 @media (min-width: 481px) {
 .device-frame-stage {
-padding: 12px;
+padding: 10px;
 }
 }
 
@@ -1726,7 +1674,6 @@ border: 1px solid var(--border-soft);
 
 .preview-canvas-wrapper.mode-wide {
 width: 100%;
-max-width: 1120px;
 border-radius: 14px;
 border: 1px solid var(--border-soft);
 }
@@ -1762,16 +1709,10 @@ align-items: center;
 gap: 10px;
 }
 
-@media (min-width: 768px) {
-.device-preview-bottom {
-padding: 10px max(24px, calc((100vw - 680px) / 2)) 13px max(24px, calc((100vw - 680px) / 2));
-}
-}
-
 /* 11. PANEL ADMIN TERPROTEKSI PIN & EDITOR 3-TAB */
 .admin-screen,
 .admin-editor-screen {
-position: fixed;
+position: absolute;
 inset: 0;
 background: var(--bg-app);
 z-index: 80;
@@ -1800,12 +1741,6 @@ align-items: center;
 justify-content: space-between;
 gap: 10px;
 flex-shrink: 0;
-}
-
-@media (min-width: 768px) {
-.admin-topbar {
-padding: 13px max(24px, calc((100vw - 720px) / 2));
-}
 }
 
 .admin-topbar-title {
@@ -1839,13 +1774,6 @@ border-bottom: 1px solid var(--border-soft);
 flex-shrink: 0;
 }
 
-@media (min-width: 768px) {
-.admin-tabs,
-.admin-editor-tabs {
-padding: 0 max(24px, calc((100vw - 720px) / 2));
-}
-}
-
 .admin-tab-btn,
 .ed-tab-btn {
 border: none;
@@ -1873,13 +1801,6 @@ overflow-y: auto;
 overflow-x: hidden;
 overscroll-behavior-y: contain;
 padding: 14px 16px 26px 16px;
-}
-
-@media (min-width: 768px) {
-.admin-scroll,
-.admin-editor-scroll {
-padding: 20px max(24px, calc((100vw - 720px) / 2)) 32px max(24px, calc((100vw - 720px) / 2));
-}
 }
 
 .admin-kpi-row {
@@ -2151,12 +2072,6 @@ border-bottom: 1px solid var(--border-soft);
 flex-shrink: 0;
 }
 
-@media (min-width: 768px) {
-.admin-editor-topbar {
-padding: 11px max(24px, calc((100vw - 720px) / 2));
-}
-}
-
 .editor-id-pill {
 background: var(--organic-soft);
 color: var(--dark-pine);
@@ -2241,12 +2156,6 @@ padding: 11px 16px calc(14px + env(safe-area-inset-bottom, 0px)) 16px;
 display: flex;
 align-items: center;
 gap: 10px;
-}
-
-@media (min-width: 768px) {
-.admin-editor-sticky-bar {
-padding: 11px max(24px, calc((100vw - 720px) / 2)) 14px max(24px, calc((100vw - 720px) / 2));
-}
 }
 
 /* 12. STATISTIK ADMIN RAPI */
@@ -2335,13 +2244,12 @@ font-size: 11px;
 
 /* 13. BOTTOM SHEETS & CENTER MODALS */
 .sheet-backdrop {
-position: fixed;
+position: absolute;
 inset: 0;
 background: rgba(13, 43, 29, 0.45);
 z-index: 60;
 display: flex;
 align-items: flex-end;
-justify-content: center;
 opacity: 0;
 pointer-events: none;
 transition: opacity 0.22s ease;
@@ -2354,7 +2262,6 @@ pointer-events: auto;
 
 .bottom-sheet {
 width: 100%;
-max-width: 540px;
 max-height: 78dvh;
 overflow-y: auto;
 background: var(--surface);
@@ -2390,7 +2297,7 @@ cursor: pointer;
 }
 
 .center-modal-backdrop {
-position: fixed;
+position: absolute;
 inset: 0;
 background: rgba(13, 43, 29, 0.52);
 z-index: 120;
@@ -2410,7 +2317,7 @@ pointer-events: auto;
 
 .center-modal-card {
 width: 100%;
-max-width: 360px;
+max-width: 340px;
 background: var(--surface);
 border-radius: 22px;
 padding: 18px;
