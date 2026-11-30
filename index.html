@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>AURUM PROJECT — Katalog Produk &amp; Layanan Digital</title>
   <meta name="description" content="Interactive Showroom resmi AURUM PROJECT — Web App Operasional Bisnis, Template Produktivitas Google Workspace &amp; Undangan Digital Eksklusif.">
   <meta name="theme-color" content="#0d2b1d">
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4.2">
+  <link rel="stylesheet" href="style.css?v=4.3">
 </head>
 <body data-theme="organic_lime">
   <script>
@@ -42,15 +42,17 @@
          1. HALAMAN UTAMA: KATALOG SHOWROOM PENGUNJUNG
          ====================================================================== -->
     <main class="view-container" id="homeView">
-      <!-- Top App Bar -->
+      <!-- Top App Bar (3 Kolom Simetris agar Logo AURUM Tepat di Tengah) -->
       <header class="top-bar">
-        <button type="button" class="circle-btn" aria-label="Menu Studio" onclick="openStudioSheet()">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <line x1="4" y1="7" x2="20" y2="7"></line>
-            <line x1="4" y1="12" x2="15" y2="12"></line>
-            <line x1="4" y1="17" x2="18" y2="17"></line>
-          </svg>
-        </button>
+        <div class="top-bar-left">
+          <button type="button" class="circle-btn" aria-label="Menu Studio" onclick="openStudioSheet()">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="15" y2="12"></line>
+              <line x1="4" y1="17" x2="18" y2="17"></line>
+            </svg>
+          </button>
+        </div>
 
         <div class="brand-lockup" onclick="handleLogoSecretTap()" title="AURUM PROJECT">
           <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
@@ -79,7 +81,7 @@
             </span>
           </button>
 
-          <!-- Tombol Pil + Custom di Pojok Kanan Atas (Selalu Terlihat Tanpa Scroll) -->
+          <!-- Tombol Pil + Custom di Pojok Kanan Atas -->
           <button
             type="button"
             class="top-custom-pill-btn"
@@ -124,7 +126,7 @@
         </button>
       </form>
 
-      <!-- Hero Promo Auto-Slider Banner (Tinggi Konstan Terkunci) -->
+      <!-- Hero Promo Auto-Slider Banner (Tanpa Pembatas Tinggi Kaku agar Tidak Terpotong) -->
       <section class="hero-banner" id="heroBannerSection">
         <div class="hero-grid">
           <div class="hero-content">
@@ -142,7 +144,7 @@
             </button>
           </div>
           <div class="hero-visual">
-            <svg width="104" height="100" viewBox="0 0 110 104" fill="none">
+            <svg width="96" height="92" viewBox="0 0 110 104" fill="none">
               <rect x="14" y="10" width="56" height="84" rx="12" fill="#ffffff" fill-opacity="0.96"/>
               <rect x="20" y="18" width="44" height="18" rx="6" fill="#0d2b1d"/>
               <circle cx="28" cy="27" r="4" fill="#facc15"/>
@@ -220,7 +222,7 @@
         </button>
       </div>
 
-      <!-- Blok Penawaran Custom Request (Ditempatkan di Atas Etalase Agar Langsung Terlihat Tanpa Scroll) -->
+      <!-- Blok Penawaran Custom Request -->
       <div class="custom-callout" id="customCalloutSection">
         <div>
           <h4>Punya Konsep Sistem Sendiri?</h4>
@@ -352,7 +354,7 @@
           <div class="color-swatches-row" id="detailColorSwatchesWrap"></div>
         </div>
 
-        <!-- Studio Official & Tombol Coba Live Demo (Terproteksi Tanpa Tab Baru) -->
+        <!-- Studio Official & Tombol Coba Live Demo -->
         <div class="studio-demo-card">
           <div class="studio-left">
             <div class="studio-avatar">
@@ -521,7 +523,6 @@
         </div>
       </div>
 
-      <!-- Tanpa tombol Tab Baru agar link asli Web App tidak bocor -->
       <div class="device-preview-bottom">
         <button type="button" class="btn-outline-pill" onclick="reloadDevicePreviewFrame()" title="Muat ulang simulasi">
           Muat Ulang
@@ -533,7 +534,7 @@
     </section>
 
     <!-- ======================================================================
-         4. PANEL ADMIN TERPROTEKSI PIN (TERSEMBUNYI DARI KLIEN & LEBIH RAPI)
+         4. PANEL ADMIN TERPROTEKSI PIN
          ====================================================================== -->
     <section class="admin-screen" id="adminScreen" aria-hidden="true">
       <div class="admin-topbar">
@@ -551,7 +552,6 @@
       </div>
 
       <div class="admin-scroll" id="adminScrollBody">
-        <!-- Ringkasan KPI Admin -->
         <div class="admin-kpi-row">
           <div class="admin-kpi-card">
             <div class="admin-kpi-val" id="admKpiProducts">0</div>
@@ -567,7 +567,6 @@
           </div>
         </div>
 
-        <!-- SUB-TAB 1: DAFTAR PRODUK & TEMA (DENGAN SEARCH & FILTER KATEGORI) -->
         <div id="adminPaneProducts">
           <button type="button" class="btn-admin-add" onclick="openAdminProductEditor(null)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
@@ -577,7 +576,6 @@
             <span>Tambah Karya / Tema Baru</span>
           </button>
 
-          <!-- Pencarian & Filter Cepat Admin -->
           <div class="admin-filter-box">
             <input
               type="text"
@@ -597,7 +595,6 @@
           <div id="adminProductList"></div>
         </div>
 
-        <!-- SUB-TAB 2: KUSTOMISASI TAMPILAN, MUSIK LATAR, BANNER MULTI-SLIDE & TAUTAN STUDIO -->
         <div id="adminPaneSettings" style="display: none;">
           <form id="adminSettingsForm" onsubmit="event.preventDefault(); saveAdminSettingsForm();">
             <div class="admin-card-group">
@@ -751,7 +748,6 @@
           </form>
         </div>
 
-        <!-- SUB-TAB 3: STATISTIK MINAT & LOG KLIK (TERSTRUKTUR RAPI) -->
         <div id="adminPaneStats" style="display: none;">
           <div class="admin-card-group" id="adminConversionSummaryCard">
             <div class="admin-group-heading">Ringkasan Performa &amp; Konversi</div>
@@ -781,7 +777,7 @@
     </section>
 
     <!-- ======================================================================
-         5. LAYAR EDITOR PRODUK ADMIN 3-TAB (RAPI, LEGA & STICKY SAVE BAR)
+         5. LAYAR EDITOR PRODUK ADMIN 3-TAB
          ====================================================================== -->
     <section class="admin-editor-screen" id="adminEditorScreen" aria-hidden="true">
       <div class="admin-editor-topbar">
@@ -797,7 +793,6 @@
         <span class="editor-id-pill" id="adminEditorIdBadge">BARU</span>
       </div>
 
-      <!-- 3 Tab Editor Ringkas agar Form Tidak Menumpuk -->
       <div class="admin-editor-tabs">
         <button type="button" class="ed-tab-btn active" id="admEditTab1" onclick="switchAdminEditorTab(1)">1. Info &amp; Harga</button>
         <button type="button" class="ed-tab-btn" id="admEditTab2" onclick="switchAdminEditorTab(2)">2. Paket &amp; Fitur</button>
@@ -807,7 +802,6 @@
       <form class="admin-editor-scroll" id="adminProductForm" onsubmit="event.preventDefault(); submitAdminProductForm();">
         <input type="hidden" id="editProdId">
 
-        <!-- TAB 1: INFO DASAR, HARGA & DESKRIPSI -->
         <div id="admEditPane1">
           <div class="admin-card-group">
             <div class="admin-group-heading">Identitas Karya &amp; Jalur Order</div>
@@ -882,7 +876,6 @@
           </div>
         </div>
 
-        <!-- TAB 2: PAKET HARGA DINAMIS, WARNA TEMA & KEUNGGULAN -->
         <div id="admEditPane2" style="display: none;">
           <div class="admin-card-group">
             <div class="builder-header-bar">
@@ -917,7 +910,6 @@
           </div>
         </div>
 
-        <!-- TAB 3: GAMBAR (LIVE PREVIEW PERSEGI 1:1), LINK DEMO & TESTIMONI -->
         <div id="admEditPane3" style="display: none;">
           <div class="admin-card-group">
             <div class="admin-group-heading">Gambar Sampul (Format Persegi 1:1) &amp; Galeri</div>
@@ -933,7 +925,6 @@
               <span class="form-hint">Gunakan gambar rasio 1:1 (misal 800x800 px). Link Google Drive otomatis dikonversi.</span>
             </div>
 
-            <!-- Live Thumbnail Preview Persegi 1:1 -->
             <div class="admin-img-preview-box" id="editProdGambarPreviewWrap">
               <img id="editProdGambarPreviewImg" src="https://placehold.co/600x600/e8efe9/0d2b1d?text=Pratinjau+Sampul+1:1" alt="Pratinjau Gambar Sampul">
             </div>
@@ -979,7 +970,6 @@
         </div>
       </form>
 
-      <!-- Sticky Save Bar di Bawah Layar Editor Admin -->
       <div class="admin-editor-sticky-bar">
         <button type="button" class="btn-modal-cancel" onclick="closeAdminProductEditor()">Batal</button>
         <button type="button" class="btn-primary-checkout" style="flex: 1.8; max-width: none;" id="btnSubmitProduct" onclick="submitAdminProductForm()">
@@ -1006,7 +996,7 @@
     </div>
 
     <!-- ======================================================================
-         BOTTOM SHEET: KONTAK & IDENTITAS STUDIO AURUM (TANPA JEJAK ADMIN)
+         BOTTOM SHEET: KONTAK & IDENTITAS STUDIO AURUM
          ====================================================================== -->
     <div class="sheet-backdrop" id="studioSheetBackdrop" onclick="closeSheets(event)">
       <div class="bottom-sheet" onclick="event.stopPropagation();">
@@ -1066,7 +1056,7 @@
     </div>
 
     <!-- ======================================================================
-         CENTER MODAL 1: VERIFIKASI SANDI ADMIN (TANPA PETUNJUK DEFAULT PIN)
+         CENTER MODAL 1: VERIFIKASI SANDI ADMIN
          ====================================================================== -->
     <div class="center-modal-backdrop" id="adminPinModal" onclick="closeCenterModal('adminPinModal')">
       <div class="center-modal-card" onclick="event.stopPropagation();">
@@ -1111,6 +1101,6 @@
   </div>
 
   <!-- Skrip Utama Frontend Statis (GitHub + Vercel) -->
-  <script src="app.js?v=4.2"></script>
+  <script src="app.js?v=4.3"></script>
 </body>
 </html>
