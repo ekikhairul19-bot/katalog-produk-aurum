@@ -229,6 +229,24 @@ window.addEventListener('load', function() {
   resetAllScrollPositions();
 });
 
+window.addEventListener('wheel', function(e) {
+  var detailOpen = document.getElementById('detailScreen') && document.getElementById('detailScreen').classList.contains('open');
+  var previewOpen = document.getElementById('devicePreviewScreen') && document.getElementById('devicePreviewScreen').classList.contains('open');
+  var adminOpen = document.getElementById('adminScreen') && document.getElementById('adminScreen').classList.contains('open');
+  var editorOpen = document.getElementById('adminEditorScreen') && document.getElementById('adminEditorScreen').classList.contains('open');
+  var demoSheetOpen = document.getElementById('demoSheetBackdrop') && document.getElementById('demoSheetBackdrop').classList.contains('open');
+  var studioSheetOpen = document.getElementById('studioSheetBackdrop') && document.getElementById('studioSheetBackdrop').classList.contains('open');
+
+  if (detailOpen || previewOpen || adminOpen || editorOpen || demoSheetOpen || studioSheetOpen) {
+    return;
+  }
+
+  var homeEl = document.getElementById('homeView');
+  if (homeEl && !homeEl.contains(e.target)) {
+    homeEl.scrollTop += e.deltaY;
+  }
+}, { passive: true });
+
 window.addEventListener('resize', function() {
   updateHomeScrollState();
 });
