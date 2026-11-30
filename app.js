@@ -1,15 +1,16 @@
 /* ==========================================================================
-   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v4.0 GitHub + Vercel)
+   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v4.1 GitHub + Vercel)
    File: app.js
    Deskripsi: Logika frontend statis (HTML/CSS/JS murni) yang terhubung ke
               REST API Google Apps Script (code.gs) via fetch(). Mendukung
-              pemutar musik latar kustom Google Drive & 3 Preset Melodis
-              dengan auto-pause/resume saat Live Preview dibuka/ditutup,
-              penguncian antrean kategori anti-tertukar, tautan produk bersih
-              domain Vercel (?produk=PRD-001), serta Editor Admin 3-Tab.
+              sinkronisasi musik latar kustom Google Drive & 3 Preset Melodis
+              tanpa race condition, auto-pause/resume saat Live Preview dibuka/
+              ditutup, izin kamera/mikrofon pada iframe pratinjau, gulir penuh
+              etalase anti-terpotong, penguncian antrean kategori, serta Panel
+              Admin 3-Tab.
    ========================================================================== */
 
-// WAJIB DIISI: Tempelkan URL Web App (/exec) dari Google Apps Script (Langkah 1) di bawah ini
+// WAJIB DIISI: Tempelkan URL Web App (/exec) dari Google Apps Script di bawah ini
 var AURUM_API_URL = 'https://script.google.com/macros/s/AKfycbwGnutP8sGHGfvIlw5VOJle5Wr75egfwMd6IOFvIoEUg6sKNuDE4r8V3KS73S8-3DM/exec';
 
 // Nonaktifkan pemulihan posisi scroll otomatis browser agar halaman selalu mulai dari atas
@@ -40,6 +41,7 @@ var appState = {
     musik_volume: '65',
     musik_custom_url: ''
   },
+  settingsLoadedFromServer: false,
   items: [],
   totalItems: 0,
   hasMore: false,
@@ -79,6 +81,8 @@ var ambientAudioState = {
   isPlaying: false,
   userManuallyPaused: false,
   wasPlayingBeforePreview: false,
+  gestureUnlocked: false,
+  activePlayingSignature: '',
   stepTimer: null,
   stepIndex: 0,
   autoUnlockBound: false,
@@ -196,7 +200,6 @@ function apiGetRequest(paramsObj) {
 
 function apiPostRequest(payloadObj) {
   var baseUrl = String(AURUM_API_URL || '').trim();
-  // Menggunakan text/plain agar browser tidak mengirim OPTIONS preflight ke Google Apps Script
   return fetch(baseUrl, {
     method: 'POST',
     redirect: 'follow',
@@ -214,11 +217,12 @@ function apiPostRequest(payloadObj) {
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', function() {
   loadWishlistFromStorage();
+  loadCachedAudioSettings();
   resetAllScrollPositions();
   detectUrlParameters();
+  initAmbientMusicController();
   initInitialData();
   startHeroAutoSlider();
-  initAmbientMusicController();
 });
 
 window.addEventListener('load', function() {
@@ -228,6 +232,40 @@ window.addEventListener('load', function() {
 window.addEventListener('resize', function() {
   updateHomeScrollState();
 });
+
+function loadCachedAudioSettings() {
+  try {
+    var raw = localStorage.getItem('aurum_katalog_audio_cfg');
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        if (parsed.musik_latar) {
+          appState.settings.musik_latar = parsed.musik_latar;
+        }
+        if (parsed.musik_preset) {
+          appState.settings.musik_preset = parsed.musik_preset;
+        }
+        if (parsed.musik_volume) {
+          appState.settings.musik_volume = parsed.musik_volume;
+        }
+        if (typeof parsed.musik_custom_url !== 'undefined') {
+          appState.settings.musik_custom_url = parsed.musik_custom_url;
+        }
+      }
+    }
+  } catch (e) {}
+}
+
+function saveCachedAudioSettings() {
+  try {
+    localStorage.setItem('aurum_katalog_audio_cfg', JSON.stringify({
+      musik_latar: appState.settings.musik_latar,
+      musik_preset: appState.settings.musik_preset,
+      musik_volume: appState.settings.musik_volume,
+      musik_custom_url: appState.settings.musik_custom_url
+    }));
+  } catch (e) {}
+}
 
 function resetAllScrollPositions() {
   window.scrollTo(0, 0);
@@ -242,15 +280,10 @@ function resetAllScrollPositions() {
 }
 
 function updateHomeScrollState() {
+  // Pastikan kontainer beranda selalu dapat digulir penuh hingga kartu paling bawah
   var homeEl = document.getElementById('homeView');
-  if (!homeEl) {
-    return;
-  }
-  homeEl.classList.remove('no-scroll-needed');
-  var needsScroll = homeEl.scrollHeight > (homeEl.clientHeight + 8);
-  if (!needsScroll) {
-    homeEl.classList.add('no-scroll-needed');
-    homeEl.scrollTop = 0;
+  if (homeEl) {
+    homeEl.classList.remove('no-scroll-needed');
   }
 }
 
@@ -294,7 +327,6 @@ function tryOpenPendingDeepLink() {
     }
   }
 
-  // Jika produk berada di halaman lanjutan (offset > 12), ambil langsung dari API
   if (isApiConfigured()) {
     apiGetRequest({
       action: 'items',
@@ -331,6 +363,7 @@ function initInitialData() {
   apiGetRequest({ action: 'init' })
     .then(function(res) {
       if (res && res.status === 'success') {
+        appState.settingsLoadedFromServer = true;
         applyPublicSettings(res.settings);
         var catData = res.catalog || { items: [], total: 0, hasMore: false };
         appState.items = catData.items || [];
@@ -345,16 +378,6 @@ function initInitialData() {
         renderCatalogGrid();
         resetAllScrollPositions();
         tryOpenPendingDeepLink();
-
-        // Jika musik latar adalah custom_url dari Google Drive, siapkan streamnya
-        var cfg = getEffectiveAudioConfig();
-        if (cfg.preset === 'custom_url' && cfg.rawCustomUrl) {
-          prefetchCustomAudioStream(cfg.rawCustomUrl, function() {
-            if (!ambientAudioState.userManuallyPaused && !ambientAudioState.isPlaying) {
-              tryStartAmbientAuto();
-            }
-          });
-        }
       } else {
         loadFallbackPreview();
       }
@@ -365,6 +388,7 @@ function initInitialData() {
 }
 
 function loadFallbackPreview() {
+  appState.settingsLoadedFromServer = true;
   applyPublicSettings(appState.settings);
   appState.items = canvasPreviewFallbackItems.slice();
   appState.totalItems = appState.items.length;
@@ -389,6 +413,8 @@ function applyPublicSettings(settingsObj) {
       appState.settings[key] = settingsObj[key];
     }
   }
+
+  saveCachedAudioSettings();
 
   var latestCustomUrl = String(appState.settings.musik_custom_url || '').trim();
   if (ambientAudioState.customAudioSourceKey !== latestCustomUrl) {
@@ -425,12 +451,29 @@ function applyPublicSettings(settingsObj) {
     taglineEl.textContent = appState.settings.tagline_studio;
   }
 
+  var isMusicEnabled = (String(appState.settings.musik_latar || 'AKTIF').toUpperCase() !== 'NONAKTIF');
   var musicBtn = document.getElementById('musicToggleBtn');
   if (musicBtn) {
-    var isMusicEnabled = (String(appState.settings.musik_latar || 'AKTIF').toUpperCase() !== 'NONAKTIF');
     musicBtn.style.display = isMusicEnabled ? 'inline-flex' : 'none';
-    if (!isMusicEnabled && ambientAudioState.isPlaying) {
+  }
+
+  if (!isMusicEnabled) {
+    if (ambientAudioState.isPlaying) {
       pauseAmbientMusic(true);
+    }
+  } else if (appState.settingsLoadedFromServer && !ambientAudioState.userManuallyPaused) {
+    var previewScreen = document.getElementById('devicePreviewScreen');
+    var isPreviewOpen = previewScreen && previewScreen.classList.contains('open');
+    if (!isPreviewOpen) {
+      var cfg = getEffectiveAudioConfig();
+      var desiredSig = cfg.preset + '|' + cfg.rawCustomUrl + '|' + cfg.htmlAudioVol;
+      if (!ambientAudioState.isPlaying || ambientAudioState.activePlayingSignature !== desiredSig) {
+        if (ambientAudioState.gestureUnlocked) {
+          startAmbientMusic();
+        } else {
+          tryStartAmbientAuto();
+        }
+      }
     }
   }
 
@@ -442,29 +485,14 @@ function applyPublicSettings(settingsObj) {
 // 2. MESIN MUSIK LATAR STUDIO (CUSTOM AUDIO GOOGLE DRIVE + 3 PRESET MELODIS)
 // ==========================================================================
 function initAmbientMusicController() {
-  var isMusicEnabled = (String(appState.settings.musik_latar || 'AKTIF').toUpperCase() !== 'NONAKTIF');
-  if (!isMusicEnabled) {
-    return;
-  }
-
-  var cfg = getEffectiveAudioConfig();
-  if (cfg.preset === 'custom_url' && cfg.rawCustomUrl) {
-    prefetchCustomAudioStream(cfg.rawCustomUrl, function() {
-      if (!ambientAudioState.userManuallyPaused && !ambientAudioState.isPlaying) {
-        tryStartAmbientAuto();
-      }
-    });
-  } else {
-    tryStartAmbientAuto();
-  }
-
   if (!ambientAudioState.autoUnlockBound) {
     ambientAudioState.autoUnlockBound = true;
     var unlockEvents = ['pointerdown', 'touchstart', 'click', 'keydown'];
     var onFirstGesture = function() {
+      ambientAudioState.gestureUnlocked = true;
       var previewScreen = document.getElementById('devicePreviewScreen');
       var isPreviewOpen = previewScreen && previewScreen.classList.contains('open');
-      if (!isPreviewOpen && !ambientAudioState.userManuallyPaused && !ambientAudioState.isPlaying) {
+      if (appState.settingsLoadedFromServer && !isPreviewOpen && !ambientAudioState.userManuallyPaused && !ambientAudioState.isPlaying) {
         var stillEnabled = (String(appState.settings.musik_latar || 'AKTIF').toUpperCase() !== 'NONAKTIF');
         if (stillEnabled) {
           startAmbientMusic();
@@ -597,6 +625,9 @@ function prefetchCustomAudioStream(rawUrl, onDone) {
 }
 
 function tryStartAmbientAuto() {
+  if (!appState.settingsLoadedFromServer) {
+    return;
+  }
   var cfg = getEffectiveAudioConfig();
   if (cfg.preset === 'custom_url' && cfg.rawCustomUrl) {
     startCustomHtmlAudio(cfg, true);
@@ -650,6 +681,7 @@ function startCustomHtmlAudio(cfg, isAutoAttempt) {
     if (playPromise && typeof playPromise.then === 'function') {
       playPromise.then(function() {
         ambientAudioState.isPlaying = true;
+        ambientAudioState.activePlayingSignature = cfg.preset + '|' + cfg.rawCustomUrl + '|' + cfg.htmlAudioVol;
         updateMusicToggleVisual(true);
       }).catch(function(err) {
         if (err && err.name === 'NotAllowedError') {
@@ -667,6 +699,7 @@ function startCustomHtmlAudio(cfg, isAutoAttempt) {
       });
     } else {
       ambientAudioState.isPlaying = true;
+      ambientAudioState.activePlayingSignature = cfg.preset + '|' + cfg.rawCustomUrl + '|' + cfg.htmlAudioVol;
       updateMusicToggleVisual(true);
     }
   };
@@ -730,6 +763,7 @@ function startSynthAmbientEngine(cfg) {
     ambientAudioState.masterGain.gain.linearRampToValueAtTime(cfg.synthGain, now + 0.9);
 
     ambientAudioState.isPlaying = true;
+    ambientAudioState.activePlayingSignature = cfg.preset + '||' + cfg.htmlAudioVol;
     updateMusicToggleVisual(true);
 
     stopSynthTimerOnly();
@@ -1323,7 +1357,7 @@ function buildProductCardHtml(item) {
 }
 
 // ==========================================================================
-// 5. LAYAR DETAIL KARYA, GALERI PERSEGI 1:1, KODE PROMO & DEEP-LINK VERCEL
+// 5. LAYAR DETAIL KARYA, GALERI PERSEGI 1:1, KODE PROMO & DEEP-LINK
 // ==========================================================================
 function openItemDetail(itemId, explicitItemObj) {
   var target = explicitItemObj || null;
@@ -1702,7 +1736,6 @@ function copyCurrentItemDeepLink() {
     return;
   }
 
-  // Pada GitHub + Vercel, window.location.origin + pathname adalah domain publik bersih (misal https://aurum-katalog.vercel.app/)
   var cleanBase = window.location.origin + window.location.pathname;
   var shareUrl = cleanBase + '?produk=' + encodeURIComponent(item.id);
   copyTextToClipboard(shareUrl, 'Tautan produk berhasil disalin');
@@ -1737,7 +1770,7 @@ function fallbackCopyText(textStr, successToast) {
 }
 
 // ==========================================================================
-// 6. FULL-DIMENSION LIVE DEMO VIEWPORT (AUTO-PAUSE & AUTO-RESUME MUSIK KATALOG)
+// 6. FULL-DIMENSION LIVE DEMO VIEWPORT (AUTO-PAUSE MUSIK + IZIN KAMERA PENUH)
 // ==========================================================================
 function openInAppDevicePreview() {
   var item = appState.currentDetailItem;
@@ -1764,6 +1797,11 @@ function openInAppDevicePreview() {
 
   var iframeEl = document.getElementById('devicePreviewIframe');
   var fallbackOverlay = document.getElementById('deviceFallbackOverlay');
+
+  // Pastikan izin kamera, mikrofon, autoplay & lokasi aktif penuh pada iframe pratinjau
+  if (iframeEl) {
+    iframeEl.setAttribute('allow', 'camera *; microphone *; autoplay *; fullscreen *; geolocation *');
+  }
 
   var isSpreadsheetPreview = (demoUrl.indexOf('docs.google.com/spreadsheets') !== -1 && demoUrl.indexOf('/preview') !== -1);
   var isBlockedDomain = (!isSpreadsheetPreview && (demoUrl.indexOf('docs.google.com') !== -1 || demoUrl.indexOf('lynk.id') !== -1));
