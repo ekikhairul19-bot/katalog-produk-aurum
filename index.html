@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4.3">
+  <link rel="stylesheet" href="style.css?v=5.0">
 </head>
 <body data-theme="organic_lime">
   <script>
@@ -126,7 +126,7 @@
         </button>
       </form>
 
-      <!-- Hero Promo Auto-Slider Banner (Tanpa Pembatas Tinggi Kaku agar Tidak Terpotong) -->
+      <!-- Hero Promo Auto-Slider Banner -->
       <section class="hero-banner" id="heroBannerSection">
         <div class="hero-grid">
           <div class="hero-content">
@@ -382,9 +382,24 @@
           </button>
         </div>
 
-        <!-- Kartu Perbandingan Paket dengan Badge "Paling Banyak Dipilih" -->
+        <!-- Kartu Perbandingan Paket Berbayar (Hanya Harga > 0) -->
         <div class="variant-label" id="variantSectionLabel">Pilih Paket / Opsi Layanan</div>
         <div class="variant-cards-grid" id="variantCardsWrap"></div>
+
+        <!-- Daftar Bonus & Fasilitas Termasuk (Read-Only, Tidak Bisa Diklik) -->
+        <div class="bonus-included-card" id="bonusIncludedCard" style="display: none;">
+          <div class="bonus-included-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 12 20 22 4 22 4 12"></polyline>
+              <rect x="2" y="7" width="20" height="5"></rect>
+              <line x1="12" y1="22" x2="12" y2="7"></line>
+              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+            </svg>
+            <span>Bonus &amp; Fasilitas Termasuk</span>
+          </div>
+          <ul class="bonus-included-list" id="detailBonusIncludedList"></ul>
+        </div>
 
         <!-- Problem-Solution Hook ("Cocok Untuk Kamu Jika...") -->
         <div class="cocok-card" id="cocokCardWrap" style="display: none;">
@@ -435,6 +450,57 @@
             <span class="trust-item-sub">Dibantu Sampai Bisa</span>
           </div>
         </div>
+
+        <!-- Blok Edukasi: 3 Langkah Cara Pakai (100% Ikon Vektor SVG Murni) -->
+        <div class="how-to-use-card" id="detailStepsCard">
+          <div class="how-to-use-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 16 16 12 12 8"></polyline>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <span>3 Langkah Cara Pakai</span>
+          </div>
+          <div class="how-to-use-steps">
+            <div class="htu-step-item">
+              <div class="htu-step-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4"></path>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+              </div>
+              <div class="htu-step-body">
+                <div class="htu-step-title">1. Checkout / Request</div>
+                <div class="htu-step-desc">Pilih paket layanan yang paling sesuai dengan kebutuhan Anda.</div>
+              </div>
+            </div>
+
+            <div class="htu-step-item">
+              <div class="htu-step-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </div>
+              <div class="htu-step-body">
+                <div class="htu-step-title">2. Salin 1 Klik ke Google Drive</div>
+                <div class="htu-step-desc">Simpan salinan pribadi langsung di akun Google Drive Anda sendiri.</div>
+              </div>
+            </div>
+
+            <div class="htu-step-item">
+              <div class="htu-step-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+              </div>
+              <div class="htu-step-body">
+                <div class="htu-step-title">3. Langsung Pakai Selamanya</div>
+                <div class="htu-step-desc">Dilengkapi panduan lengkap &amp; dibantu Admin WA sampai bisa.</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Sticky Bottom Checkout Bar (Terkunci Permanen di Bawah Layar Detail) -->
@@ -445,7 +511,7 @@
           <span class="price-block-val" id="detailPriceVal">Rp 49.000</span>
         </div>
         <div class="cta-group-right">
-          <button type="button" class="btn-wa-round" aria-label="Tanya Produk via WhatsApp" title="Tanya dulu via WhatsApp" onclick="askProductViaWhatsApp()">
+          <button type="button" class="btn-wa-round" id="detailWaBtn" aria-label="Tanya Produk via WhatsApp" title="Konsultasi via WhatsApp" onclick="askProductViaWhatsApp()">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
             </svg>
@@ -1101,6 +1167,6 @@
   </div>
 
   <!-- Skrip Utama Frontend Statis (GitHub + Vercel) -->
-  <script src="app.js?v=4.3"></script>
+  <script src="app.js?v=5.0"></script>
 </body>
 </html>
