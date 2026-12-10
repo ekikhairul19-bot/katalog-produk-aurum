@@ -1,17 +1,19 @@
 /* ==========================================================================
-   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v4.1 GitHub + Vercel)
+   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v5.0 GitHub + Vercel)
    File: app.js
    Deskripsi: Logika frontend statis (HTML/CSS/JS murni) yang terhubung ke
-              REST API Google Apps Script (code.gs) via fetch(). Mendukung
-              sinkronisasi musik latar kustom Google Drive & 3 Preset Melodis
-              tanpa race condition, auto-pause/resume saat Live Preview dibuka/
-              ditutup, izin kamera/mikrofon pada iframe pratinjau, gulir penuh
-              etalase anti-terpotong, penguncian antrean kategori, serta Panel
-              Admin 3-Tab.
+              REST API Google Apps Script (code.gs) via fetch(). Mencakup
+              pemisahan paket berbayar vs bonus gratis (read-only), lencana
+              PALING BANYAK DIPILIH kondisional (>= 2 paket), pemformatan mata
+              uang Rp konsisten, pesan WhatsApp otomatis lengkap dengan paket
+              & harga terpilih, sinkronisasi musik latar, serta Panel Admin.
    ========================================================================== */
 
 // WAJIB DIISI: Tempelkan URL Web App (/exec) dari Google Apps Script di bawah ini
 var AURUM_API_URL = 'https://script.google.com/macros/s/AKfycbwGnutP8sGHGfvIlw5VOJle5Wr75egfwMd6IOFvIoEUg6sKNuDE4r8V3KS73S8-3DM/exec';
+
+// URL publik kanonik untuk fitur salin tautan produk (aman di browser & Median.co WebView)
+var AURUM_PUBLIC_CATALOG_URL = 'https://katalog-produk-aurum.vercel.app/';
 
 // Nonaktifkan pemulihan posisi scroll otomatis browser agar halaman selalu mulai dari atas
 if ('scrollRestoration' in history) {
@@ -103,11 +105,11 @@ var canvasPreviewFallbackItems = [
     kategori: 'Produk Siap Pakai',
     subLabel: 'Web App Finansial Pribadi',
     deskripsiSingkat: 'Sistem pelacakan arus kas, True Net Worth, dan rem anggaran otomatis di Google Drive pribadi.',
-    deskripsiLengkap: 'Ubah Google Drive Anda menjadi aplikasi keuangan eksekutif pribadi tanpa biaya langganan bulanan.',
-    daftarFitur: '100% Privasi Data di Google Drive Pribadi;Sekali Bayar Akses Seumur Hidup;Kalkulator True Net Worth & Emergency Runway;Rem Anggaran Anti-Boncos & Ekspor PDF Resmi',
-    hargaTampil: 'Rp 49.000',
-    hargaCoret: 'Rp 99.000',
-    daftarVarian: 'Lisensi Personal|Rp 49.000|Akses penuh Web App seumur hidup + panduan aktivasi|1,Bundling Produktivitas|Rp 59.000|Ultimate Money Map + The AURUM Routine Habit Tracker|0',
+    deskripsiLengkap: 'Ubah Google Drive Anda menjadi aplikasi keuangan eksekutif pribadi tanpa biaya langganan bulanan. Dilengkapi aturan catat 10 detik, kalkulator True Net Worth, indikator ketahanan dana darurat, kotak sampah pemulih data, serta ekspor laporan PDF resmi berstempel AURUM.',
+    daftarFitur: '100% Privasi Data di Google Drive Pribadi;Sekali Bayar Akses Seumur Hidup Tanpa Langganan;Kalkulator True Net Worth & Emergency Runway;Rem Anggaran Anti-Boncos & Ekspor PDF Resmi;Bonus: E-Book Arsitektur Keuangan Pribadi, E-Book Cuan Tanpa Bikin Produk, Update Gratis, Grup Komunitas WA & Voucher Diskon 20%',
+    hargaTampil: '49000',
+    hargaCoret: '99000',
+    daftarVarian: 'Lisensi Personal Seumur Hidup|49000|Akses penuh di Google Drive pribadi + Panduan Lengkap + Update Gratis & Grup Komunitas WA|1',
     urlGambar: 'https://placehold.co/600x600/e8efe9/0d2b1d?text=Ultimate+Money+Map',
     urlDemo: 'https://script.google.com/macros/s/AKfycbyhJdacWGp5xtCgh713DQpu7E4IQNlu5wMBj7szDRbiN30OsQM/exec',
     urlTujuan: 'https://lynk.id/aurum__',
@@ -127,11 +129,11 @@ var canvasPreviewFallbackItems = [
     kategori: 'Web App Custom',
     subLabel: 'Sistem Kasir & Operasional Laundry',
     deskripsiSingkat: 'Web app kasir digital laundry kiloan & satuan, manajemen nomor rak, QRIS dinamis, dan rekap omzet.',
-    deskripsiLengkap: 'Sistem manajemen operasional outlet laundry berbasis Google Workspace untuk mempercepat transaksi kasir.',
+    deskripsiLengkap: 'Hemat hingga Rp 2,5 juta/tahun dibanding aplikasi kasir berlangganan—cukup sekali bayar untuk selamanya. Sistem manajemen operasional outlet laundry berbasis Google Workspace untuk mempercepat transaksi kasir.',
     daftarFitur: 'Nota Kasir Digital Kiloan & Satuan + Pilih Parfum;Manajemen Nomor Rak Cucian;Pembayaran Tunai, Transfer & QRIS Dinamis;Rekapitulasi Omzet Harian Otomatis',
-    hargaTampil: 'Mulai Rp 149.000',
-    hargaCoret: '',
-    daftarVarian: 'Lisensi Outlet Siap Pakai|Rp 149.000|Langsung pakai dengan pengaturan nama & harga toko sendiri|0,Custom Branding & Fitur|Mulai Rp 349.000|Penyesuaian alur nota, struk thermal & logo outlet|1',
+    hargaTampil: '249000',
+    hargaCoret: '499000',
+    daftarVarian: 'Lisensi Outlet Siap Pakai|249000|Lisensi 1 Outlet di Google Drive + Setup Nama, Harga & Struk Thermal + Panduan WA|1,Custom Alur & Fitur|499000|Penyesuaian alur transaksi, format nota, & fitur khusus operasional laundry|0',
     urlGambar: 'https://placehold.co/600x600/edf2ee/141815?text=AURUM+WashFlow',
     urlDemo: 'https://script.google.com/macros/s/AKfycbwqsmh-nsNlqvhHPJNcgRd9xn13Za3zvUWfw8UHBLN2HDVmitdFlJxT2l2WOj1T1TU/exec',
     urlTujuan: '',
@@ -147,32 +149,32 @@ var canvasPreviewFallbackItems = [
   },
   {
     id: 'PRD-003',
-    nama: 'Clean Luxury Sage',
+    nama: 'Wedding Invitation: Royal Burgundy Envelope',
     kategori: 'Undangan Digital',
-    subLabel: 'Tema Pernikahan Modern Minimalis',
-    deskripsiSingkat: 'Desain undangan digital bernuansa sage & emas lembut dengan navigasi peta, RSVP tamu, dan amplop digital.',
-    deskripsiLengkap: 'Tema undangan digital eksklusif khas AURUM dengan tipografi editorial yang bersih dan responsif di semua HP.',
-    daftarFitur: 'Desain Responsif Eksklusif Clean Luxury;Hitung Mundur Acara & Integrasi Google Maps;Konfirmasi Kehadiran (RSVP) & Ucapan Tamu;Amplop Digital & Musik Latar Otomatis',
-    hargaTampil: 'Mulai Rp 99.000',
-    hargaCoret: 'Rp 150.000',
-    daftarVarian: 'Paket Hemat|Rp 99.000|Info acara lengkap, Google Maps, hitung mundur & RSVP|0,Paket Lengkap + Galeri|Rp 149.000|Semua fitur Hemat + galeri 12 foto, kisah cinta & musik latar|1',
-    urlGambar: 'https://placehold.co/600x600/f0f4ee/62734a?text=Clean+Luxury+Sage',
+    subLabel: 'Tema Royal Burgundy & Intimate Wedding',
+    deskripsiSingkat: 'Undangan digital elegan bernuansa merah burgundy hangat dengan aksen segel lilin klasik untuk acara lamaran maupun pernikahan.',
+    deskripsiLengkap: 'Hadirkan kesan mewah dan intim untuk hari spesial Anda melalui tema Royal Burgundy Envelope. Dilengkapi ilustrasi amplop klasik dengan segel lilin, tata letak responsif di seluruh layar ponsel, serta pengiriman nama tamu otomatis melalui tautan personal.',
+    daftarFitur: 'Generate Link Nama Tamu Undangan Otomatis;Galeri Foto Prewedding & Kisah Cinta (Love Story);Integrasi Kalender Pengingat Acara (Save The Date);Buku Ucapan Real-Time, Musik Latar & Amplop Digital',
+    hargaTampil: '99000',
+    hargaCoret: '149000',
+    daftarVarian: 'Paket Digital All-In|99000|Tema Royal Burgundy + Galeri Foto, Love Story, Musik Latar, RSVP, Google Maps & Generator Nama Tamu Otomatis|1,Paket Digital + File Desain Cetak|129000|Semua fitur Digital All-In + File Softcopy Undangan Fisik Siap Cetak (PDF/PNG A5) & QR Code Link Undangan|0',
+    urlGambar: 'https://placehold.co/600x600/f0f4ee/62734a?text=Royal+Burgundy+Envelope',
     urlDemo: 'https://script.google.com/macros/s/AKfycbwqsmh-nsNlqvhHPJNcgRd9xn13Za3zvUWfw8UHBLN2HDVmitdFlJxT2l2WOj1T1TU/exec',
     urlTujuan: '',
-    badgePromo: 'POPULER',
+    badgePromo: 'UNDANGAN DIGITAL',
     statusAktif: 'Aktif',
     urutan: 3,
-    galeriGambar: 'https://placehold.co/600x600/f0f4ee/62734a?text=Sampul+Undangan+Sage;https://placehold.co/600x600/e8efe9/0d2b1d?text=Detail+Acara+%26+Maps',
-    cocokUntuk: 'Menginginkan tampilan undangan pernikahan elegan dan tidak norak;Butuh daftar konfirmasi kehadiran (RSVP) tamu yang rapi',
+    galeriGambar: 'https://placehold.co/600x600/f0f4ee/62734a?text=Sampul+Royal+Burgundy;https://placehold.co/600x600/e8efe9/0d2b1d?text=Detail+Acara+%26+Maps',
+    cocokUntuk: 'Menginginkan tampilan undangan pernikahan yang mewah dan intim;Butuh daftar konfirmasi kehadiran (RSVP) tamu yang rapi',
     ratingTerjual: '4.9 / 5 • 90+ Acara',
-    ulasanKlien: 'Dimas & Alya (Jakarta)|Tamu-tamu banyak yang muji desainnya simpel dan mewah.',
-    pilihanWarna: 'Sage Gold:#62734a:#facc15,Dark Pine Emerald:#0d2b1d:#a3e635,Champagne Warm:#8c7355:#e8dcc8',
+    ulasanKlien: 'Dimas & Alya (Jakarta)|Tamu-tamu banyak yang muji desainnya mewah, link nama tamunya juga praktis banget.',
+    pilihanWarna: 'Royal Burgundy:#6b1d2f:#d4af37,Emerald Pine:#0d2b1d:#a3e635,Champagne Warm:#8c7355:#e8dcc8',
     kodePromo: ''
   }
 ];
 
 // ==========================================================================
-// 0. HELPER KOMUNIKASI REST API (FETCH GET & POST BEBAS CORS PREFLIGHT)
+// 0. HELPER KOMUNIKASI REST API & PEMFORMATAN HARGA / PAKET V5
 // ==========================================================================
 function isApiConfigured() {
   var url = String(AURUM_API_URL || '').trim();
@@ -210,6 +212,68 @@ function apiPostRequest(payloadObj) {
   }).then(function(response) {
     return response.json();
   });
+}
+
+/**
+ * Memeriksa apakah suatu opsi varian bernilai gratis / bonus (free / 0)
+ * agar dipisahkan menjadi daftar bonus read-only (tidak bisa diklik sebagai checkout).
+ */
+function isFreeOrBonusVariant(rawPrice) {
+  var p = String(rawPrice || '').trim().toLowerCase();
+  if (!p) {
+    return false;
+  }
+  if (
+    p === 'free' ||
+    p === 'gratis' ||
+    p === '0' ||
+    p === 'rp 0' ||
+    p === 'rp0' ||
+    p === 'bonus' ||
+    p === 'included' ||
+    p === 'termasuk'
+  ) {
+    return true;
+  }
+  var cleanNoRp = p.replace(/rp/gi, '').trim();
+  var digitsOnly = cleanNoRp.replace(/[^\d]/g, '');
+  if (digitsOnly !== '' && parseInt(digitsOnly, 10) === 0) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Memformat nilai harga agar selalu konsisten diawali 'Rp' dengan pemisah ribuan titik
+ * (contoh: 49000 -> Rp 49.000, 199000 -> Rp 199.000, Mulai 249000 -> Mulai Rp 249.000).
+ */
+function formatRupiahDisplay(rawVal) {
+  var str = String(rawVal || '').trim();
+  if (!str) {
+    return '';
+  }
+
+  var prefix = '';
+  var bodyStr = str;
+  var mulaiMatch = bodyStr.match(/^(mulai\s*(?:dari\s*)?)/i);
+  if (mulaiMatch) {
+    prefix = 'Mulai ';
+    bodyStr = bodyStr.substring(mulaiMatch[0].length).trim();
+  }
+
+  var noRpStr = bodyStr.replace(/^rp\.?\s*/i, '').trim();
+  var digitsOnly = noRpStr.replace(/[^\d]/g, '');
+  var hasNonCurrencyLetters = /[a-zA-Z]/.test(noRpStr);
+
+  if (digitsOnly !== '' && !hasNonCurrencyLetters) {
+    var numVal = parseInt(digitsOnly, 10);
+    if (!isNaN(numVal)) {
+      var formattedNum = numVal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return prefix + 'Rp ' + formattedNum;
+    }
+  }
+
+  return str;
 }
 
 // ==========================================================================
@@ -298,7 +362,6 @@ function resetAllScrollPositions() {
 }
 
 function updateHomeScrollState() {
-  // Pastikan kontainer beranda selalu dapat digulir penuh hingga kartu paling bawah
   var homeEl = document.getElementById('homeView');
   if (homeEl) {
     homeEl.classList.remove('no-scroll-needed');
@@ -961,7 +1024,7 @@ function triggerPluckNote(ctx, dest, freq, startTime, duration, peakGain, waveTy
 }
 
 // ==========================================================================
-// 3. HERO BANNER AUTO-SLIDER (UKURAN KONSTAN)
+// 3. HERO BANNER AUTO-SLIDER
 // ==========================================================================
 function getHeroSlidesArray() {
   var s = appState.settings;
@@ -1338,9 +1401,11 @@ function buildProductCardHtml(item) {
   var safeTitle = escapeHtml(item.nama);
   var safeCat = escapeHtml(item.subLabel || item.kategori);
   var safeSub = escapeHtml(item.deskripsiSingkat);
-  var safePrice = escapeHtml(item.hargaTampil);
-  var safeOld = item.hargaCoret ? '<span class="card-price-old">' + escapeHtml(item.hargaCoret) + '</span>' : '';
-  var badgeHtml = item.badgePromo ? '<span class="card-badge">' + escapeHtml(item.badgePromo) + '</span>' : '';
+  var formattedPrice = formatRupiahDisplay(item.hargaTampil);
+  var formattedOldPrice = formatRupiahDisplay(item.hargaCoret);
+  var safePrice = escapeHtml(formattedPrice);
+  var safeOld = formattedOldPrice ? '<span class="card-price-old">' + escapeHtml(formattedOldPrice) + '</span>' : '';
+  var badgeHtml = item.badgePromo ? '<span class="card-badge">' + escapeHtml(String(item.badgePromo).toUpperCase()) + '</span>' : '';
   var imgUrl = item.urlGambar || 'https://placehold.co/600x600/e8efe9/0d2b1d?text=AURUM+PROJECT';
   var heartFill = isSaved ? '#e11d48' : 'none';
   var heartStroke = isSaved ? '#e11d48' : '#787e7a';
@@ -1375,7 +1440,7 @@ function buildProductCardHtml(item) {
 }
 
 // ==========================================================================
-// 5. LAYAR DETAIL KARYA, GALERI PERSEGI 1:1, KODE PROMO & DEEP-LINK
+// 5. LAYAR DETAIL KARYA, PEMISAHAN PAKET BERBAYAR VS BONUS & WA OTOMATIS
 // ==========================================================================
 function openItemDetail(itemId, explicitItemObj) {
   var target = explicitItemObj || null;
@@ -1654,38 +1719,67 @@ function applyColorSwatchVisual(colorObj) {
   }
 }
 
+/**
+ * Merender pilihan paket berbayar (> 0) sebagai kartu yang dapat diklik,
+ * sekaligus memisahkan item bernilai free / 0 ke daftar bonus read-only (#bonusIncludedCard).
+ * Lencana PALING BANYAK DIPILIH hanya tampil jika paket berbayar >= 2.
+ */
 function renderDetailVariantCards(target) {
   var wrap = document.getElementById('variantCardsWrap');
+  var bonusCardEl = document.getElementById('bonusIncludedCard');
+  var bonusListEl = document.getElementById('detailBonusIncludedList');
+
   var rawVars = String(target.daftarVarian || '').split(',');
-  var parsed = [];
+  var paidVariants = [];
+  var bonusItems = [];
 
   for (var i = 0; i < rawVars.length; i++) {
     var seg = String(rawVars[i] || '').trim().split('|');
     if (seg[0]) {
-      parsed.push({
-        name: String(seg[0]).trim(),
-        price: seg[1] ? String(seg[1]).trim() : target.hargaTampil,
-        bonus: seg[2] ? String(seg[2]).trim() : '',
-        popular: (seg[3] && String(seg[3]).trim() === '1')
-      });
+      var vName = String(seg[0]).trim();
+      var vRawPrice = seg[1] ? String(seg[1]).trim() : '';
+      var vBonusDesc = seg[2] ? String(seg[2]).trim() : '';
+      var vPopular = (seg[3] && String(seg[3]).trim() === '1');
+
+      if (isFreeOrBonusVariant(vRawPrice)) {
+        bonusItems.push({
+          name: vName,
+          desc: vBonusDesc
+        });
+      } else {
+        var formattedVarPrice = formatRupiahDisplay(vRawPrice || target.hargaTampil);
+        paidVariants.push({
+          name: vName,
+          price: formattedVarPrice,
+          bonus: vBonusDesc,
+          popular: vPopular
+        });
+      }
     }
   }
 
-  if (parsed.length === 0) {
-    parsed.push({
+  if (paidVariants.length === 0) {
+    paidVariants.push({
       name: 'Paket Standar',
-      price: target.hargaTampil,
+      price: formatRupiahDisplay(target.hargaTampil),
       bonus: 'Akses lengkap sesuai deskripsi karya AURUM.',
-      popular: true
+      popular: false
     });
   }
 
-  appState.selectedVariantObj = parsed[0];
+  // Lencana PALING BANYAK DIPILIH hanya tampil jika memiliki minimal 2 pilihan paket berbayar
+  var canShowPopularTag = (paidVariants.length >= 2);
+  appState.selectedVariantObj = paidVariants[0];
+
   var html = '';
-  for (var v = 0; v < parsed.length; v++) {
-    var itemVar = parsed[v];
-    var popBadge = itemVar.popular ? '<span class="variant-popular-tag">PALING BANYAK DIPILIH</span>' : '';
-    var bonusHtml = itemVar.bonus ? '<div class="variant-card-bonus">' + escapeHtml(itemVar.bonus) + '</div>' : '';
+  for (var v = 0; v < paidVariants.length; v++) {
+    var itemVar = paidVariants[v];
+    var popBadge = (canShowPopularTag && itemVar.popular)
+      ? '<span class="variant-popular-tag">PALING BANYAK DIPILIH</span>'
+      : '';
+    var bonusHtml = itemVar.bonus
+      ? '<div class="variant-card-bonus">' + escapeHtml(itemVar.bonus) + '</div>'
+      : '';
 
     html +=
       '<div class="variant-card ' + (v === 0 ? 'active' : '') + '" ' +
@@ -1701,7 +1795,29 @@ function renderDetailVariantCards(target) {
       '</div>';
   }
   wrap.innerHTML = html;
-  updateDynamicPriceBar(target, parsed[0]);
+
+  // Render daftar bonus gratis (read-only, tidak bisa diklik) jika ada
+  if (bonusCardEl && bonusListEl) {
+    if (bonusItems.length > 0) {
+      var bHtml = '';
+      for (var b = 0; b < bonusItems.length; b++) {
+        var bObj = bonusItems[b];
+        var labelHtml = '<strong>' + escapeHtml(bObj.name) + '</strong>' + (bObj.desc ? ' — ' + escapeHtml(bObj.desc) : '');
+        bHtml +=
+          '<li>' +
+            '<span>' + labelHtml + '</span>' +
+            '<span class="bonus-included-badge">TERMASUK</span>' +
+          '</li>';
+      }
+      bonusListEl.innerHTML = bHtml;
+      bonusCardEl.style.display = 'block';
+    } else {
+      bonusListEl.innerHTML = '';
+      bonusCardEl.style.display = 'none';
+    }
+  }
+
+  updateDynamicPriceBar(target, paidVariants[0]);
 }
 
 function selectVariantCard(cardEl) {
@@ -1713,7 +1829,7 @@ function selectVariantCard(cardEl) {
 
   var chosen = {
     name: cardEl.getAttribute('data-vname') || '',
-    price: cardEl.getAttribute('data-vprice') || ''
+    price: formatRupiahDisplay(cardEl.getAttribute('data-vprice') || '')
   };
   appState.selectedVariantObj = chosen;
   updateDynamicPriceBar(appState.currentDetailItem, chosen);
@@ -1726,16 +1842,20 @@ function updateDynamicPriceBar(target, variantObj) {
   var isReadyProduct = (target.kategori.toLowerCase() === 'produk siap pakai');
   document.getElementById('detailPriceLabel').textContent = isReadyProduct ? 'Harga Resmi' : 'Estimasi Paket';
 
+  var formattedDefaultPrice = formatRupiahDisplay(target.hargaTampil);
+  var formattedOldPrice = formatRupiahDisplay(target.hargaCoret);
+  var activePrice = (variantObj && variantObj.price) ? formatRupiahDisplay(variantObj.price) : formattedDefaultPrice;
+
   var oldPriceEl = document.getElementById('detailPriceOld');
-  if (target.hargaCoret && (!variantObj || variantObj.price === target.hargaTampil)) {
-    oldPriceEl.textContent = target.hargaCoret;
+  if (formattedOldPrice && (!variantObj || activePrice === formattedDefaultPrice)) {
+    oldPriceEl.textContent = formattedOldPrice;
     oldPriceEl.style.display = 'block';
   } else {
     oldPriceEl.textContent = '';
     oldPriceEl.style.display = 'none';
   }
 
-  document.getElementById('detailPriceVal').textContent = (variantObj && variantObj.price) ? variantObj.price : target.hargaTampil;
+  document.getElementById('detailPriceVal').textContent = activePrice;
 }
 
 function copyCurrentPromoCode() {
@@ -1754,7 +1874,8 @@ function copyCurrentItemDeepLink() {
     return;
   }
 
-  var cleanBase = window.location.origin + window.location.pathname;
+  var isVercelHost = (window.location.hostname && window.location.hostname.indexOf('vercel.app') !== -1);
+  var cleanBase = isVercelHost ? (window.location.origin + window.location.pathname) : AURUM_PUBLIC_CATALOG_URL;
   var shareUrl = cleanBase + '?produk=' + encodeURIComponent(item.id);
   copyTextToClipboard(shareUrl, 'Tautan produk berhasil disalin');
 }
@@ -1816,7 +1937,6 @@ function openInAppDevicePreview() {
   var iframeEl = document.getElementById('devicePreviewIframe');
   var fallbackOverlay = document.getElementById('deviceFallbackOverlay');
 
-  // Pastikan izin kamera, mikrofon, autoplay & lokasi aktif penuh pada iframe pratinjau
   if (iframeEl) {
     iframeEl.setAttribute('allow', 'camera *; microphone *; autoplay *; fullscreen *; geolocation *');
   }
@@ -1910,7 +2030,6 @@ function closeInAppDevicePreview() {
     iframeEl.src = 'about:blank';
   }
 
-  // Nyalakan kembali musik latar katalog secara otomatis setelah pratinjau ditutup
   var isMusicEnabled = (String(appState.settings.musik_latar || 'AKTIF').toUpperCase() !== 'NONAKTIF');
   if (ambientAudioState.wasPlayingBeforePreview && isMusicEnabled && !ambientAudioState.userManuallyPaused) {
     ambientAudioState.wasPlayingBeforePreview = false;
@@ -1953,6 +2072,9 @@ function executePrimaryAction() {
   }
 }
 
+/**
+ * Tombol chat WhatsApp otomatis membawa [Nama Produk] ([Nama Paket] - [Harga])
+ */
 function askProductViaWhatsApp() {
   var item = appState.currentDetailItem;
   if (!item) {
@@ -1961,9 +2083,20 @@ function askProductViaWhatsApp() {
 
   logInteractionAsync(item.id, item.nama, item.kategori, 'Klik_WA');
   var waNum = appState.settings.nomor_wa_cs || '6282237998997';
-  var varName = appState.selectedVariantObj ? (' (' + appState.selectedVariantObj.name + ')') : '';
-  var colName = appState.selectedColorObj ? (' - Warna ' + appState.selectedColorObj.name) : '';
-  var textMsg = 'Halo AURUM PROJECT, saya tertarik dengan "' + item.nama + varName + colName + '" di katalog dan ingin bertanya detailnya.';
+  var paketName = (appState.selectedVariantObj && appState.selectedVariantObj.name)
+    ? appState.selectedVariantObj.name
+    : 'Paket Standar';
+  var paketPrice = (appState.selectedVariantObj && appState.selectedVariantObj.price)
+    ? formatRupiahDisplay(appState.selectedVariantObj.price)
+    : formatRupiahDisplay(item.hargaTampil);
+  var colNote = appState.selectedColorObj ? (' - Warna ' + appState.selectedColorObj.name) : '';
+
+  var textMsg =
+    'Halo AURUM PROJECT, saya tertarik dengan ' +
+    item.nama +
+    ' (' + paketName + ' - ' + paketPrice + colNote + ')' +
+    ' di katalog dan ingin konsultasi lebih lanjut.';
+
   var waUrl = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(textMsg);
   window.open(waUrl, '_blank', 'noopener,noreferrer');
 }
@@ -2522,6 +2655,7 @@ function renderAdminProductListOnly() {
     var nextStatus = isAktif ? 'Arsip' : 'Aktif';
     var toggleLabel = isAktif ? 'Arsipkan' : 'Aktifkan';
     var thumbUrl = p.urlGambar || 'https://placehold.co/200x200/e8efe9/0d2b1d?text=AURUM';
+    var adminPriceDisplay = formatRupiahDisplay(p.hargaTampil);
 
     html +=
       '<div class="admin-prod-card">' +
@@ -2531,7 +2665,7 @@ function renderAdminProductListOnly() {
             '<div style="min-width:0;">' +
               '<div style="font-size: 10px; font-weight: 700; color: var(--organic-lime-dark);">' + escapeHtml(p.id) + ' • ' + escapeHtml(p.kategori) + '</div>' +
               '<div style="font-size: 13.5px; font-weight: 800; color: var(--text-main); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escapeHtml(p.nama) + '</div>' +
-              '<div style="font-size: 11.5px; font-weight: 700; color: var(--dark-pine); margin-top: 2px;">' + escapeHtml(p.hargaTampil) + '</div>' +
+              '<div style="font-size: 11.5px; font-weight: 700; color: var(--dark-pine); margin-top: 2px;">' + escapeHtml(adminPriceDisplay) + '</div>' +
             '</div>' +
             '<span class="admin-status-badge ' + (isAktif ? 'aktif' : 'arsip') + '">' + (isAktif ? 'Aktif' : 'Arsip') + '</span>' +
           '</div>' +
@@ -2735,7 +2869,7 @@ function openAdminProductEditor(productId) {
       }
     }
   } else {
-    addAdminVariantRow('Paket Standar', 'Rp 49.000', 'Akses penuh sesuai deskripsi produk', true);
+    addAdminVariantRow('Paket Standar', '49000', 'Akses penuh sesuai deskripsi produk', true);
   }
 
   var colListEl = document.getElementById('adminColorBuilderList');
@@ -2785,7 +2919,7 @@ function addAdminVariantRow(name, price, bonus, isPopular) {
   row.innerHTML =
     '<div class="builder-row-grid">' +
       '<input type="text" class="form-input var-name-inp" placeholder="Nama Paket" value="' + escapeAttr(name) + '">' +
-      '<input type="text" class="form-input var-price-inp" placeholder="Harga (Rp...)" value="' + escapeAttr(price) + '" style="max-width:115px;">' +
+      '<input type="text" class="form-input var-price-inp" placeholder="Harga (mis: 49000)" value="' + escapeAttr(price) + '" style="max-width:115px;">' +
       '<button type="button" class="btn-builder-del" onclick="this.closest(\'.builder-row\').remove()" title="Hapus Paket">×</button>' +
     '</div>' +
     '<input type="text" class="form-input var-bonus-inp" placeholder="Keterangan fasilitas / bonus paket ini..." value="' + escapeAttr(bonus) + '">' +
