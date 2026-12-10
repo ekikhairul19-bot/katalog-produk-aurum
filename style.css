@@ -1,11 +1,11 @@
 /* ==========================================================================
-AURUM PROJECT — DESIGN SYSTEM & ADAPTIVE STYLES (v4.4 Proportional)
+AURUM PROJECT — DESIGN SYSTEM & ADAPTIVE STYLES (v5.0 Proportional)
 File: style.css
 Deskripsi: Sistem visual Clean Luxury organik yang tampil 100% penuh ujung
 ke ujung di layar HP (< 600px) dan terpusat proporsional 520px
-di layar laptop/PC (tidak melar melebar atau terpotong ke kanan),
-bilah atas 3-kolom simetris, Hero Banner lega, serta grid produk
-2-kolom seimbang.
+di layar laptop/PC, bilah atas 3-kolom simetris, Hero Banner lega,
+grid produk 2-kolom seimbang dengan lencana huruf kapital seragam,
+daftar bonus terpisah (read-only), serta kartu 3 Langkah Cara Pakai.
 ========================================================================== */
 
 /* 1. DESIGN TOKENS & PRESET TEMA STUDIO */
@@ -795,6 +795,7 @@ color: #ffffff;
 font-size: 8.5px;
 font-weight: 800;
 letter-spacing: 0.05em;
+text-transform: uppercase;
 padding: 3px 8px;
 border-radius: 999px;
 max-width: calc(100% - 46px);
@@ -1379,6 +1380,59 @@ color: var(--text-muted);
 margin-top: 4px;
 }
 
+/* Daftar Bonus & Fasilitas Termasuk (Read-Only, Non-Klik) */
+.bonus-included-card {
+background: var(--organic-soft);
+border: 1px dashed rgba(13, 43, 29, 0.22);
+border-radius: 16px;
+padding: 11px 13px;
+margin-bottom: 14px;
+cursor: default;
+user-select: text;
+}
+
+.bonus-included-title {
+display: flex;
+align-items: center;
+gap: 6px;
+font-size: 11.5px;
+font-weight: 800;
+color: var(--dark-pine);
+margin-bottom: 7px;
+}
+
+.bonus-included-list {
+list-style: none;
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+
+.bonus-included-list li {
+display: flex;
+align-items: flex-start;
+justify-content: space-between;
+gap: 8px;
+font-size: 11px;
+line-height: 1.4;
+color: var(--text-main);
+background: rgba(255, 255, 255, 0.72);
+border-radius: 10px;
+padding: 6px 9px;
+}
+
+.bonus-included-badge {
+font-size: 9px;
+font-weight: 800;
+letter-spacing: 0.05em;
+text-transform: uppercase;
+color: var(--dark-pine);
+background: rgba(13, 43, 29, 0.08);
+padding: 2px 7px;
+border-radius: 999px;
+flex-shrink: 0;
+}
+
 .cocok-card {
 background: var(--surface);
 border: 1px solid var(--border-soft);
@@ -1459,7 +1513,7 @@ color: var(--dark-pine);
 display: grid;
 grid-template-columns: repeat(3, minmax(0, 1fr));
 gap: 8px;
-margin-bottom: 6px;
+margin-bottom: 12px;
 }
 
 .trust-item {
@@ -1482,6 +1536,74 @@ color: var(--text-main);
 
 .trust-item-sub {
 font-size: 9px;
+color: var(--text-muted);
+}
+
+/* Blok Edukasi: 3 Langkah Cara Pakai (100% Ikon Vektor SVG Murni) */
+.how-to-use-card {
+background: var(--surface);
+border: 1px solid var(--border-soft);
+border-radius: 18px;
+padding: 13px 14px;
+margin-bottom: 6px;
+box-shadow: var(--shadow-card);
+}
+
+.how-to-use-header {
+display: flex;
+align-items: center;
+gap: 7px;
+font-size: 12.5px;
+font-weight: 800;
+color: var(--dark-pine);
+margin-bottom: 10px;
+}
+
+.how-to-use-steps {
+display: flex;
+flex-direction: column;
+gap: 9px;
+}
+
+.htu-step-item {
+display: flex;
+align-items: flex-start;
+gap: 10px;
+background: var(--bg-app);
+border: 1px solid var(--border-soft);
+border-radius: 13px;
+padding: 9px 10px;
+}
+
+.htu-step-badge {
+width: 28px;
+height: 28px;
+border-radius: 9px;
+background: var(--organic-soft);
+color: var(--dark-pine);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+margin-top: 1px;
+}
+
+.htu-step-body {
+flex: 1;
+min-width: 0;
+}
+
+.htu-step-title {
+font-size: 11.5px;
+font-weight: 800;
+color: var(--text-main);
+line-height: 1.25;
+margin-bottom: 2px;
+}
+
+.htu-step-desc {
+font-size: 10.5px;
+line-height: 1.38;
 color: var(--text-muted);
 }
 
