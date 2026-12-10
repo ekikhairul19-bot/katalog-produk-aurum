@@ -1,12 +1,14 @@
 /* ==========================================================================
-   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v5.0 GitHub + Vercel)
+   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v5.1 GitHub + Vercel)
    File: app.js
    Deskripsi: Logika frontend statis (HTML/CSS/JS murni) yang terhubung ke
               REST API Google Apps Script (code.gs) via fetch(). Mencakup
-              pemisahan paket berbayar vs bonus gratis (read-only), lencana
-              PALING BANYAK DIPILIH kondisional (>= 2 paket), pemformatan mata
-              uang Rp konsisten, pesan WhatsApp otomatis lengkap dengan paket
-              & harga terpilih, sinkronisasi musik latar, serta Panel Admin.
+              lencana Live Demo di setiap kartu depan, alur 3 Langkah Cara
+              Pakai dinamis per kategori, gestur swipe kiri/kanan pada galeri
+              detail, pemisahan paket berbayar vs bonus gratis (read-only),
+              lencana PALING BANYAK DIPILIH kondisional (>= 2 paket), format
+              mata uang Rp konsisten, pesan WhatsApp otomatis lengkap dengan
+              paket & harga terpilih, serta upload foto sampul di Panel Admin.
    ========================================================================== */
 
 // WAJIB DIISI: Tempelkan URL Web App (/exec) dari Google Apps Script di bawah ini
@@ -58,6 +60,7 @@ var appState = {
   selectedColorObj: null,
   galleryImages: [],
   galleryIndex: 0,
+  gallerySwipeBound: false,
   heroSlideIndex: 0,
   heroTimer: null,
   demoViewportMode: 'mobile',
@@ -174,7 +177,7 @@ var canvasPreviewFallbackItems = [
 ];
 
 // ==========================================================================
-// 0. HELPER KOMUNIKASI REST API & PEMFORMATAN HARGA / PAKET V5
+// 0. HELPER KOMUNIKASI REST API & PEMFORMATAN HARGA / PAKET V5.1
 // ==========================================================================
 function isApiConfigured() {
   var url = String(AURUM_API_URL || '').trim();
@@ -276,6 +279,20 @@ function formatRupiahDisplay(rawVal) {
   return str;
 }
 
+/**
+ * Menghasilkan URL gambar utama produk dengan dukungan folder otomatis GitHub
+ * (assets/products/[ID].png) apabila kolom URL_Gambar di database dikosongkan.
+ */
+function resolveProductPrimaryImage(item) {
+  if (item && item.urlGambar && String(item.urlGambar).trim() !== '') {
+    return String(item.urlGambar).trim();
+  }
+  if (item && item.id && String(item.id).trim() !== '') {
+    return 'assets/products/' + encodeURIComponent(String(item.id).trim()) + '.png';
+  }
+  return 'https://placehold.co/600x600/e8efe9/0d2b1d?text=AURUM+PROJECT';
+}
+
 // ==========================================================================
 // 1. INISIALISASI HALAMAN, PEMUATAN API & RESET SCROLL
 // ==========================================================================
@@ -284,6 +301,7 @@ document.addEventListener('DOMContentLoaded', function() {
   loadCachedAudioSettings();
   resetAllScrollPositions();
   detectUrlParameters();
+  initDetailGallerySwipe();
   initAmbientMusicController();
   initInitialData();
   startHeroAutoSlider();
@@ -1406,14 +1424,14 @@ function buildProductCardHtml(item) {
   var safePrice = escapeHtml(formattedPrice);
   var safeOld = formattedOldPrice ? '<span class="card-price-old">' + escapeHtml(formattedOldPrice) + '</span>' : '';
   var badgeHtml = item.badgePromo ? '<span class="card-badge">' + escapeHtml(String(item.badgePromo).toUpperCase()) + '</span>' : '';
-  var imgUrl = item.urlGambar || 'https://placehold.co/600x600/e8efe9/0d2b1d?text=AURUM+PROJECT';
+  var imgUrl = resolveProductPrimaryImage(item);
   var heartFill = isSaved ? '#e11d48' : 'none';
   var heartStroke = isSaved ? '#e11d48' : '#787e7a';
 
   return (
     '<article class="product-card" onclick="openItemDetail(\'' + safeId + '\')">' +
       '<div class="card-media">' +
-        '<img src="' + escapeAttr(imgUrl) + '" alt="' + escapeAttr(item.nama) + '" loading="lazy" onerror="this.src=\'https://placehold.co/600x600/e8efe9/0d2b1d?text=AURUM+PROJECT\'">' +
+        '<img src="' + escapeAttr(imgUrl) + '" alt="' + escapeAttr(item.nama) + '" loading="lazy" onerror="this.onerror=null; this.src=\'https://placehold.co/600x600/e8efe9/0d2b1d?text=AURUM+PROJECT\';">' +
         badgeHtml +
         '<button type="button" class="wish-btn ' + (isSaved ? 'saved' : '') + '" aria-label="Simpan Favorit" onclick="event.stopPropagation(); toggleWishlist(\'' + safeId + '\')">' +
           '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + heartFill + '" stroke="' + heartStroke + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
@@ -1427,11 +1445,11 @@ function buildProductCardHtml(item) {
         '<p class="card-sub">' + safeSub + '</p>' +
         '<div class="card-footer">' +
           '<div>' + safeOld + '<span class="card-price">' + safePrice + '</span></div>' +
-          '<span class="card-arrow-btn">' +
-            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
-              '<line x1="7" y1="17" x2="17" y2="7"></line>' +
-              '<polyline points="7 7 17 7 17 17"></polyline>' +
+          '<span class="card-demo-pill" title="Coba Simulasi Live Demo">' +
+            '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor">' +
+              '<polygon points="5 3 19 12 5 21 5 3"></polygon>' +
             '</svg>' +
+            '<span>Demo</span>' +
           '</span>' +
         '</div>' +
       '</div>' +
@@ -1440,7 +1458,7 @@ function buildProductCardHtml(item) {
 }
 
 // ==========================================================================
-// 5. LAYAR DETAIL KARYA, PEMISAHAN PAKET BERBAYAR VS BONUS & WA OTOMATIS
+// 5. LAYAR DETAIL KARYA, GESTUR SWIPE GALERI, ALUR 3 LANGKAH DINAMIS & WA
 // ==========================================================================
 function openItemDetail(itemId, explicitItemObj) {
   var target = explicitItemObj || null;
@@ -1461,8 +1479,9 @@ function openItemDetail(itemId, explicitItemObj) {
   appState.selectedColorObj = null;
 
   var slides = [];
-  if (target.urlGambar) {
-    slides.push(target.urlGambar);
+  var primaryImg = resolveProductPrimaryImage(target);
+  if (primaryImg) {
+    slides.push(primaryImg);
   }
   if (target.galeriGambar) {
     var extraImgs = String(target.galeriGambar).split(';');
@@ -1512,6 +1531,7 @@ function openItemDetail(itemId, explicitItemObj) {
 
   renderDetailColorSwatches(target);
   renderDetailVariantCards(target);
+  renderDetailHowToUseSteps(target);
 
   var cocokCard = document.getElementById('cocokCardWrap');
   var cocokList = document.getElementById('detailCocokList');
@@ -1596,6 +1616,214 @@ function closeDetail() {
   screen.setAttribute('aria-hidden', 'true');
 }
 
+/**
+ * Menyesuaikan blok "3 Langkah Cara Pakai" secara dinamis sesuai kategori produk:
+ * - Produk Siap Pakai -> Checkout di Lynk.id -> Salin 1 Klik ke Google Drive -> Langsung Pakai Selamanya
+ * - Web App Custom -> Coba Demo & Ajukan Request -> Penyesuaian Sistem & Setup -> Serah Terima & Siap Operasional
+ * - Undangan Digital -> Pilih Tema & Isi Form Request -> Proses Desain & Revisi Cepat -> Siap Sebar Link Undangan
+ */
+function renderDetailHowToUseSteps(target) {
+  var catLower = String((target && target.kategori) || '').trim().toLowerCase();
+  var headerTitleEl = document.getElementById('detailStepsHeaderTitle');
+
+  var s1Title = document.getElementById('htuStep1Title');
+  var s1Desc = document.getElementById('htuStep1Desc');
+  var s1Icon = document.getElementById('htuStep1Icon');
+
+  var s2Title = document.getElementById('htuStep2Title');
+  var s2Desc = document.getElementById('htuStep2Desc');
+  var s2Icon = document.getElementById('htuStep2Icon');
+
+  var s3Title = document.getElementById('htuStep3Title');
+  var s3Desc = document.getElementById('htuStep3Desc');
+  var s3Icon = document.getElementById('htuStep3Icon');
+
+  if (!headerTitleEl || !s1Title || !s2Title || !s3Title) {
+    return;
+  }
+
+  if (catLower === 'undangan digital') {
+    headerTitleEl.textContent = '3 Langkah Pembuatan Undangan';
+
+    s1Title.textContent = '1. Pilih Tema & Isi Form Request';
+    s1Desc.textContent = 'Kirimkan data mempelai, jadwal akad/resepsi, titik Google Maps & foto.';
+    if (s1Icon) {
+      s1Icon.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>' +
+          '<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>' +
+        '</svg>';
+    }
+
+    s2Title.textContent = '2. Proses Desain & Revisi Cepat';
+    s2Desc.textContent = 'Tim AURUM merakit undangan digital Anda hingga tampil rapi dan siap sebar.';
+    if (s2Icon) {
+      s2Icon.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>' +
+          '<polyline points="2 17 12 22 22 17"></polyline>' +
+          '<polyline points="2 12 12 17 22 12"></polyline>' +
+        '</svg>';
+    }
+
+    s3Title.textContent = '3. Siap Sebar Link Undangan';
+    s3Desc.textContent = 'Dapatkan link undangan lengkap dengan generator nama tamu & RSVP.';
+    if (s3Icon) {
+      s3Icon.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<line x1="22" y1="2" x2="11" y2="13"></line>' +
+          '<polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>' +
+        '</svg>';
+    }
+  } else if (catLower === 'web app custom') {
+    headerTitleEl.textContent = '3 Langkah Pemesanan & Setup';
+
+    s1Title.textContent = '1. Coba Demo & Ajukan Request';
+    s1Desc.textContent = 'Jajal simulasi sistem lalu isi form request atau konsultasi via WhatsApp.';
+    if (s1Icon) {
+      s1Icon.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<polygon points="5 3 19 12 5 21 5 3"></polygon>' +
+        '</svg>';
+    }
+
+    s2Title.textContent = '2. Penyesuaian Sistem & Setup';
+    s2Desc.textContent = 'Tim AURUM menyiapkan & menyesuaikan alur fitur sesuai operasional usaha Anda.';
+    if (s2Icon) {
+      s2Icon.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<circle cx="12" cy="12" r="3"></circle>' +
+          '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>' +
+        '</svg>';
+    }
+
+    s3Title.textContent = '3. Serah Terima & Siap Operasional';
+    s3Desc.textContent = 'Aplikasi terpasang di Google Drive usaha Anda + pendampingan penuh.';
+    if (s3Icon) {
+      s3Icon.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>' +
+          '<polyline points="22 4 12 14.01 9 11.01"></polyline>' +
+        '</svg>';
+    }
+  } else {
+    headerTitleEl.textContent = '3 Langkah Cara Pakai';
+
+    s1Title.textContent = '1. Checkout di Lynk.id';
+    s1Desc.textContent = 'Pilih paket layanan yang paling sesuai dengan kebutuhan Anda.';
+    if (s1Icon) {
+      s1Icon.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M9 11l3 3L22 4"></path>' +
+          '<path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>' +
+        '</svg>';
+    }
+
+    s2Title.textContent = '2. Salin 1 Klik ke Google Drive';
+    s2Desc.textContent = 'Simpan salinan pribadi langsung di akun Google Drive Anda sendiri.';
+    if (s2Icon) {
+      s2Icon.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>' +
+          '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>' +
+        '</svg>';
+    }
+
+    s3Title.textContent = '3. Langsung Pakai Selamanya';
+    s3Desc.textContent = 'Dilengkapi panduan lengkap & dibantu Admin WA sampai bisa.';
+    if (s3Icon) {
+      s3Icon.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>' +
+        '</svg>';
+    }
+  }
+}
+
+/**
+ * Mengaktifkan gestur swipe kiri/kanan pada galeri foto detail produk
+ * (mendukung sentuhan jari di HP maupun drag mouse/pointer di laptop).
+ */
+function initDetailGallerySwipe() {
+  var wrap = document.getElementById('detailMediaWrap');
+  if (!wrap || appState.gallerySwipeBound) {
+    return;
+  }
+  appState.gallerySwipeBound = true;
+
+  var startX = 0;
+  var startY = 0;
+  var isTracking = false;
+
+  wrap.addEventListener('touchstart', function(e) {
+    if (!e.touches || e.touches.length !== 1) {
+      return;
+    }
+    if (e.target && e.target.closest('.gallery-nav-btn')) {
+      return;
+    }
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    isTracking = true;
+  }, { passive: true });
+
+  wrap.addEventListener('touchend', function(e) {
+    if (!isTracking || !e.changedTouches || e.changedTouches.length === 0) {
+      return;
+    }
+    isTracking = false;
+    var endX = e.changedTouches[0].clientX;
+    var endY = e.changedTouches[0].clientY;
+    var diffX = endX - startX;
+    var diffY = endY - startY;
+
+    if (Math.abs(diffX) > 36 && Math.abs(diffX) > Math.abs(diffY)) {
+      if (diffX < 0) {
+        stepDetailGallery(1);
+      } else {
+        stepDetailGallery(-1);
+      }
+    }
+  }, { passive: true });
+
+  // Dukungan drag mouse / pointer di layar desktop
+  var pointerDown = false;
+  var ptrStartX = 0;
+  var ptrStartY = 0;
+
+  wrap.addEventListener('pointerdown', function(e) {
+    if (e.pointerType === 'touch') {
+      return;
+    }
+    if (e.target && e.target.closest('.gallery-nav-btn')) {
+      return;
+    }
+    pointerDown = true;
+    ptrStartX = e.clientX;
+    ptrStartY = e.clientY;
+  });
+
+  wrap.addEventListener('pointerup', function(e) {
+    if (!pointerDown || e.pointerType === 'touch') {
+      return;
+    }
+    pointerDown = false;
+    var diffX = e.clientX - ptrStartX;
+    var diffY = e.clientY - ptrStartY;
+    if (Math.abs(diffX) > 36 && Math.abs(diffX) > Math.abs(diffY)) {
+      if (diffX < 0) {
+        stepDetailGallery(1);
+      } else {
+        stepDetailGallery(-1);
+      }
+    }
+  });
+
+  wrap.addEventListener('pointercancel', function() {
+    pointerDown = false;
+  });
+}
+
 function renderDetailGallery() {
   var wrap = document.getElementById('detailMediaWrap');
   var dotsWrap = document.getElementById('detailGalleryDots');
@@ -1614,7 +1842,7 @@ function renderDetailGallery() {
   }
 
   wrap.innerHTML =
-    '<img src="' + escapeAttr(curUrl) + '" alt="Pratinjau Karya" onerror="this.src=\'https://placehold.co/600x600/e8efe9/0d2b1d?text=AURUM+PROJECT\'">' +
+    '<img src="' + escapeAttr(curUrl) + '" alt="Pratinjau Karya" onerror="this.onerror=null; this.src=\'https://placehold.co/600x600/e8efe9/0d2b1d?text=AURUM+PROJECT\';">' +
     navButtons;
 
   var dotsHtml = '';
@@ -2654,13 +2882,13 @@ function renderAdminProductListOnly() {
     var isAktif = (String(p.statusAktif || 'Aktif').toLowerCase() === 'aktif');
     var nextStatus = isAktif ? 'Arsip' : 'Aktif';
     var toggleLabel = isAktif ? 'Arsipkan' : 'Aktifkan';
-    var thumbUrl = p.urlGambar || 'https://placehold.co/200x200/e8efe9/0d2b1d?text=AURUM';
+    var thumbUrl = resolveProductPrimaryImage(p);
     var adminPriceDisplay = formatRupiahDisplay(p.hargaTampil);
 
     html +=
       '<div class="admin-prod-card">' +
         '<div class="admin-prod-top-row">' +
-          '<img class="admin-prod-thumb" src="' + escapeAttr(thumbUrl) + '" alt="' + escapeAttr(p.nama) + '" onerror="this.src=\'https://placehold.co/200x200/e8efe9/0d2b1d?text=AURUM\'">' +
+          '<img class="admin-prod-thumb" src="' + escapeAttr(thumbUrl) + '" alt="' + escapeAttr(p.nama) + '" onerror="this.onerror=null; this.src=\'https://placehold.co/200x200/e8efe9/0d2b1d?text=AURUM\';">' +
           '<div class="admin-prod-head">' +
             '<div style="min-width:0;">' +
               '<div style="font-size: 10px; font-weight: 700; color: var(--organic-lime-dark);">' + escapeHtml(p.id) + ' • ' + escapeHtml(p.kategori) + '</div>' +
@@ -2772,7 +3000,7 @@ function formatReadableLogAction(rawAction) {
 }
 
 // ==========================================================================
-// 9. LAYAR EDITOR PRODUK ADMIN 3-TAB + LIVE COVER PREVIEW (PERSEGI 1:1)
+// 9. LAYAR EDITOR PRODUK ADMIN 3-TAB + UPLOAD FOTO PERANGKAT + LIVE PREVIEW
 // ==========================================================================
 function switchAdminEditorTab(tabNumber) {
   for (var i = 1; i <= 3; i++) {
@@ -2814,11 +3042,120 @@ function convertDriveUrlClient(rawUrl) {
 
 function updateAdminCoverPreview() {
   var raw = document.getElementById('editProdGambar').value;
-  var previewUrl = convertDriveUrlClient(raw) || 'https://placehold.co/600x600/e8efe9/0d2b1d?text=Pratinjau+Sampul+1:1';
+  var prodId = document.getElementById('editProdId').value;
+  var previewUrl = convertDriveUrlClient(raw);
+  if (!previewUrl && prodId && prodId !== 'NEW') {
+    previewUrl = 'assets/products/' + encodeURIComponent(prodId) + '.png';
+  }
+  if (!previewUrl) {
+    previewUrl = 'https://placehold.co/600x600/e8efe9/0d2b1d?text=Pratinjau+Sampul+1:1';
+  }
   var imgEl = document.getElementById('editProdGambarPreviewImg');
   if (imgEl) {
+    imgEl.onerror = function() {
+      this.onerror = null;
+      this.src = 'https://placehold.co/600x600/e8efe9/0d2b1d?text=Pratinjau+Sampul+1:1';
+    };
     imgEl.src = previewUrl;
   }
+}
+
+/**
+ * Memicu pemilih file gambar perangkat di Tab 3 Editor Admin
+ */
+function triggerAdminCoverFilePicker() {
+  var fileInput = document.getElementById('editProdImageFileInput');
+  if (fileInput) {
+    fileInput.value = '';
+    fileInput.click();
+  }
+}
+
+/**
+ * Mengunggah foto sampul yang dipilih Admin langsung ke Google Drive via code.gs (uploadImage)
+ */
+function handleAdminCoverFileUpload(inputEl) {
+  if (!inputEl || !inputEl.files || inputEl.files.length === 0) {
+    return;
+  }
+
+  var file = inputEl.files[0];
+  if (!file.type || file.type.indexOf('image/') !== 0) {
+    showToast('Pilih file gambar format PNG, JPG, atau WEBP');
+    return;
+  }
+
+  if (file.size > 8 * 1024 * 1024) {
+    showToast('Ukuran gambar maksimal 8 MB');
+    return;
+  }
+
+  if (!isApiConfigured()) {
+    showToast('API Apps Script (/exec) belum terhubung');
+    return;
+  }
+
+  var btn = document.getElementById('btnUploadCoverPhoto');
+  var lbl = document.getElementById('btnUploadCoverPhotoLabel');
+  if (btn) {
+    btn.classList.add('uploading');
+  }
+  if (lbl) {
+    lbl.textContent = 'Mengunggah ke Google Drive...';
+  }
+
+  var reader = new FileReader();
+  reader.onload = function(evt) {
+    var dataUrl = evt && evt.target ? String(evt.target.result || '') : '';
+    apiPostRequest({
+      action: 'uploadImage',
+      pinInput: appState.adminSessionPin,
+      fileData: {
+        base64Data: dataUrl,
+        mimeType: file.type,
+        fileName: file.name
+      }
+    })
+      .then(function(res) {
+        if (btn) {
+          btn.classList.remove('uploading');
+        }
+        if (lbl) {
+          lbl.textContent = 'Upload Foto Sampul dari Perangkat';
+        }
+        if (res && res.status === 'success' && res.url) {
+          var urlInput = document.getElementById('editProdGambar');
+          if (urlInput) {
+            urlInput.value = res.url;
+          }
+          updateAdminCoverPreview();
+          showToast(res.message || 'Foto berhasil diunggah ke Google Drive');
+        } else {
+          showToast((res && res.message) ? res.message : 'Gagal mengunggah gambar');
+        }
+      })
+      .catch(function() {
+        if (btn) {
+          btn.classList.remove('uploading');
+        }
+        if (lbl) {
+          lbl.textContent = 'Upload Foto Sampul dari Perangkat';
+        }
+        showToast('Gagal mengunggah gambar ke server');
+      });
+  };
+
+  reader.onerror = function() {
+    if (btn) {
+      btn.classList.remove('uploading');
+    }
+    if (lbl) {
+      lbl.textContent = 'Upload Foto Sampul dari Perangkat';
+    }
+    showToast('Gagal membaca file gambar');
+  };
+
+  reader.readAsDataURL(file);
 }
 
 function openAdminProductEditor(productId) {
