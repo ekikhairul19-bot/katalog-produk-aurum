@@ -3,20 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>AURUM PROJECT — Katalog Produk &amp; Layanan Digital</title>
-  <meta name="description" content="Interactive Showroom resmi AURUM PROJECT — Web App Operasional Bisnis, Template Produktivitas Google Workspace &amp; Undangan Digital Eksklusif.">
+  <title>AURUM PROJECT — Katalog Produk, Live Demo &amp; Layanan Digital</title>
+  <meta name="description" content="Interactive Showroom resmi AURUM PROJECT — Coba langsung Live Demo Web App Operasional Bisnis, Template Google Workspace &amp; Undangan Digital Eksklusif, atau ajukan request custom.">
   <meta name="theme-color" content="#0d2b1d">
+  <link rel="canonical" href="https://katalog-produk-aurum.vercel.app/">
 
   <!-- Open Graph / Social Media Preview (WhatsApp, Instagram, TikTok) -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AURUM PROJECT">
+  <meta property="og:url" content="https://katalog-produk-aurum.vercel.app/">
   <meta property="og:title" content="AURUM PROJECT — Interactive Showroom &amp; Katalog Digital">
-  <meta property="og:description" content="Coba langsung live demo Web App operasional bisnis, template produktivitas, dan koleksi undangan digital eksklusif karya AURUM PROJECT.">
-  <meta property="og:image" content="https://placehold.co/1200x630/0d2b1d/facc15?text=AURUM+PROJECT+SHOWCASE">
+  <meta property="og:description" content="Coba langsung Live Demo Web App operasional bisnis, template produktivitas, dan koleksi undangan digital eksklusif karya AURUM PROJECT.">
+  <meta property="og:image" content="https://katalog-produk-aurum.vercel.app/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- Twitter / X Card Preview -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AURUM PROJECT — Interactive Showroom &amp; Katalog Digital">
+  <meta name="twitter:description" content="Coba langsung Live Demo Web App operasional bisnis, template produktivitas, dan koleksi undangan digital eksklusif karya AURUM PROJECT.">
+  <meta name="twitter:image" content="https://katalog-produk-aurum.vercel.app/assets/og-cover.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5.0">
+  <link rel="stylesheet" href="style.css?v=5.1">
 </head>
 <body data-theme="organic_lime">
   <script>
@@ -86,7 +97,7 @@
             type="button"
             class="top-custom-pill-btn"
             aria-label="Form Request Custom"
-            title="Ajukan Request Custom"
+            title="Ajukan Request Aplikasi / Undangan Custom"
             onclick="openDirectRequest()"
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
@@ -171,16 +182,16 @@
       <!-- Studio Credibility Trust Bar -->
       <section class="studio-trust-strip" aria-label="Statistik Kepercayaan Studio">
         <div class="studio-trust-pill">
-          <span class="trust-num">15+</span>
-          <span class="trust-lbl">Sistem &amp; Tema</span>
+          <span class="trust-num">100%</span>
+          <span class="trust-lbl">Bisa Coba Demo</span>
         </div>
         <div class="studio-trust-pill">
           <span class="trust-num">500+</span>
           <span class="trust-lbl">Pengguna Aktif</span>
         </div>
         <div class="studio-trust-pill">
-          <span class="trust-num">100%</span>
-          <span class="trust-lbl">Tanpa Langganan</span>
+          <span class="trust-num">Custom</span>
+          <span class="trust-lbl">Sesuai Kebutuhan</span>
         </div>
       </section>
 
@@ -222,13 +233,13 @@
         </button>
       </div>
 
-      <!-- Blok Penawaran Custom Request -->
+      <!-- Blok Penawaran Custom Request & Info Live Demo -->
       <div class="custom-callout" id="customCalloutSection">
         <div>
-          <h4>Punya Konsep Sistem Sendiri?</h4>
-          <p>Konsultasikan kebutuhan Web App bisnis atau tema undangan eksklusif langsung dengan tim AURUM.</p>
+          <h4>Coba Live Demo atau Request Aplikasi Custom</h4>
+          <p>Ketuk karya di bawah untuk menjajal simulasinya langsung, atau ajukan pembuatan sistem &amp; undangan khusus.</p>
         </div>
-        <button type="button" class="btn-gold-pill" onclick="openDirectRequest()">Isi Form</button>
+        <button type="button" class="btn-gold-pill" onclick="openDirectRequest()">Request Custom</button>
       </div>
 
       <!-- Etalase Karya -->
@@ -306,9 +317,9 @@
       </div>
 
       <div class="detail-scroll" id="detailScrollBody">
-        <!-- Galeri Multi-Slide Interaktif (Format Persegi 1:1) -->
+        <!-- Galeri Multi-Slide Interaktif (Format Persegi 1:1 & Mendukung Gestur Swipe) -->
         <div class="detail-hero-box" id="detailHeroBox">
-          <div class="detail-hero-img-wrap" id="detailMediaWrap"></div>
+          <div class="detail-hero-img-wrap" id="detailMediaWrap" data-swipeable="true"></div>
           <div class="detail-dots" id="detailGalleryDots"></div>
         </div>
 
@@ -451,7 +462,7 @@
           </div>
         </div>
 
-        <!-- Blok Edukasi: 3 Langkah Cara Pakai (100% Ikon Vektor SVG Murni) -->
+        <!-- Blok Edukasi Dinamis: 3 Langkah Alur Order & Pemakaian (Sesuai Kategori Produk) -->
         <div class="how-to-use-card" id="detailStepsCard">
           <div class="how-to-use-header">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -459,44 +470,44 @@
               <polyline points="12 16 16 12 12 8"></polyline>
               <line x1="8" y1="12" x2="16" y2="12"></line>
             </svg>
-            <span>3 Langkah Cara Pakai</span>
+            <span id="detailStepsHeaderTitle">3 Langkah Cara Pakai</span>
           </div>
-          <div class="how-to-use-steps">
+          <div class="how-to-use-steps" id="detailStepsContainer">
             <div class="htu-step-item">
-              <div class="htu-step-badge">
+              <div class="htu-step-badge" id="htuStep1Icon">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M9 11l3 3L22 4"></path>
                   <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
                 </svg>
               </div>
               <div class="htu-step-body">
-                <div class="htu-step-title">1. Checkout / Request</div>
-                <div class="htu-step-desc">Pilih paket layanan yang paling sesuai dengan kebutuhan Anda.</div>
+                <div class="htu-step-title" id="htuStep1Title">1. Checkout di Lynk.id</div>
+                <div class="htu-step-desc" id="htuStep1Desc">Pilih paket layanan yang paling sesuai dengan kebutuhan Anda.</div>
               </div>
             </div>
 
             <div class="htu-step-item">
-              <div class="htu-step-badge">
+              <div class="htu-step-badge" id="htuStep2Icon">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                 </svg>
               </div>
               <div class="htu-step-body">
-                <div class="htu-step-title">2. Salin 1 Klik ke Google Drive</div>
-                <div class="htu-step-desc">Simpan salinan pribadi langsung di akun Google Drive Anda sendiri.</div>
+                <div class="htu-step-title" id="htuStep2Title">2. Salin 1 Klik ke Google Drive</div>
+                <div class="htu-step-desc" id="htuStep2Desc">Simpan salinan pribadi langsung di akun Google Drive Anda sendiri.</div>
               </div>
             </div>
 
             <div class="htu-step-item">
-              <div class="htu-step-badge">
+              <div class="htu-step-badge" id="htuStep3Icon">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                 </svg>
               </div>
               <div class="htu-step-body">
-                <div class="htu-step-title">3. Langsung Pakai Selamanya</div>
-                <div class="htu-step-desc">Dilengkapi panduan lengkap &amp; dibantu Admin WA sampai bisa.</div>
+                <div class="htu-step-title" id="htuStep3Title">3. Langsung Pakai Selamanya</div>
+                <div class="htu-step-desc" id="htuStep3Desc">Dilengkapi panduan lengkap &amp; dibantu Admin WA sampai bisa.</div>
               </div>
             </div>
           </div>
@@ -896,11 +907,11 @@
             <div class="admin-grid-2">
               <div class="form-group">
                 <label class="form-label">Harga Tampil *</label>
-                <input type="text" class="form-input" id="editProdHarga" required placeholder="Rp 49.000">
+                <input type="text" class="form-input" id="editProdHarga" required placeholder="49000">
               </div>
               <div class="form-group">
                 <label class="form-label">Harga Coret</label>
-                <input type="text" class="form-input" id="editProdHargaCoret" placeholder="Rp 99.000">
+                <input type="text" class="form-input" id="editProdHargaCoret" placeholder="99000">
               </div>
             </div>
 
@@ -979,16 +990,39 @@
         <div id="admEditPane3" style="display: none;">
           <div class="admin-card-group">
             <div class="admin-group-heading">Gambar Sampul (Format Persegi 1:1) &amp; Galeri</div>
+
+            <!-- Input File Tersembunyi untuk Unggah Foto Langsung dari HP/Laptop -->
+            <input
+              type="file"
+              id="editProdImageFileInput"
+              accept="image/png,image/jpeg,image/webp"
+              style="display: none;"
+              onchange="handleAdminCoverFileUpload(this)"
+            >
+
             <div class="form-group">
               <label class="form-label">URL Gambar Sampul Utama</label>
               <input
                 type="url"
                 class="form-input"
                 id="editProdGambar"
-                placeholder="Tempel link gambar persegi atau link share Google Drive"
+                placeholder="Tempel link gambar persegi, link share Google Drive, atau unggah foto di bawah"
                 oninput="updateAdminCoverPreview()"
               >
-              <span class="form-hint">Gunakan gambar rasio 1:1 (misal 800x800 px). Link Google Drive otomatis dikonversi.</span>
+              <button
+                type="button"
+                class="btn-admin-upload-photo"
+                id="btnUploadCoverPhoto"
+                onclick="triggerAdminCoverFilePicker()"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span id="btnUploadCoverPhotoLabel">Upload Foto Sampul dari Perangkat</span>
+              </button>
+              <span class="form-hint">Rasio 1:1 (misal 800x800 px). Foto yang diunggah otomatis tersimpan ke Google Drive Anda.</span>
             </div>
 
             <div class="admin-img-preview-box" id="editProdGambarPreviewWrap">
@@ -1167,6 +1201,6 @@
   </div>
 
   <!-- Skrip Utama Frontend Statis (GitHub + Vercel) -->
-  <script src="app.js?v=5.0"></script>
+  <script src="app.js?v=5.1"></script>
 </body>
 </html>
