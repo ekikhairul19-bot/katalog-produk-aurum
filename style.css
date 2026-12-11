@@ -1,12 +1,13 @@
 /* ==========================================================================
-AURUM PROJECT — DESIGN SYSTEM & ADAPTIVE STYLES (v5.1 Proportional)
+AURUM PROJECT — DESIGN SYSTEM & ADAPTIVE STYLES (v6.0 Proportional)
 File: style.css
 Deskripsi: Sistem visual Clean Luxury organik yang tampil 100% penuh ujung
 ke ujung di layar HP (< 600px) dan terpusat proporsional 520px
-di layar laptop/PC, bilah atas 3-kolom simetris, Hero Banner lega,
-grid produk 2-kolom seimbang dengan lencana Live Demo yang jelas,
-dukungan gestur swipe pada galeri detail, daftar bonus read-only,
-kartu 3 Langkah Cara Pakai dinamis, serta tombol upload foto Admin.
+di layar laptop/PC, Splash Screen Preloader transparan, bilah
+atas 3-kolom simetris, Hero Banner tinggi terkunci stabil (184px)
+dengan gestur swipe, kartu produk 2-kolom dengan gambar sampul 1:1
+100% bersih tanpa tertutup lencana, tombol Demo langsung klik,
+kartu "Yang Didapat dalam Pembelian", serta Panel Admin 3-Tab.
 ========================================================================== */
 
 /* 1. DESIGN TOKENS & PRESET TEMA STUDIO */
@@ -126,6 +127,87 @@ box-shadow: 0 0 40px rgba(13, 43, 29, 0.08);
 
 .app-shell.wide-preview-active {
 max-width: 960px;
+}
+}
+
+/* Splash Screen Preloader Transparan (Menyatu dengan Tema Aktif) */
+.aurum-splash-overlay {
+position: absolute;
+inset: 0;
+z-index: 300;
+background-color: var(--bg-app);
+display: flex;
+align-items: center;
+justify-content: center;
+opacity: 1;
+visibility: visible;
+transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.aurum-splash-overlay.hidden {
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+}
+
+.aurum-splash-inner {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+text-align: center;
+padding: 24px;
+}
+
+.aurum-splash-lottie {
+width: 180px;
+height: 180px;
+display: none;
+align-items: center;
+justify-content: center;
+}
+
+.aurum-splash-lottie.active {
+display: flex;
+}
+
+.aurum-splash-fallback {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+animation: aurumSplashPulse 1.4s infinite ease-in-out;
+}
+
+.aurum-splash-fallback.hidden {
+display: none;
+}
+
+.aurum-splash-brand {
+font-size: 20px;
+font-weight: 800;
+letter-spacing: 0.14em;
+color: var(--dark-pine);
+margin-top: 8px;
+line-height: 1.1;
+}
+
+.aurum-splash-sub {
+font-size: 10px;
+font-weight: 700;
+letter-spacing: 0.32em;
+color: var(--olive);
+margin-top: 2px;
+}
+
+@keyframes aurumSplashPulse {
+0%, 100% {
+opacity: 0.72;
+transform: scale(0.97);
+}
+50% {
+opacity: 1;
+transform: scale(1.02);
 }
 }
 
@@ -424,22 +506,26 @@ background: var(--dark-pine);
 color: #ffffff;
 }
 
-/* 5. HERO BANNER (SIMETRIS KIRI-KANAN & LEGA TANPA TERPOTONG) */
+/* 5. HERO BANNER (UKURAN STABIL TERKUNCI 184px DI SEMUA SLIDE + GESTUR SWIPE) */
 .hero-banner {
 position: relative;
 width: 100%;
 max-width: 100%;
 min-width: 0;
-min-height: 176px;
+height: 184px;
+min-height: 184px;
+max-height: 184px;
 border-radius: 22px;
 background: linear-gradient(135deg, var(--hero-grad-start) 0%, var(--hero-grad-end) 100%);
 color: #ffffff;
-padding: 16px 18px 26px 18px;
+padding: 15px 18px 25px 18px;
 margin-bottom: 12px;
 display: flex;
 flex-direction: column;
 justify-content: space-between;
 overflow: hidden;
+touch-action: pan-y;
+user-select: none;
 box-shadow: 0 10px 24px rgba(13, 43, 29, 0.14);
 }
 
@@ -461,6 +547,7 @@ align-items: center;
 justify-content: space-between;
 gap: 10px;
 width: 100%;
+height: 100%;
 min-width: 0;
 position: relative;
 z-index: 2;
@@ -469,6 +556,7 @@ z-index: 2;
 .hero-content {
 flex: 1;
 min-width: 0;
+height: 100%;
 display: flex;
 flex-direction: column;
 align-items: flex-start;
@@ -485,21 +573,30 @@ padding: 4px 10px;
 border-radius: 999px;
 margin-bottom: 6px;
 text-transform: uppercase;
+flex-shrink: 0;
 }
 
 .hero-title {
-font-size: 16px;
+font-size: 15.5px;
 font-weight: 800;
-line-height: 1.24;
-margin-bottom: 5px;
+line-height: 1.22;
+margin-bottom: 4px;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
 word-break: break-word;
 }
 
 .hero-desc {
 font-size: 11px;
-line-height: 1.4;
+line-height: 1.38;
 color: rgba(255, 255, 255, 0.92);
-margin-bottom: 11px;
+margin-bottom: 8px;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
 word-break: break-word;
 }
 
@@ -516,6 +613,8 @@ font-family: inherit;
 font-size: 11px;
 font-weight: 700;
 cursor: pointer;
+margin-top: auto;
+flex-shrink: 0;
 }
 
 .hero-cta-arrow {
@@ -725,7 +824,7 @@ cursor: pointer;
 flex-shrink: 0;
 }
 
-/* 7. PRODUCT GRID & KARTU PRODUK (PRESISI 50%:50% SIMETRIS, GAMBAR 1:1 & LENCANA LIVE DEMO) */
+/* 7. PRODUCT GRID & KARTU PRODUK (COVER 1:1 BERSIH TANPA TERTUTUP LENCANA + TOMBOL DEMO LANGSUNG) */
 .product-grid {
 display: grid;
 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -738,7 +837,7 @@ width: 100%;
 .skeleton-card {
 width: 100%;
 min-width: 0;
-height: 245px;
+height: 255px;
 border-radius: 20px;
 background: linear-gradient(90deg, var(--surface) 25%, var(--surface-soft) 50%, var(--surface) 75%);
 background-size: 200% 100%;
@@ -787,22 +886,30 @@ object-fit: cover;
 display: block;
 }
 
-.card-badge {
-position: absolute;
-top: 7px;
-left: 7px;
-background: rgba(13, 43, 29, 0.86);
-color: #ffffff;
-font-size: 8.5px;
+/* Lencana Dipindahkan Keluar dari Sampul ke Baris Meta Teks agar Gambar 1:1 Tampil 100% Utuh */
+.card-meta-row {
+display: flex;
+align-items: center;
+gap: 5px;
+margin-bottom: 4px;
+min-width: 0;
+flex-wrap: wrap;
+}
+
+.card-badge-inline {
+display: inline-flex;
+align-items: center;
+background: var(--dark-pine);
+color: var(--gold-amber);
+font-size: 8px;
 font-weight: 800;
 letter-spacing: 0.05em;
 text-transform: uppercase;
-padding: 3px 8px;
+padding: 2.5px 7px;
 border-radius: 999px;
-max-width: calc(100% - 46px);
+line-height: 1.1;
 white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
+flex-shrink: 0;
 }
 
 .wish-btn {
@@ -833,10 +940,11 @@ padding: 0 3px 3px 3px;
 font-size: 9.5px;
 font-weight: 700;
 color: var(--organic-lime-dark);
-margin-bottom: 2px;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
+min-width: 0;
+flex: 1;
 }
 
 .card-title {
@@ -899,39 +1007,34 @@ overflow: hidden;
 text-overflow: ellipsis;
 }
 
-/* Lencana Mikro Live Demo di Pojok Kanan Bawah Kartu Depan */
+/* Tombol Interaktif Langsung Buka Live Demo di Kartu Depan */
 .card-demo-pill {
 display: inline-flex;
 align-items: center;
-gap: 3px;
-background: var(--organic-soft);
-color: var(--dark-pine);
-border: 1px solid rgba(13, 43, 29, 0.1);
+gap: 4px;
+background: var(--dark-pine);
+color: #ffffff;
+border: none;
 border-radius: 999px;
-padding: 4px 8px;
+padding: 5px 9px;
+font-family: inherit;
 font-size: 9.5px;
 font-weight: 800;
 line-height: 1;
 white-space: nowrap;
 flex-shrink: 0;
-transition: background-color 0.15s ease, color 0.15s ease;
+cursor: pointer;
+box-shadow: 0 3px 8px rgba(13, 43, 29, 0.14);
+transition: transform 0.14s ease, background-color 0.15s ease;
 }
 
-.product-card:hover .card-demo-pill {
-background: var(--dark-pine);
-color: #ffffff;
-}
-
-.card-arrow-btn {
-width: 26px;
-height: 26px;
-border-radius: 50%;
-background: var(--surface-soft);
-color: var(--dark-pine);
-display: inline-flex;
-align-items: center;
-justify-content: center;
+.card-demo-pill svg {
+color: var(--gold-amber);
 flex-shrink: 0;
+}
+
+.card-demo-pill:active {
+transform: scale(0.93);
 }
 
 .empty-state {
@@ -966,11 +1069,12 @@ background: var(--surface);
 border: 1px solid var(--border-soft);
 color: var(--dark-pine);
 font-family: inherit;
-font-size: 11.5px;
+font-size: 11px;
 font-weight: 700;
-padding: 9px 18px;
+padding: 9px 14px;
 border-radius: 999px;
 cursor: pointer;
+white-space: nowrap;
 }
 
 /* 8. FLOATING BOTTOM NAVIGATION BAR (TERKUNCI DIAM DI DALAM WADAH UTAMA) */
@@ -1468,6 +1572,47 @@ border-radius: 999px;
 flex-shrink: 0;
 }
 
+/* Yang Didapat dalam Pembelian (Include Paket — 100% Dinamis dari Database) */
+.include-package-card {
+background: var(--surface);
+border: 1.5px solid rgba(13, 43, 29, 0.12);
+border-radius: 18px;
+padding: 13px 14px;
+margin-bottom: 14px;
+box-shadow: var(--shadow-card);
+cursor: default;
+}
+
+.include-package-title {
+display: flex;
+align-items: center;
+gap: 7px;
+font-size: 12.5px;
+font-weight: 800;
+color: var(--dark-pine);
+margin-bottom: 9px;
+}
+
+.include-package-list {
+list-style: none;
+display: flex;
+flex-direction: column;
+gap: 7px;
+}
+
+.include-package-list li {
+display: flex;
+align-items: flex-start;
+gap: 8px;
+background: var(--bg-app);
+border: 1px solid var(--border-soft);
+border-radius: 11px;
+padding: 7px 10px;
+font-size: 11.5px;
+line-height: 1.42;
+color: var(--text-main);
+}
+
 .cocok-card {
 background: var(--surface);
 border: 1px solid var(--border-soft);
@@ -1707,14 +1852,15 @@ border: none;
 background: linear-gradient(135deg, var(--organic-lime) 0%, var(--organic-lime-dark) 100%);
 color: #ffffff;
 font-family: inherit;
-font-size: 12.5px;
+font-size: 12px;
 font-weight: 800;
-padding: 0 16px;
+padding: 0 14px;
 display: inline-flex;
 align-items: center;
 justify-content: center;
-gap: 7px;
+gap: 6px;
 cursor: pointer;
+white-space: nowrap;
 box-shadow: 0 8px 18px rgba(104, 159, 56, 0.28);
 }
 
@@ -1860,10 +2006,28 @@ padding: 24px;
 flex-shrink: 0;
 background: var(--surface);
 border-top: 1px solid var(--border-soft);
-padding: 10px 14px calc(13px + env(safe-area-inset-bottom, 0px)) 14px;
+padding: 10px 12px calc(13px + env(safe-area-inset-bottom, 0px)) 12px;
 display: flex;
 align-items: center;
-gap: 10px;
+gap: 7px;
+}
+
+.device-preview-bottom .btn-outline-pill {
+padding: 9px 11px;
+font-size: 10.5px;
+flex-shrink: 0;
+}
+
+@media (max-width: 375px) {
+.device-preview-bottom .btn-outline-pill {
+padding: 8px 9px;
+font-size: 10px;
+}
+
+.device-preview-bottom .btn-primary-checkout {
+font-size: 11px;
+padding: 0 10px;
+}
 }
 
 /* 11. PANEL ADMIN TERPROTEKSI PIN & EDITOR 3-TAB */
