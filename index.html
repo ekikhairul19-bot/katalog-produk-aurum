@@ -27,7 +27,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5.1">
+  <link rel="stylesheet" href="style.css?v=6.0">
+  <!-- Lottie Web Player untuk Animasi Pembuka Transparan (assets/aurum-splash.json) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
 </head>
 <body data-theme="organic_lime">
   <script>
@@ -43,6 +45,21 @@
   </script>
 
   <div class="app-shell" id="appShell">
+    <!-- Splash Screen Preloader Transparan (Lottie JSON + Fallback SVG Resmi AURUM) -->
+    <div class="aurum-splash-overlay" id="aurumSplashOverlay" aria-hidden="true">
+      <div class="aurum-splash-inner">
+        <div id="aurumSplashLottie" class="aurum-splash-lottie"></div>
+        <div id="aurumSplashFallbackSvg" class="aurum-splash-fallback">
+          <svg width="64" height="64" viewBox="0 0 36 36" fill="none">
+            <path d="M18 4L31 28H23.5L18 17.5L12.5 28H5L18 4Z" fill="#738057"/>
+            <path d="M18 14L24.5 26H11.5L18 14Z" fill="#F7DF08"/>
+          </svg>
+          <div class="aurum-splash-brand">AURUM</div>
+          <div class="aurum-splash-sub">PROJECT</div>
+        </div>
+      </div>
+    </div>
+
     <!-- Custom Toast Notification -->
     <div class="toast-msg" id="toastMsg">Notifikasi</div>
 
@@ -137,8 +154,8 @@
         </button>
       </form>
 
-      <!-- Hero Promo Auto-Slider Banner -->
-      <section class="hero-banner" id="heroBannerSection">
+      <!-- Hero Promo Auto-Slider Banner (Tinggi Stabil & Mendukung Gestur Swipe) -->
+      <section class="hero-banner" id="heroBannerSection" data-swipeable="true">
         <div class="hero-grid">
           <div class="hero-content">
             <div class="hero-badge" id="heroBadge">AURUM SHOWCASE</div>
@@ -237,7 +254,7 @@
       <div class="custom-callout" id="customCalloutSection">
         <div>
           <h4>Coba Live Demo atau Request Aplikasi Custom</h4>
-          <p>Ketuk karya di bawah untuk menjajal simulasinya langsung, atau ajukan pembuatan sistem &amp; undangan khusus.</p>
+          <p>Ketuk tombol Demo di kartu karya untuk menjajal langsung, atau ajukan pembuatan sistem &amp; undangan khusus.</p>
         </div>
         <button type="button" class="btn-gold-pill" onclick="openDirectRequest()">Request Custom</button>
       </div>
@@ -410,6 +427,19 @@
             <span>Bonus &amp; Fasilitas Termasuk</span>
           </div>
           <ul class="bonus-included-list" id="detailBonusIncludedList"></ul>
+        </div>
+
+        <!-- Yang Didapat dalam Pembelian (Include Paket — 100% Dinamis dari Database) -->
+        <div class="include-package-card" id="includePackageCard" style="display: none;">
+          <div class="include-package-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+            <span>Yang Didapat dalam Pembelian</span>
+          </div>
+          <ul class="include-package-list" id="detailIncludeList"></ul>
         </div>
 
         <!-- Problem-Solution Hook ("Cocok Untuk Kamu Jika...") -->
@@ -603,6 +633,9 @@
       <div class="device-preview-bottom">
         <button type="button" class="btn-outline-pill" onclick="reloadDevicePreviewFrame()" title="Muat ulang simulasi">
           Muat Ulang
+        </button>
+        <button type="button" class="btn-outline-pill" onclick="openDemoHubSheet()" title="Ganti coba demo produk atau tema lain">
+          Demo Lain
         </button>
         <button type="button" class="btn-primary-checkout" style="flex: 1; max-width: none;" onclick="closeInAppDevicePreview(); executePrimaryAction();">
           <span id="devicePreviewCtaText">Gunakan Tema / Sistem Ini</span>
@@ -962,6 +995,14 @@
             <div id="adminVariantBuilderList"></div>
           </div>
 
+          <div class="admin-card-group">
+            <div class="builder-header-bar">
+              <div class="admin-group-heading" style="margin: 0;">Yang Didapat dalam Pembelian (Include Paket)</div>
+              <button type="button" class="btn-builder-add" onclick="addAdminTextListRow('adminIncludeBuilderList', 'Contoh: File Master + Panduan Lengkap')">+ Item</button>
+            </div>
+            <div id="adminIncludeBuilderList"></div>
+          </div>
+
           <div class="admin-card-group" id="adminColorBuilderGroup">
             <div class="builder-header-bar">
               <div class="admin-group-heading" style="margin: 0;">Simulasi Nuansa Warna Tema</div>
@@ -1201,6 +1242,6 @@
   </div>
 
   <!-- Skrip Utama Frontend Statis (GitHub + Vercel) -->
-  <script src="app.js?v=5.1"></script>
+  <script src="app.js?v=6.0"></script>
 </body>
 </html>
