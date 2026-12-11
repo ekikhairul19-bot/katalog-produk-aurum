@@ -1,14 +1,15 @@
 /* ==========================================================================
-   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v5.1 GitHub + Vercel)
+   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v6.0 GitHub + Vercel)
    File: app.js
    Deskripsi: Logika frontend statis (HTML/CSS/JS murni) yang terhubung ke
-              REST API Google Apps Script (code.gs) via fetch(). Mencakup
-              lencana Live Demo di setiap kartu depan, alur 3 Langkah Cara
-              Pakai dinamis per kategori, gestur swipe kiri/kanan pada galeri
-              detail, pemisahan paket berbayar vs bonus gratis (read-only),
-              lencana PALING BANYAK DIPILIH kondisional (>= 2 paket), format
-              mata uang Rp konsisten, pesan WhatsApp otomatis lengkap dengan
-              paket & harga terpilih, serta upload foto sampul di Panel Admin.
+              REST API Google Apps Script (code.gs) via fetch(). Seluruh data
+              produk, harga, paket, dan rincian "Yang Didapat dalam Pembelian"
+              (Include_Paket) dibaca 100% dinamis dari database Google Sheets.
+              Mencakup Splash Screen Preloader transparan (aurum-splash.json),
+              auto-stop musik latar saat aplikasi ditutup/dikeluarkan, tombol
+              Demo langsung buka simulasi di kartu depan, lencana cover bersih
+              di luar gambar 1:1, gestur swipe pada Hero Banner & Galeri Foto,
+              serta upload foto sampul langsung dari Panel Admin.
    ========================================================================== */
 
 // WAJIB DIISI: Tempelkan URL Web App (/exec) dari Google Apps Script di bawah ini
@@ -22,7 +23,7 @@ if ('scrollRestoration' in history) {
   history.scrollRestoration = 'manual';
 }
 
-// State global aplikasi
+// State global aplikasi (tanpa data produk yang ditanam statis di kode)
 var appState = {
   settings: {
     nama_studio: 'AURUM PROJECT',
@@ -61,6 +62,7 @@ var appState = {
   galleryImages: [],
   galleryIndex: 0,
   gallerySwipeBound: false,
+  heroSwipeBound: false,
   heroSlideIndex: 0,
   heroTimer: null,
   demoViewportMode: 'mobile',
@@ -86,7 +88,9 @@ var ambientAudioState = {
   isPlaying: false,
   userManuallyPaused: false,
   wasPlayingBeforePreview: false,
+  wasPlayingBeforeAppHidden: false,
   gestureUnlocked: false,
+  lifecycleBound: false,
   activePlayingSignature: '',
   stepTimer: null,
   stepIndex: 0,
@@ -100,84 +104,15 @@ var ambientAudioState = {
   customAudioResolving: false
 };
 
-// Fallback data lokal format persegi 1:1 (dipakai jika AURUM_API_URL belum diisi atau offline)
-var canvasPreviewFallbackItems = [
-  {
-    id: 'PRD-001',
-    nama: 'Ultimate Money Map',
-    kategori: 'Produk Siap Pakai',
-    subLabel: 'Web App Finansial Pribadi',
-    deskripsiSingkat: 'Sistem pelacakan arus kas, True Net Worth, dan rem anggaran otomatis di Google Drive pribadi.',
-    deskripsiLengkap: 'Ubah Google Drive Anda menjadi aplikasi keuangan eksekutif pribadi tanpa biaya langganan bulanan. Dilengkapi aturan catat 10 detik, kalkulator True Net Worth, indikator ketahanan dana darurat, kotak sampah pemulih data, serta ekspor laporan PDF resmi berstempel AURUM.',
-    daftarFitur: '100% Privasi Data di Google Drive Pribadi;Sekali Bayar Akses Seumur Hidup Tanpa Langganan;Kalkulator True Net Worth & Emergency Runway;Rem Anggaran Anti-Boncos & Ekspor PDF Resmi;Bonus: E-Book Arsitektur Keuangan Pribadi, E-Book Cuan Tanpa Bikin Produk, Update Gratis, Grup Komunitas WA & Voucher Diskon 20%',
-    hargaTampil: '49000',
-    hargaCoret: '99000',
-    daftarVarian: 'Lisensi Personal Seumur Hidup|49000|Akses penuh di Google Drive pribadi + Panduan Lengkap + Update Gratis & Grup Komunitas WA|1',
-    urlGambar: 'https://placehold.co/600x600/e8efe9/0d2b1d?text=Ultimate+Money+Map',
-    urlDemo: 'https://script.google.com/macros/s/AKfycbyhJdacWGp5xtCgh713DQpu7E4IQNlu5wMBj7szDRbiN30OsQM/exec',
-    urlTujuan: 'https://lynk.id/aurum__',
-    badgePromo: 'BEST SELLER',
-    statusAktif: 'Aktif',
-    urutan: 1,
-    galeriGambar: 'https://placehold.co/600x600/e8efe9/0d2b1d?text=Dashboard+True+Net+Worth;https://placehold.co/600x600/edf2ee/141815?text=Catat+Transaksi+10+Detik',
-    cocokUntuk: 'Gaji sering numpang lewat tanpa jejak jelas di akhir bulan;Capek pakai aplikasi keuangan penuh iklan atau langganan bulanan',
-    ratingTerjual: '4.9 / 5 • 180+ Pengguna',
-    ulasanKlien: 'Raka Pratama (Karyawan Swasta)|Tampilannya bersih banget kayak aplikasi berbayar, tapi datanya aman di Google Drive sendiri.',
-    pilihanWarna: '',
-    kodePromo: ''
-  },
-  {
-    id: 'PRD-002',
-    nama: 'AURUM WashFlow',
-    kategori: 'Web App Custom',
-    subLabel: 'Sistem Kasir & Operasional Laundry',
-    deskripsiSingkat: 'Web app kasir digital laundry kiloan & satuan, manajemen nomor rak, QRIS dinamis, dan rekap omzet.',
-    deskripsiLengkap: 'Hemat hingga Rp 2,5 juta/tahun dibanding aplikasi kasir berlangganan—cukup sekali bayar untuk selamanya. Sistem manajemen operasional outlet laundry berbasis Google Workspace untuk mempercepat transaksi kasir.',
-    daftarFitur: 'Nota Kasir Digital Kiloan & Satuan + Pilih Parfum;Manajemen Nomor Rak Cucian;Pembayaran Tunai, Transfer & QRIS Dinamis;Rekapitulasi Omzet Harian Otomatis',
-    hargaTampil: '249000',
-    hargaCoret: '499000',
-    daftarVarian: 'Lisensi Outlet Siap Pakai|249000|Lisensi 1 Outlet di Google Drive + Setup Nama, Harga & Struk Thermal + Panduan WA|1,Custom Alur & Fitur|499000|Penyesuaian alur transaksi, format nota, & fitur khusus operasional laundry|0',
-    urlGambar: 'https://placehold.co/600x600/edf2ee/141815?text=AURUM+WashFlow',
-    urlDemo: 'https://script.google.com/macros/s/AKfycbwqsmh-nsNlqvhHPJNcgRd9xn13Za3zvUWfw8UHBLN2HDVmitdFlJxT2l2WOj1T1TU/exec',
-    urlTujuan: '',
-    badgePromo: 'BISNIS UMKM',
-    statusAktif: 'Aktif',
-    urutan: 2,
-    galeriGambar: 'https://placehold.co/600x600/edf2ee/141815?text=Kasir+Nota+WashFlow;https://placehold.co/600x600/e8efe9/0d2b1d?text=Manajemen+Nomor+Rak',
-    cocokUntuk: 'Pemilik laundry yang masih mencatat nota manual di buku kertas;Ingin sistem kasir ringan di HP karyawan tanpa biaya server',
-    ratingTerjual: '5.0 / 5 • 35+ Outlet',
-    ulasanKlien: 'Nadia Kusuma (Owner Laundry)|Kasir baru langsung paham dalam 5 menit, omzet harian langsung ketahuan.',
-    pilihanWarna: '',
-    kodePromo: ''
-  },
-  {
-    id: 'PRD-003',
-    nama: 'Wedding Invitation: Royal Burgundy Envelope',
-    kategori: 'Undangan Digital',
-    subLabel: 'Tema Royal Burgundy & Intimate Wedding',
-    deskripsiSingkat: 'Undangan digital elegan bernuansa merah burgundy hangat dengan aksen segel lilin klasik untuk acara lamaran maupun pernikahan.',
-    deskripsiLengkap: 'Hadirkan kesan mewah dan intim untuk hari spesial Anda melalui tema Royal Burgundy Envelope. Dilengkapi ilustrasi amplop klasik dengan segel lilin, tata letak responsif di seluruh layar ponsel, serta pengiriman nama tamu otomatis melalui tautan personal.',
-    daftarFitur: 'Generate Link Nama Tamu Undangan Otomatis;Galeri Foto Prewedding & Kisah Cinta (Love Story);Integrasi Kalender Pengingat Acara (Save The Date);Buku Ucapan Real-Time, Musik Latar & Amplop Digital',
-    hargaTampil: '99000',
-    hargaCoret: '149000',
-    daftarVarian: 'Paket Digital All-In|99000|Tema Royal Burgundy + Galeri Foto, Love Story, Musik Latar, RSVP, Google Maps & Generator Nama Tamu Otomatis|1,Paket Digital + File Desain Cetak|129000|Semua fitur Digital All-In + File Softcopy Undangan Fisik Siap Cetak (PDF/PNG A5) & QR Code Link Undangan|0',
-    urlGambar: 'https://placehold.co/600x600/f0f4ee/62734a?text=Royal+Burgundy+Envelope',
-    urlDemo: 'https://script.google.com/macros/s/AKfycbwqsmh-nsNlqvhHPJNcgRd9xn13Za3zvUWfw8UHBLN2HDVmitdFlJxT2l2WOj1T1TU/exec',
-    urlTujuan: '',
-    badgePromo: 'UNDANGAN DIGITAL',
-    statusAktif: 'Aktif',
-    urutan: 3,
-    galeriGambar: 'https://placehold.co/600x600/f0f4ee/62734a?text=Sampul+Royal+Burgundy;https://placehold.co/600x600/e8efe9/0d2b1d?text=Detail+Acara+%26+Maps',
-    cocokUntuk: 'Menginginkan tampilan undangan pernikahan yang mewah dan intim;Butuh daftar konfirmasi kehadiran (RSVP) tamu yang rapi',
-    ratingTerjual: '4.9 / 5 • 90+ Acara',
-    ulasanKlien: 'Dimas & Alya (Jakarta)|Tamu-tamu banyak yang muji desainnya mewah, link nama tamunya juga praktis banget.',
-    pilihanWarna: 'Royal Burgundy:#6b1d2f:#d4af37,Emerald Pine:#0d2b1d:#a3e635,Champagne Warm:#8c7355:#e8dcc8',
-    kodePromo: ''
-  }
-];
+// State Splash Screen Preloader
+var splashScreenState = {
+  startedAt: Date.now(),
+  dismissed: false,
+  safetyTimer: null
+};
 
 // ==========================================================================
-// 0. HELPER KOMUNIKASI REST API & PEMFORMATAN HARGA / PAKET V5.1
+// 0. HELPER KOMUNIKASI REST API & PEMFORMATAN HARGA / PAKET
 // ==========================================================================
 function isApiConfigured() {
   var url = String(AURUM_API_URL || '').trim();
@@ -294,13 +229,15 @@ function resolveProductPrimaryImage(item) {
 }
 
 // ==========================================================================
-// 1. INISIALISASI HALAMAN, PEMUATAN API & RESET SCROLL
+// 1. SPLASH SCREEN PRELOADER, INISIALISASI HALAMAN & PEMUATAN API
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', function() {
+  initAurumSplashPreloader();
   loadWishlistFromStorage();
   loadCachedAudioSettings();
   resetAllScrollPositions();
   detectUrlParameters();
+  initHeroBannerSwipe();
   initDetailGallerySwipe();
   initAmbientMusicController();
   initInitialData();
@@ -332,6 +269,73 @@ window.addEventListener('wheel', function(e) {
 window.addEventListener('resize', function() {
   updateHomeScrollState();
 });
+
+/**
+ * Menginisialisasi layar pembuka transparan (assets/aurum-splash.json)
+ * dengan fallback otomatis ke vektor resmi AURUM jika file JSON belum diunggah.
+ */
+function initAurumSplashPreloader() {
+  splashScreenState.startedAt = Date.now();
+  var overlay = document.getElementById('aurumSplashOverlay');
+  var lottieContainer = document.getElementById('aurumSplashLottie');
+  var fallbackSvg = document.getElementById('aurumSplashFallbackSvg');
+
+  if (!overlay) {
+    return;
+  }
+
+  // Batas waktu maksimum 2.6 detik agar pengguna tidak pernah tertahan
+  splashScreenState.safetyTimer = setTimeout(function() {
+    hideAurumSplashPreloader();
+  }, 2600);
+
+  if (lottieContainer && typeof window.lottie !== 'undefined' && typeof window.lottie.loadAnimation === 'function') {
+    try {
+      var anim = window.lottie.loadAnimation({
+        container: lottieContainer,
+        renderer: 'svg',
+        loop: false,
+        autoplay: true,
+        path: 'assets/aurum-splash.json'
+      });
+
+      anim.addEventListener('DOMLoaded', function() {
+        lottieContainer.classList.add('active');
+        if (fallbackSvg) {
+          fallbackSvg.classList.add('hidden');
+        }
+      });
+
+      anim.addEventListener('data_failed', function() {
+        lottieContainer.classList.remove('active');
+        if (fallbackSvg) {
+          fallbackSvg.classList.remove('hidden');
+        }
+      });
+    } catch (e) {}
+  }
+}
+
+function hideAurumSplashPreloader() {
+  if (splashScreenState.dismissed) {
+    return;
+  }
+  var elapsed = Date.now() - splashScreenState.startedAt;
+  var minVisibleMs = 650;
+  var waitMs = Math.max(0, minVisibleMs - elapsed);
+
+  setTimeout(function() {
+    if (splashScreenState.dismissed) {
+      return;
+    }
+    splashScreenState.dismissed = true;
+    clearTimeout(splashScreenState.safetyTimer);
+    var overlay = document.getElementById('aurumSplashOverlay');
+    if (overlay) {
+      overlay.classList.add('hidden');
+    }
+  }, waitMs);
+}
 
 function loadCachedAudioSettings() {
   try {
@@ -454,8 +458,8 @@ function initInitialData() {
   renderSkeletonCards();
 
   if (!isApiConfigured()) {
-    loadFallbackPreview();
-    showToast('Tempel URL API Apps Script (/exec) di baris atas app.js');
+    handleEmptyOrUnconfiguredCatalog('URL API Google Apps Script (/exec) belum ditempelkan pada baris ke-19 di app.js.');
+    hideAurumSplashPreloader();
     return;
   }
 
@@ -478,29 +482,27 @@ function initInitialData() {
         resetAllScrollPositions();
         tryOpenPendingDeepLink();
       } else {
-        loadFallbackPreview();
+        handleEmptyOrUnconfiguredCatalog('Gagal memuat data katalog dari Google Sheets.');
       }
+      hideAurumSplashPreloader();
     })
     .catch(function() {
-      loadFallbackPreview();
+      handleEmptyOrUnconfiguredCatalog('Koneksi ke server katalog terganggu. Periksa jaringan atau URL /exec Anda.');
+      hideAurumSplashPreloader();
     });
 }
 
-function loadFallbackPreview() {
+function handleEmptyOrUnconfiguredCatalog(infoMessage) {
   appState.settingsLoadedFromServer = true;
   applyPublicSettings(appState.settings);
-  appState.items = canvasPreviewFallbackItems.slice();
-  appState.totalItems = appState.items.length;
+  appState.items = [];
+  appState.totalItems = 0;
   appState.hasMore = false;
-  appState.offset = appState.items.length;
-  appState.catalogCache['Semua|'] = {
-    items: appState.items.slice(),
-    total: appState.totalItems,
-    hasMore: false
-  };
+  appState.offset = 0;
   renderCatalogGrid();
-  resetAllScrollPositions();
-  tryOpenPendingDeepLink();
+  if (infoMessage) {
+    showToast(infoMessage);
+  }
 }
 
 function applyPublicSettings(settingsObj) {
@@ -560,7 +562,7 @@ function applyPublicSettings(settingsObj) {
     if (ambientAudioState.isPlaying) {
       pauseAmbientMusic(true);
     }
-  } else if (appState.settingsLoadedFromServer && !ambientAudioState.userManuallyPaused) {
+  } else if (appState.settingsLoadedFromServer && !ambientAudioState.userManuallyPaused && !document.hidden) {
     var previewScreen = document.getElementById('devicePreviewScreen');
     var isPreviewOpen = previewScreen && previewScreen.classList.contains('open');
     if (!isPreviewOpen) {
@@ -581,7 +583,7 @@ function applyPublicSettings(settingsObj) {
 }
 
 // ==========================================================================
-// 2. MESIN MUSIK LATAR STUDIO (CUSTOM AUDIO GOOGLE DRIVE + 3 PRESET MELODIS)
+// 2. MESIN MUSIK LATAR STUDIO (AUTO-STOP SAAT APLIKASI DITUTUP / KELUAR)
 // ==========================================================================
 function initAmbientMusicController() {
   if (!ambientAudioState.autoUnlockBound) {
@@ -591,7 +593,7 @@ function initAmbientMusicController() {
       ambientAudioState.gestureUnlocked = true;
       var previewScreen = document.getElementById('devicePreviewScreen');
       var isPreviewOpen = previewScreen && previewScreen.classList.contains('open');
-      if (appState.settingsLoadedFromServer && !isPreviewOpen && !ambientAudioState.userManuallyPaused && !ambientAudioState.isPlaying) {
+      if (appState.settingsLoadedFromServer && !document.hidden && !isPreviewOpen && !ambientAudioState.userManuallyPaused && !ambientAudioState.isPlaying) {
         var stillEnabled = (String(appState.settings.musik_latar || 'AKTIF').toUpperCase() !== 'NONAKTIF');
         if (stillEnabled) {
           startAmbientMusic();
@@ -606,6 +608,72 @@ function initAmbientMusicController() {
       document.addEventListener(unlockEvents[i], onFirstGesture, true);
     }
   }
+
+  // Pengaman Siklus Hidup Aplikasi: Matikan musik otomatis saat aplikasi keluar/ditutup/minimize
+  if (!ambientAudioState.lifecycleBound) {
+    ambientAudioState.lifecycleBound = true;
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) {
+        ambientAudioState.wasPlayingBeforeAppHidden = ambientAudioState.isPlaying;
+        stopAmbientAudioImmediately(true);
+      } else {
+        var previewScreen = document.getElementById('devicePreviewScreen');
+        var isPreviewOpen = previewScreen && previewScreen.classList.contains('open');
+        var isMusicEnabled = (String(appState.settings.musik_latar || 'AKTIF').toUpperCase() !== 'NONAKTIF');
+        if (ambientAudioState.wasPlayingBeforeAppHidden && isMusicEnabled && !ambientAudioState.userManuallyPaused && !isPreviewOpen) {
+          ambientAudioState.wasPlayingBeforeAppHidden = false;
+          startAmbientMusic();
+        }
+      }
+    });
+
+    window.addEventListener('pagehide', function() {
+      ambientAudioState.wasPlayingBeforeAppHidden = false;
+      stopAmbientAudioImmediately(false);
+    });
+
+    window.addEventListener('beforeunload', function() {
+      ambientAudioState.wasPlayingBeforeAppHidden = false;
+      stopAmbientAudioImmediately(false);
+    });
+  }
+}
+
+/**
+ * Menghentikan seluruh pemutaran musik latar (HTML5 Audio & Web AudioContext) seketika
+ * saat aplikasi ditutup, diminimize, atau pengguna keluar dari halaman.
+ */
+function stopAmbientAudioImmediately(keepContextSuspended) {
+  ambientAudioState.isPlaying = false;
+  updateMusicToggleVisual(false);
+  stopSynthTimerOnly();
+
+  var audioEl = document.getElementById('customBgAudioPlayer');
+  if (audioEl && !audioEl.paused) {
+    try {
+      audioEl.pause();
+    } catch (e) {}
+  }
+
+  try {
+    if (ambientAudioState.ctx) {
+      if (ambientAudioState.masterGain) {
+        var now = ambientAudioState.ctx.currentTime;
+        ambientAudioState.masterGain.gain.cancelScheduledValues(now);
+        ambientAudioState.masterGain.gain.setValueAtTime(0.0001, now);
+      }
+      if (keepContextSuspended) {
+        if (ambientAudioState.ctx.state === 'running') {
+          ambientAudioState.ctx.suspend().catch(function() {});
+        }
+      } else {
+        ambientAudioState.ctx.close().catch(function() {});
+        ambientAudioState.ctx = null;
+        ambientAudioState.masterGain = null;
+      }
+    }
+  } catch (e) {}
 }
 
 function getEffectiveAudioConfig() {
@@ -724,7 +792,7 @@ function prefetchCustomAudioStream(rawUrl, onDone) {
 }
 
 function tryStartAmbientAuto() {
-  if (!appState.settingsLoadedFromServer) {
+  if (!appState.settingsLoadedFromServer || document.hidden) {
     return;
   }
   var cfg = getEffectiveAudioConfig();
@@ -745,7 +813,7 @@ function tryStartAmbientAuto() {
       startAmbientMusic();
     } else {
       ambientAudioState.ctx.resume().then(function() {
-        if (ambientAudioState.ctx && ambientAudioState.ctx.state === 'running' && !ambientAudioState.userManuallyPaused) {
+        if (ambientAudioState.ctx && ambientAudioState.ctx.state === 'running' && !ambientAudioState.userManuallyPaused && !document.hidden) {
           startAmbientMusic();
         }
       }).catch(function() {});
@@ -764,7 +832,7 @@ function startCustomHtmlAudio(cfg, isAutoAttempt) {
   muteSynthGainOnly();
 
   var playResolvedSource = function(playableSrc) {
-    if (!playableSrc) {
+    if (!playableSrc || document.hidden) {
       return;
     }
     if (ambientAudioState.userManuallyPaused && !ambientAudioState.isAdminTesting) {
@@ -813,6 +881,9 @@ function startCustomHtmlAudio(cfg, isAutoAttempt) {
 }
 
 function startAmbientMusic() {
+  if (document.hidden && !ambientAudioState.isAdminTesting) {
+    return;
+  }
   var cfg = getEffectiveAudioConfig();
   if (cfg.preset === 'custom_url' && cfg.rawCustomUrl) {
     startCustomHtmlAudio(cfg, false);
@@ -876,7 +947,7 @@ function startSynthAmbientEngine(cfg) {
 
     playStudioMusicPhrase();
     ambientAudioState.stepTimer = setInterval(function() {
-      if (ambientAudioState.isPlaying) {
+      if (ambientAudioState.isPlaying && !document.hidden) {
         playStudioMusicPhrase();
       }
     }, intervalMs);
@@ -1042,8 +1113,85 @@ function triggerPluckNote(ctx, dest, freq, startTime, duration, peakGain, waveTy
 }
 
 // ==========================================================================
-// 3. HERO BANNER AUTO-SLIDER
+// 3. HERO BANNER AUTO-SLIDER + GESTUR SWIPE KIRI/KANAN
 // ==========================================================================
+function initHeroBannerSwipe() {
+  var heroEl = document.getElementById('heroBannerSection');
+  if (!heroEl || appState.heroSwipeBound) {
+    return;
+  }
+  appState.heroSwipeBound = true;
+
+  var startX = 0;
+  var startY = 0;
+  var isTracking = false;
+
+  heroEl.addEventListener('touchstart', function(e) {
+    if (!e.touches || e.touches.length !== 1) {
+      return;
+    }
+    if (e.target && (e.target.closest('.hero-cta-pill') || e.target.closest('.hero-dot'))) {
+      return;
+    }
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    isTracking = true;
+  }, { passive: true });
+
+  heroEl.addEventListener('touchend', function(e) {
+    if (!isTracking || !e.changedTouches || e.changedTouches.length === 0) {
+      return;
+    }
+    isTracking = false;
+    var diffX = e.changedTouches[0].clientX - startX;
+    var diffY = e.changedTouches[0].clientY - startY;
+
+    if (Math.abs(diffX) > 36 && Math.abs(diffX) > Math.abs(diffY)) {
+      if (diffX < 0) {
+        manualSetHeroSlide((appState.heroSlideIndex + 1) % 3);
+      } else {
+        manualSetHeroSlide((appState.heroSlideIndex - 1 + 3) % 3);
+      }
+    }
+  }, { passive: true });
+
+  var ptrDown = false;
+  var ptrX = 0;
+  var ptrY = 0;
+
+  heroEl.addEventListener('pointerdown', function(e) {
+    if (e.pointerType === 'touch') {
+      return;
+    }
+    if (e.target && (e.target.closest('.hero-cta-pill') || e.target.closest('.hero-dot'))) {
+      return;
+    }
+    ptrDown = true;
+    ptrX = e.clientX;
+    ptrY = e.clientY;
+  });
+
+  heroEl.addEventListener('pointerup', function(e) {
+    if (!ptrDown || e.pointerType === 'touch') {
+      return;
+    }
+    ptrDown = false;
+    var diffX = e.clientX - ptrX;
+    var diffY = e.clientY - ptrY;
+    if (Math.abs(diffX) > 36 && Math.abs(diffX) > Math.abs(diffY)) {
+      if (diffX < 0) {
+        manualSetHeroSlide((appState.heroSlideIndex + 1) % 3);
+      } else {
+        manualSetHeroSlide((appState.heroSlideIndex - 1 + 3) % 3);
+      }
+    }
+  });
+
+  heroEl.addEventListener('pointercancel', function() {
+    ptrDown = false;
+  });
+}
+
 function getHeroSlidesArray() {
   var s = appState.settings;
   var slide1 = {
@@ -1101,7 +1249,7 @@ function startHeroAutoSlider() {
     clearInterval(appState.heroTimer);
   }
   appState.heroTimer = setInterval(function() {
-    if (appState.activeTab === 'home') {
+    if (appState.activeTab === 'home' && !document.hidden) {
       var nextIdx = (appState.heroSlideIndex + 1) % 3;
       renderHeroSlideContent(nextIdx);
     }
@@ -1165,7 +1313,7 @@ function collectAllKnownItems() {
 }
 
 // ==========================================================================
-// 4. PENYARINGAN, PENCARIAN & RENDER KARTU KATALOG (ANTI-TERTUKAR KATEGORI)
+// 4. PENYARINGAN, PENCARIAN & RENDER KARTU KATALOG (COVER 1:1 BERSIH + DEMO)
 // ==========================================================================
 var searchDebounceTimer = null;
 
@@ -1306,10 +1454,16 @@ function fetchFilteredCatalog(resetList) {
         if (reqToken !== appState.catalogRequestSeq) {
           return;
         }
-        filterFallbackLocally();
+        appState.items = [];
+        appState.totalItems = 0;
+        appState.hasMore = false;
+        renderCatalogGrid();
       });
   } else {
-    filterFallbackLocally();
+    appState.items = [];
+    appState.totalItems = 0;
+    appState.hasMore = false;
+    renderCatalogGrid();
   }
 }
 
@@ -1333,7 +1487,8 @@ function filterItemsListByCatAndQuery(sourceList, categoryName, queryText) {
         String(it.subLabel || '') + ' ' +
         String(it.deskripsiSingkat || '') + ' ' +
         String(it.daftarFitur || '') + ' ' +
-        String(it.cocokUntuk || '')
+        String(it.cocokUntuk || '') + ' ' +
+        String(it.includePaket || '')
       ).toLowerCase();
       matchQ = (hay.indexOf(q) !== -1);
     }
@@ -1342,15 +1497,6 @@ function filterItemsListByCatAndQuery(sourceList, categoryName, queryText) {
     }
   }
   return out;
-}
-
-function filterFallbackLocally() {
-  var filtered = filterItemsListByCatAndQuery(canvasPreviewFallbackItems, appState.activeCategory, appState.searchQuery);
-  appState.items = filtered;
-  appState.totalItems = filtered.length;
-  appState.hasMore = false;
-  renderCatalogGrid();
-  resetAllScrollPositions();
 }
 
 function loadMoreItems() {
@@ -1398,7 +1544,7 @@ function renderCatalogGrid() {
     grid.innerHTML =
       '<div class="empty-state">' +
         '<h3>Karya Tidak Ditemukan</h3>' +
-        '<p>Tidak ada item yang cocok dengan pencarian Anda. Anda tetap dapat mengajukan konsep custom langsung ke tim AURUM.</p>' +
+        '<p>Belum ada item yang cocok dengan pencarian Anda. Anda tetap dapat mengajukan konsep custom langsung ke tim AURUM.</p>' +
         '<button type="button" class="btn-outline-pill" onclick="selectCategory(\'Semua\')">Tampilkan Semua Karya</button>' +
       '</div>';
     updateHomeScrollState();
@@ -1413,6 +1559,12 @@ function renderCatalogGrid() {
   updateHomeScrollState();
 }
 
+/**
+ * Merender kartu produk dengan:
+ * - Gambar sampul 1:1 100% bersih tanpa tertutup lencana
+ * - Lencana BEST SELLER / BISNIS UMKM / PROMO ditempatkan di baris meta teks atas
+ * - Tombol Demo langsung membuka simulasi Live Demo dalam 1 klik
+ */
 function buildProductCardHtml(item) {
   var isSaved = appState.wishlist.indexOf(item.id) !== -1;
   var safeId = escapeAttr(item.id);
@@ -1423,7 +1575,9 @@ function buildProductCardHtml(item) {
   var formattedOldPrice = formatRupiahDisplay(item.hargaCoret);
   var safePrice = escapeHtml(formattedPrice);
   var safeOld = formattedOldPrice ? '<span class="card-price-old">' + escapeHtml(formattedOldPrice) + '</span>' : '';
-  var badgeHtml = item.badgePromo ? '<span class="card-badge">' + escapeHtml(String(item.badgePromo).toUpperCase()) + '</span>' : '';
+  var inlineBadgeHtml = item.badgePromo
+    ? '<span class="card-badge-inline">' + escapeHtml(String(item.badgePromo).toUpperCase()) + '</span>'
+    : '';
   var imgUrl = resolveProductPrimaryImage(item);
   var heartFill = isSaved ? '#e11d48' : 'none';
   var heartStroke = isSaved ? '#e11d48' : '#787e7a';
@@ -1432,7 +1586,6 @@ function buildProductCardHtml(item) {
     '<article class="product-card" onclick="openItemDetail(\'' + safeId + '\')">' +
       '<div class="card-media">' +
         '<img src="' + escapeAttr(imgUrl) + '" alt="' + escapeAttr(item.nama) + '" loading="lazy" onerror="this.onerror=null; this.src=\'https://placehold.co/600x600/e8efe9/0d2b1d?text=AURUM+PROJECT\';">' +
-        badgeHtml +
         '<button type="button" class="wish-btn ' + (isSaved ? 'saved' : '') + '" aria-label="Simpan Favorit" onclick="event.stopPropagation(); toggleWishlist(\'' + safeId + '\')">' +
           '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + heartFill + '" stroke="' + heartStroke + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
             '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>' +
@@ -1440,25 +1593,68 @@ function buildProductCardHtml(item) {
         '</button>' +
       '</div>' +
       '<div class="card-body">' +
-        '<div class="card-cat">' + safeCat + '</div>' +
+        '<div class="card-meta-row">' +
+          inlineBadgeHtml +
+          '<span class="card-cat">' + safeCat + '</span>' +
+        '</div>' +
         '<h3 class="card-title">' + safeTitle + '</h3>' +
         '<p class="card-sub">' + safeSub + '</p>' +
         '<div class="card-footer">' +
           '<div>' + safeOld + '<span class="card-price">' + safePrice + '</span></div>' +
-          '<span class="card-demo-pill" title="Coba Simulasi Live Demo">' +
+          '<button type="button" class="card-demo-pill" title="Langsung Coba Simulasi Live Demo" onclick="event.stopPropagation(); openDirectItemDemo(\'' + safeId + '\')">' +
             '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor">' +
               '<polygon points="5 3 19 12 5 21 5 3"></polygon>' +
             '</svg>' +
             '<span>Demo</span>' +
-          '</span>' +
+          '</button>' +
         '</div>' +
       '</div>' +
     '</article>'
   );
 }
 
+/**
+ * Membuka langsung layar Simulasi Live Demo saat tombol "Demo" di kartu depan ditekan
+ */
+function openDirectItemDemo(itemId) {
+  var target = null;
+  var allKnown = collectAllKnownItems();
+  for (var i = 0; i < allKnown.length; i++) {
+    if (allKnown[i].id === itemId) {
+      target = allKnown[i];
+      break;
+    }
+  }
+  if (!target) {
+    return;
+  }
+
+  appState.currentDetailItem = target;
+  appState.selectedColorObj = null;
+
+  // Set paket default berbayar pertama jika pengunjung langsung klik CTA di dalam layar demo
+  var rawVars = String(target.daftarVarian || '').split(',');
+  var firstPaid = null;
+  for (var v = 0; v < rawVars.length; v++) {
+    var seg = String(rawVars[v] || '').trim().split('|');
+    if (seg[0] && !isFreeOrBonusVariant(seg[1])) {
+      firstPaid = {
+        name: String(seg[0]).trim(),
+        price: formatRupiahDisplay(seg[1] || target.hargaTampil)
+      };
+      break;
+    }
+  }
+  appState.selectedVariantObj = firstPaid || {
+    name: 'Paket Standar',
+    price: formatRupiahDisplay(target.hargaTampil)
+  };
+
+  openInAppDevicePreview();
+}
+
 // ==========================================================================
-// 5. LAYAR DETAIL KARYA, GESTUR SWIPE GALERI, ALUR 3 LANGKAH DINAMIS & WA
+// 5. LAYAR DETAIL KARYA, GESTUR SWIPE GALERI, INCLUDE PAKET & ALUR 3 LANGKAH
 // ==========================================================================
 function openItemDetail(itemId, explicitItemObj) {
   var target = explicitItemObj || null;
@@ -1531,6 +1727,7 @@ function openItemDetail(itemId, explicitItemObj) {
 
   renderDetailColorSwatches(target);
   renderDetailVariantCards(target);
+  renderDetailIncludePackage(target);
   renderDetailHowToUseSteps(target);
 
   var cocokCard = document.getElementById('cocokCardWrap');
@@ -1614,6 +1811,48 @@ function closeDetail() {
   var screen = document.getElementById('detailScreen');
   screen.classList.remove('open');
   screen.setAttribute('aria-hidden', 'true');
+}
+
+/**
+ * Merender kotak "Yang Didapat dalam Pembelian" 100% dinamis dari kolom Include_Paket
+ * di Google Sheets (read-only, tidak memengaruhi tombol harga checkout).
+ */
+function renderDetailIncludePackage(target) {
+  var cardEl = document.getElementById('includePackageCard');
+  var listEl = document.getElementById('detailIncludeList');
+  if (!cardEl || !listEl) {
+    return;
+  }
+
+  var rawInclude = String((target && target.includePaket) || '').trim();
+  if (!rawInclude) {
+    listEl.innerHTML = '';
+    cardEl.style.display = 'none';
+    return;
+  }
+
+  var parts = rawInclude.split(';');
+  var html = '';
+  for (var i = 0; i < parts.length; i++) {
+    var itemTxt = String(parts[i] || '').trim();
+    if (itemTxt) {
+      html +=
+        '<li>' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#689f38" stroke-width="2.6" style="flex-shrink:0; margin-top:2px;">' +
+            '<polyline points="20 6 9 17 4 12"></polyline>' +
+          '</svg>' +
+          '<span>' + escapeHtml(itemTxt) + '</span>' +
+        '</li>';
+    }
+  }
+
+  if (html) {
+    listEl.innerHTML = html;
+    cardEl.style.display = 'block';
+  } else {
+    listEl.innerHTML = '';
+    cardEl.style.display = 'none';
+  }
 }
 
 /**
@@ -1786,7 +2025,6 @@ function initDetailGallerySwipe() {
     }
   }, { passive: true });
 
-  // Dukungan drag mouse / pointer di layar desktop
   var pointerDown = false;
   var ptrStartX = 0;
   var ptrStartY = 0;
@@ -1995,7 +2233,6 @@ function renderDetailVariantCards(target) {
     });
   }
 
-  // Lencana PALING BANYAK DIPILIH hanya tampil jika memiliki minimal 2 pilihan paket berbayar
   var canShowPopularTag = (paidVariants.length >= 2);
   appState.selectedVariantObj = paidVariants[0];
 
@@ -2024,7 +2261,6 @@ function renderDetailVariantCards(target) {
   }
   wrap.innerHTML = html;
 
-  // Render daftar bonus gratis (read-only, tidak bisa diklik) jika ada
   if (bonusCardEl && bonusListEl) {
     if (bonusItems.length > 0) {
       var bHtml = '';
@@ -2259,7 +2495,7 @@ function closeInAppDevicePreview() {
   }
 
   var isMusicEnabled = (String(appState.settings.musik_latar || 'AKTIF').toUpperCase() !== 'NONAKTIF');
-  if (ambientAudioState.wasPlayingBeforePreview && isMusicEnabled && !ambientAudioState.userManuallyPaused) {
+  if (ambientAudioState.wasPlayingBeforePreview && isMusicEnabled && !ambientAudioState.userManuallyPaused && !document.hidden) {
     ambientAudioState.wasPlayingBeforePreview = false;
     setTimeout(function() {
       startAmbientMusic();
@@ -2493,15 +2729,14 @@ function openDemoHubSheet() {
   var listEl = document.getElementById('demoHubList');
   var html = '';
   var allKnown = collectAllKnownItems();
-  var itemsSource = allKnown.length > 0 ? allKnown : canvasPreviewFallbackItems;
 
-  for (var i = 0; i < itemsSource.length; i++) {
-    var it = itemsSource[i];
+  for (var i = 0; i < allKnown.length; i++) {
+    var it = allKnown[i];
     if (!it.urlDemo) {
       continue;
     }
     html +=
-      '<div class="sheet-link-card" onclick="forceCloseSheets(); openItemDetail(\'' + escapeAttr(it.id) + '\'); setTimeout(openInAppDevicePreview, 260);">' +
+      '<div class="sheet-link-card" onclick="forceCloseSheets(); openDirectItemDemo(\'' + escapeAttr(it.id) + '\');">' +
         '<div>' +
           '<div style="font-size: 13px; font-weight: 800;">' + escapeHtml(it.nama) + '</div>' +
           '<div style="font-size: 11px; color: var(--text-muted);">' + escapeHtml(it.kategori) + ' • Simulasi Interaktif</div>' +
@@ -2510,7 +2745,7 @@ function openDemoHubSheet() {
       '</div>';
   }
 
-  listEl.innerHTML = html || '<p style="font-size:12px; color:var(--text-muted);">Daftar demo sedang disiapkan.</p>';
+  listEl.innerHTML = html || '<p style="font-size:12px; color:var(--text-muted);">Daftar demo sedang dimuat dari server.</p>';
   document.getElementById('demoSheetBackdrop').classList.add('open');
 }
 
@@ -2617,14 +2852,8 @@ function submitAdminPin() {
   } else {
     btn.textContent = 'Verifikasi';
     btn.disabled = false;
-    appState.adminSessionPin = pinVal;
-    appState.adminData = {
-      products: appState.items.slice(),
-      settings: appState.settings,
-      analytics: { totalDemo: 24, totalOrder: 11, totalWa: 7, topProducts: [], recentLogs: [] }
-    };
-    closeCenterModal('adminPinModal');
-    openAdminDashboard();
+    errEl.textContent = 'API Apps Script (/exec) belum terhubung.';
+    errEl.style.display = 'block';
   }
 }
 
@@ -3000,7 +3229,7 @@ function formatReadableLogAction(rawAction) {
 }
 
 // ==========================================================================
-// 9. LAYAR EDITOR PRODUK ADMIN 3-TAB + UPLOAD FOTO PERANGKAT + LIVE PREVIEW
+// 9. LAYAR EDITOR PRODUK ADMIN 3-TAB + BUILDER INCLUDE PAKET + UPLOAD FOTO
 // ==========================================================================
 function switchAdminEditorTab(tabNumber) {
   for (var i = 1; i <= 3; i++) {
@@ -3060,9 +3289,6 @@ function updateAdminCoverPreview() {
   }
 }
 
-/**
- * Memicu pemilih file gambar perangkat di Tab 3 Editor Admin
- */
 function triggerAdminCoverFilePicker() {
   var fileInput = document.getElementById('editProdImageFileInput');
   if (fileInput) {
@@ -3071,9 +3297,6 @@ function triggerAdminCoverFilePicker() {
   }
 }
 
-/**
- * Mengunggah foto sampul yang dipilih Admin langsung ke Google Drive via code.gs (uploadImage)
- */
 function handleAdminCoverFileUpload(inputEl) {
   if (!inputEl || !inputEl.files || inputEl.files.length === 0) {
     return;
@@ -3221,6 +3444,7 @@ function openAdminProductEditor(productId) {
     }
   }
 
+  populateAdminTextList('adminIncludeBuilderList', target ? target.includePaket : '', 'Contoh: File Master + Panduan Lengkap');
   populateAdminTextList('adminCocokBuilderList', target ? target.cocokUntuk : '', 'Contoh: Ingin mengatur keuangan lebih rapi...');
   populateAdminTextList('adminFeatureBuilderList', target ? target.daftarFitur : '', 'Contoh: 100% Privasi Data di Google Drive');
   populateAdminTextList('adminGalleryBuilderList', target ? target.galeriGambar : '', 'https://...');
@@ -3283,6 +3507,9 @@ function addAdminColorRow(name, primaryHex, accentHex) {
 
 function populateAdminTextList(containerId, semicolonText, placeholder) {
   var container = document.getElementById(containerId);
+  if (!container) {
+    return;
+  }
   container.innerHTML = '';
   var parts = String(semicolonText || '').split(';');
   var hasAny = false;
@@ -3300,6 +3527,9 @@ function populateAdminTextList(containerId, semicolonText, placeholder) {
 
 function addAdminTextListRow(containerId, placeholder, valueText) {
   var container = document.getElementById(containerId);
+  if (!container) {
+    return;
+  }
   var row = document.createElement('div');
   row.className = 'builder-row-grid';
   row.style.marginBottom = '6px';
@@ -3389,6 +3619,7 @@ function submitAdminProductForm() {
     urutan: String(document.getElementById('editProdUrutan').value || '1'),
     statusAktif: String(document.getElementById('editProdStatus').value || 'Aktif'),
     daftarVarian: serializeAdminVariants(),
+    includePaket: serializeAdminTextList('adminIncludeBuilderList'),
     pilihanWarna: serializeAdminColors(),
     deskripsiSingkat: String(document.getElementById('editProdDescSingkat').value || '').trim(),
     deskripsiLengkap: String(document.getElementById('editProdDescLengkap').value || '').trim(),
@@ -3429,8 +3660,7 @@ function submitAdminProductForm() {
   } else {
     btn.innerHTML = '<span>Simpan Perubahan</span>';
     btn.disabled = false;
-    closeAdminProductEditor();
-    showToast('Simulasi simpan berhasil (Mode Lokal)');
+    showToast('API Apps Script (/exec) belum terhubung');
   }
 }
 
@@ -3590,8 +3820,7 @@ function saveAdminSettingsForm() {
   } else {
     btn.textContent = 'Simpan Semua Pengaturan';
     btn.disabled = false;
-    applyPublicSettings(payload);
-    showToast('Simulasi pengaturan disimpan');
+    showToast('API Apps Script (/exec) belum terhubung');
   }
 }
 
