@@ -1,18 +1,20 @@
 /* ==========================================================================
-   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v6.0 GitHub + Vercel)
+   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v7.0 GitHub + Vercel)
    File: app.js
    Deskripsi: Logika frontend statis (HTML/CSS/JS murni) yang terhubung ke
               REST API Google Apps Script (code.gs) via fetch(). Seluruh data
-              produk, harga, paket, dan rincian "Yang Didapat dalam Pembelian"
-              (Include_Paket) dibaca 100% dinamis dari database Google Sheets.
-              Mencakup Splash Screen Preloader transparan (aurum-splash.json),
-              auto-stop musik latar saat aplikasi ditutup/dikeluarkan, tombol
-              Demo langsung buka simulasi di kartu depan, lencana cover bersih
-              di luar gambar 1:1, gestur swipe pada Hero Banner & Galeri Foto,
-              serta upload foto sampul langsung dari Panel Admin.
+              produk, harga, paket, rincian "Yang Didapat dalam Pembelian"
+              (Include_Paket), serta daftar Partner Bisnis & Testimoni Klien
+              (KLIEN_TESTIMONI) dibaca 100% dinamis dari Google Sheets.
+              Mencakup kategori ke-4 "Pembuatan Website", showcase logo bisnis
+              klik langsung ke Instagram/TikTok/Google Maps klien, pola hybrid
+              Include Paket + sorotan paket terpilih, kartu "4 Jaminan
+              Pengerjaan Custom AURUM", auto-stop musik latar saat aplikasi
+              ditutup, tombol Demo 1-klik di kartu depan, gestur swipe pada
+              Hero Banner, Galeri Foto & Testimoni, serta CRUD Partner di Admin.
    ========================================================================== */
 
-// WAJIB DIISI: Tempelkan URL Web App (/exec) dari Google Apps Script di bawah ini
+// URL Web App (/exec) dari Google Apps Script
 var AURUM_API_URL = 'https://script.google.com/macros/s/AKfycbwGnutP8sGHGfvIlw5VOJle5Wr75egfwMd6IOFvIoEUg6sKNuDE4r8V3KS73S8-3DM/exec';
 
 // URL publik kanonik untuk fitur salin tautan produk (aman di browser & Median.co WebView)
@@ -23,17 +25,17 @@ if ('scrollRestoration' in history) {
   history.scrollRestoration = 'manual';
 }
 
-// State global aplikasi (tanpa data produk yang ditanam statis di kode)
+// State global aplikasi (100% dinamis dari Google Sheets, tanpa data produk tertanam)
 var appState = {
   settings: {
     nama_studio: 'AURUM PROJECT',
-    tagline_studio: 'Web App Operasional Bisnis, Template Produktivitas & Undangan Digital',
+    tagline_studio: 'Web App Operasional Bisnis, Website Profesional & Undangan Digital',
     url_form_request: 'https://script.google.com/macros/s/AKfycbwqsmh-nsNlqvhHPJNcgRd9xn13Za3zvUWfw8UHBLN2HDVmitdFlJxT2l2WOj1T1TU/exec',
     url_lynk_utama: 'https://lynk.id/aurum__',
     nomor_wa_cs: '6282237998997',
     username_ig: '_aurumproject__',
     hero_badge: 'AURUM SHOWCASE',
-    hero_judul: 'Sistem Digital & Undangan Eksklusif',
+    hero_judul: 'Sistem Digital, Website & Undangan Eksklusif',
     hero_subjudul: 'Coba langsung live demo karya AURUM sebelum memesan.',
     hero_cta_teks: 'Ajukan Request',
     hero_slide_2: 'WEB APP FINANSIAL|Ultimate Money Map v2.0|Atur gaji & pantau kekayaan bersih otomatis tanpa langganan.|Lihat Produk|moneymap',
@@ -41,6 +43,7 @@ var appState = {
     tema_warna: 'organic_lime',
     tampil_hero: 'YA',
     tampil_callout: 'YA',
+    tampil_partner: 'YA',
     musik_latar: 'AKTIF',
     musik_preset: 'luxury_lounge',
     musik_volume: '65',
@@ -48,6 +51,7 @@ var appState = {
   },
   settingsLoadedFromServer: false,
   items: [],
+  partners: [],
   totalItems: 0,
   hasMore: false,
   offset: 0,
@@ -58,11 +62,16 @@ var appState = {
   wishlist: [],
   currentDetailItem: null,
   selectedVariantObj: null,
+  selectedVariantIndex: 0,
   selectedColorObj: null,
   galleryImages: [],
   galleryIndex: 0,
   gallerySwipeBound: false,
   heroSwipeBound: false,
+  partnerSwipeBound: false,
+  partnerSpotIndex: 0,
+  partnerSpotTimer: null,
+  currentSpotlightPartner: null,
   heroSlideIndex: 0,
   heroTimer: null,
   demoViewportMode: 'mobile',
@@ -72,10 +81,12 @@ var appState = {
   adminFilterCategory: 'Semua',
   adminData: {
     products: [],
+    partners: [],
     settings: {},
     analytics: { totalDemo: 0, totalOrder: 0, totalWa: 0, topProducts: [], recentLogs: [] }
   },
   pendingDeleteId: '',
+  pendingDeleteType: 'product',
   logoTapCount: 0,
   logoTapTimer: null,
   pendingDeepLinkProductId: ''
@@ -228,6 +239,18 @@ function resolveProductPrimaryImage(item) {
   return 'https://placehold.co/600x600/e8efe9/0d2b1d?text=AURUM+PROJECT';
 }
 
+/**
+ * Menghasilkan monogram 2 huruf dari nama bisnis jika logo belum diunggah
+ */
+function getBusinessMonogram(businessName) {
+  var clean = String(businessName || 'AU').trim().replace(/[^a-zA-Z0-9\s]/g, '');
+  var words = clean.split(/\s+/);
+  if (words.length >= 2 && words[0] && words[1]) {
+    return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+  }
+  return clean.substring(0, 2).toUpperCase() || 'AU';
+}
+
 // ==========================================================================
 // 1. SPLASH SCREEN PRELOADER, INISIALISASI HALAMAN & PEMUATAN API
 // ==========================================================================
@@ -239,9 +262,11 @@ document.addEventListener('DOMContentLoaded', function() {
   detectUrlParameters();
   initHeroBannerSwipe();
   initDetailGallerySwipe();
+  initPartnerSpotlightSwipe();
   initAmbientMusicController();
   initInitialData();
   startHeroAutoSlider();
+  startPartnerSpotlightAutoSlider();
 });
 
 window.addEventListener('load', function() {
@@ -253,10 +278,12 @@ window.addEventListener('wheel', function(e) {
   var previewOpen = document.getElementById('devicePreviewScreen') && document.getElementById('devicePreviewScreen').classList.contains('open');
   var adminOpen = document.getElementById('adminScreen') && document.getElementById('adminScreen').classList.contains('open');
   var editorOpen = document.getElementById('adminEditorScreen') && document.getElementById('adminEditorScreen').classList.contains('open');
+  var partnerEdOpen = document.getElementById('adminPartnerEditorScreen') && document.getElementById('adminPartnerEditorScreen').classList.contains('open');
   var demoSheetOpen = document.getElementById('demoSheetBackdrop') && document.getElementById('demoSheetBackdrop').classList.contains('open');
+  var partnerSheetOpen = document.getElementById('partnerSheetBackdrop') && document.getElementById('partnerSheetBackdrop').classList.contains('open');
   var studioSheetOpen = document.getElementById('studioSheetBackdrop') && document.getElementById('studioSheetBackdrop').classList.contains('open');
 
-  if (detailOpen || previewOpen || adminOpen || editorOpen || demoSheetOpen || studioSheetOpen) {
+  if (detailOpen || previewOpen || adminOpen || editorOpen || partnerEdOpen || demoSheetOpen || partnerSheetOpen || studioSheetOpen) {
     return;
   }
 
@@ -284,7 +311,6 @@ function initAurumSplashPreloader() {
     return;
   }
 
-  // Batas waktu maksimum 2.6 detik agar pengguna tidak pernah tertahan
   splashScreenState.safetyTimer = setTimeout(function() {
     hideAurumSplashPreloader();
   }, 2600);
@@ -458,7 +484,7 @@ function initInitialData() {
   renderSkeletonCards();
 
   if (!isApiConfigured()) {
-    handleEmptyOrUnconfiguredCatalog('URL API Google Apps Script (/exec) belum ditempelkan pada baris ke-19 di app.js.');
+    handleEmptyOrUnconfiguredCatalog('URL API Google Apps Script (/exec) belum ditempelkan pada baris ke-23 di app.js.');
     hideAurumSplashPreloader();
     return;
   }
@@ -467,6 +493,7 @@ function initInitialData() {
     .then(function(res) {
       if (res && res.status === 'success') {
         appState.settingsLoadedFromServer = true;
+        appState.partners = Array.isArray(res.partners) ? res.partners : [];
         applyPublicSettings(res.settings);
         var catData = res.catalog || { items: [], total: 0, hasMore: false };
         appState.items = catData.items || [];
@@ -479,6 +506,7 @@ function initInitialData() {
           hasMore: appState.hasMore
         };
         renderCatalogGrid();
+        renderPartnerShowcaseSection();
         resetAllScrollPositions();
         tryOpenPendingDeepLink();
       } else {
@@ -496,10 +524,12 @@ function handleEmptyOrUnconfiguredCatalog(infoMessage) {
   appState.settingsLoadedFromServer = true;
   applyPublicSettings(appState.settings);
   appState.items = [];
+  appState.partners = [];
   appState.totalItems = 0;
   appState.hasMore = false;
   appState.offset = 0;
   renderCatalogGrid();
+  renderPartnerShowcaseSection();
   if (infoMessage) {
     showToast(infoMessage);
   }
@@ -539,6 +569,8 @@ function applyPublicSettings(settingsObj) {
   if (calloutSec) {
     calloutSec.style.display = (String(appState.settings.tampil_callout).toUpperCase() === 'TIDAK') ? 'none' : 'flex';
   }
+
+  renderPartnerShowcaseSection();
 
   var studioName = appState.settings.nama_studio || 'AURUM PROJECT';
   var shortBrand = studioName.split(' ')[0] || 'AURUM';
@@ -609,7 +641,6 @@ function initAmbientMusicController() {
     }
   }
 
-  // Pengaman Siklus Hidup Aplikasi: Matikan musik otomatis saat aplikasi keluar/ditutup/minimize
   if (!ambientAudioState.lifecycleBound) {
     ambientAudioState.lifecycleBound = true;
 
@@ -640,10 +671,6 @@ function initAmbientMusicController() {
   }
 }
 
-/**
- * Menghentikan seluruh pemutaran musik latar (HTML5 Audio & Web AudioContext) seketika
- * saat aplikasi ditutup, diminimize, atau pengguna keluar dari halaman.
- */
 function stopAmbientAudioImmediately(keepContextSuspended) {
   ambientAudioState.isPlaying = false;
   updateMusicToggleVisual(false);
@@ -1196,7 +1223,7 @@ function getHeroSlidesArray() {
   var s = appState.settings;
   var slide1 = {
     badge: s.hero_badge || 'AURUM SHOWCASE',
-    title: s.hero_judul || 'Sistem Digital & Undangan Eksklusif',
+    title: s.hero_judul || 'Sistem Digital, Website & Undangan Eksklusif',
     sub: s.hero_subjudul || 'Coba langsung live demo karya AURUM sebelum memesan.',
     cta: s.hero_cta_teks || 'Ajukan Request',
     action: 'request'
@@ -1313,7 +1340,7 @@ function collectAllKnownItems() {
 }
 
 // ==========================================================================
-// 4. PENYARINGAN, PENCARIAN & RENDER KARTU KATALOG (COVER 1:1 BERSIH + DEMO)
+// 4. PENYARINGAN, PENCARIAN & RENDER KARTU KATALOG (4 KATEGORI + DEMO 1-KLIK)
 // ==========================================================================
 var searchDebounceTimer = null;
 
@@ -1363,7 +1390,7 @@ function selectCategory(categoryName) {
 }
 
 function cycleCategoryFilter() {
-  var order = ['Semua', 'Produk Siap Pakai', 'Web App Custom', 'Undangan Digital'];
+  var order = ['Semua', 'Produk Siap Pakai', 'Web App Custom', 'Pembuatan Website', 'Undangan Digital'];
   var idx = order.indexOf(appState.activeCategory);
   var nextCat = order[(idx + 1) % order.length];
   selectCategory(nextCat);
@@ -1543,7 +1570,7 @@ function renderCatalogGrid() {
   if (!appState.items || appState.items.length === 0) {
     grid.innerHTML =
       '<div class="empty-state">' +
-        '<h3>Karya Tidak Ditemukan</h3>' +
+        '<h3>Karya Belum Tersedia di Kategori Ini</h3>' +
         '<p>Belum ada item yang cocok dengan pencarian Anda. Anda tetap dapat mengajukan konsep custom langsung ke tim AURUM.</p>' +
         '<button type="button" class="btn-outline-pill" onclick="selectCategory(\'Semua\')">Tampilkan Semua Karya</button>' +
       '</div>';
@@ -1559,12 +1586,6 @@ function renderCatalogGrid() {
   updateHomeScrollState();
 }
 
-/**
- * Merender kartu produk dengan:
- * - Gambar sampul 1:1 100% bersih tanpa tertutup lencana
- * - Lencana BEST SELLER / BISNIS UMKM / PROMO ditempatkan di baris meta teks atas
- * - Tombol Demo langsung membuka simulasi Live Demo dalam 1 klik
- */
 function buildProductCardHtml(item) {
   var isSaved = appState.wishlist.indexOf(item.id) !== -1;
   var safeId = escapeAttr(item.id);
@@ -1613,9 +1634,6 @@ function buildProductCardHtml(item) {
   );
 }
 
-/**
- * Membuka langsung layar Simulasi Live Demo saat tombol "Demo" di kartu depan ditekan
- */
 function openDirectItemDemo(itemId) {
   var target = null;
   var allKnown = collectAllKnownItems();
@@ -1632,7 +1650,6 @@ function openDirectItemDemo(itemId) {
   appState.currentDetailItem = target;
   appState.selectedColorObj = null;
 
-  // Set paket default berbayar pertama jika pengunjung langsung klik CTA di dalam layar demo
   var rawVars = String(target.daftarVarian || '').split(',');
   var firstPaid = null;
   for (var v = 0; v < rawVars.length; v++) {
@@ -1649,12 +1666,291 @@ function openDirectItemDemo(itemId) {
     name: 'Paket Standar',
     price: formatRupiahDisplay(target.hargaTampil)
   };
+  appState.selectedVariantIndex = 0;
 
   openInAppDevicePreview();
 }
 
 // ==========================================================================
-// 5. LAYAR DETAIL KARYA, GESTUR SWIPE GALERI, INCLUDE PAKET & ALUR 3 LANGKAH
+// 4B. SHOWCASE "DIPERCAYA BISNIS & KLIEN" (LOGO KLIK KE SOSMED + TESTIMONI)
+// ==========================================================================
+function renderPartnerShowcaseSection() {
+  var sectionEl = document.getElementById('partnerShowcaseSection');
+  var logosRowEl = document.getElementById('partnerLogosRow');
+  var spotEl = document.getElementById('partnerTestiSpotlight');
+  var viewAllBtn = document.getElementById('btnViewAllPartners');
+
+  if (!sectionEl || !logosRowEl) {
+    return;
+  }
+
+  var isPartnerEnabled = (String(appState.settings.tampil_partner || 'YA').toUpperCase() !== 'TIDAK');
+  var list = Array.isArray(appState.partners) ? appState.partners : [];
+
+  if (!isPartnerEnabled || list.length === 0) {
+    sectionEl.style.display = 'none';
+    return;
+  }
+
+  sectionEl.style.display = 'block';
+  if (viewAllBtn) {
+    viewAllBtn.textContent = 'Lihat Semua (' + list.length + ')';
+  }
+
+  var logosHtml = '';
+  for (var i = 0; i < list.length; i++) {
+    var p = list[i];
+    var hasSosmed = Boolean(p.urlSosmed && String(p.urlSosmed).trim() !== '');
+    var safePid = escapeAttr(p.id);
+    var safeBiz = escapeHtml(p.namaBisnis || 'Partner AURUM');
+    var safeSys = escapeHtml(p.sistemDigunakan || 'Klien AURUM');
+    var monogram = escapeHtml(getBusinessMonogram(p.namaBisnis));
+
+    var logoVisualHtml = '';
+    if (p.logoUrl && String(p.logoUrl).trim() !== '') {
+      logoVisualHtml =
+        '<img src="' + escapeAttr(p.logoUrl) + '" alt="' + escapeAttr(p.namaBisnis) + '" loading="lazy" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';">' +
+        '<div class="partner-monogram" style="display:none;">' + monogram + '</div>';
+    } else {
+      logoVisualHtml = '<div class="partner-monogram">' + monogram + '</div>';
+    }
+
+    var extBadgeHtml = hasSosmed
+      ? '<span class="partner-ext-badge" title="Buka Profil Sosmed / Lokasi Bisnis">' +
+          '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">' +
+            '<line x1="7" y1="17" x2="17" y2="7"></line>' +
+            '<polyline points="7 7 17 7 17 17"></polyline>' +
+          '</svg>' +
+        '</span>'
+      : '';
+
+    var clickAttr = hasSosmed ? ' onclick="openPartnerSocialLink(\'' + safePid + '\')"' : '';
+
+    logosHtml +=
+      '<div class="partner-logo-card ' + (hasSosmed ? 'clickable' : '') + '"' + clickAttr + '>' +
+        '<div class="partner-logo-frame">' +
+          logoVisualHtml +
+          extBadgeHtml +
+        '</div>' +
+        '<div class="partner-biz-name">' + safeBiz + '</div>' +
+        '<div class="partner-sys-name">' + safeSys + '</div>' +
+      '</div>';
+  }
+  logosRowEl.innerHTML = logosHtml;
+
+  // Render Sorotan Testimoni (dari partner yang memiliki isiTestimoni)
+  var testiList = getPartnersWithTestimonial();
+  if (!spotEl) {
+    return;
+  }
+
+  if (testiList.length === 0) {
+    spotEl.style.display = 'none';
+    appState.currentSpotlightPartner = null;
+    return;
+  }
+
+  spotEl.style.display = 'block';
+  renderPartnerSpotlightSlide(appState.partnerSpotIndex % testiList.length);
+}
+
+function getPartnersWithTestimonial() {
+  var list = Array.isArray(appState.partners) ? appState.partners : [];
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] && list[i].isiTestimoni && String(list[i].isiTestimoni).trim() !== '') {
+      out.push(list[i]);
+    }
+  }
+  return out;
+}
+
+function renderPartnerSpotlightSlide(idx) {
+  var testiList = getPartnersWithTestimonial();
+  if (testiList.length === 0) {
+    return;
+  }
+  var safeIdx = (idx + testiList.length) % testiList.length;
+  appState.partnerSpotIndex = safeIdx;
+  var cur = testiList[safeIdx];
+  appState.currentSpotlightPartner = cur;
+
+  var quoteEl = document.getElementById('partnerSpotQuote');
+  var authorEl = document.getElementById('partnerSpotAuthor');
+  var bizEl = document.getElementById('partnerSpotBiz');
+  var sosmedBtn = document.getElementById('partnerSpotSosmedBtn');
+  var dotsEl = document.getElementById('partnerTestiDots');
+
+  if (quoteEl) {
+    quoteEl.textContent = '"' + String(cur.isiTestimoni || '').trim() + '"';
+  }
+  if (authorEl) {
+    authorEl.textContent = cur.namaKlien ? cur.namaKlien : cur.namaBisnis;
+  }
+  if (bizEl) {
+    var prefixBiz = (cur.namaKlien && cur.namaBisnis) ? (cur.namaBisnis + ' • ') : '';
+    bizEl.textContent = prefixBiz + (cur.sistemDigunakan || 'Klien AURUM');
+  }
+  if (sosmedBtn) {
+    var hasUrl = Boolean(cur.urlSosmed && String(cur.urlSosmed).trim() !== '');
+    sosmedBtn.style.display = hasUrl ? 'inline-flex' : 'none';
+  }
+
+  if (dotsEl) {
+    if (testiList.length <= 1) {
+      dotsEl.innerHTML = '';
+    } else {
+      var dHtml = '';
+      for (var d = 0; d < testiList.length; d++) {
+        dHtml += '<button type="button" class="partner-testi-dot ' + (d === safeIdx ? 'active' : '') + '" aria-label="Testimoni ' + (d + 1) + '" onclick="manualSetPartnerSlide(' + d + ')"></button>';
+      }
+      dotsEl.innerHTML = dHtml;
+    }
+  }
+}
+
+function manualSetPartnerSlide(idx) {
+  renderPartnerSpotlightSlide(idx);
+  startPartnerSpotlightAutoSlider();
+}
+
+function startPartnerSpotlightAutoSlider() {
+  if (appState.partnerSpotTimer) {
+    clearInterval(appState.partnerSpotTimer);
+  }
+  appState.partnerSpotTimer = setInterval(function() {
+    var testiList = getPartnersWithTestimonial();
+    if (appState.activeTab === 'home' && !document.hidden && testiList.length > 1) {
+      renderPartnerSpotlightSlide((appState.partnerSpotIndex + 1) % testiList.length);
+    }
+  }, 6200);
+}
+
+function initPartnerSpotlightSwipe() {
+  var spotEl = document.getElementById('partnerTestiSpotlight');
+  if (!spotEl || appState.partnerSwipeBound) {
+    return;
+  }
+  appState.partnerSwipeBound = true;
+
+  var startX = 0;
+  var startY = 0;
+  var tracking = false;
+
+  spotEl.addEventListener('touchstart', function(e) {
+    if (!e.touches || e.touches.length !== 1) {
+      return;
+    }
+    if (e.target && (e.target.closest('.partner-testi-link-btn') || e.target.closest('.partner-testi-dot'))) {
+      return;
+    }
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+
+  spotEl.addEventListener('touchend', function(e) {
+    if (!tracking || !e.changedTouches || e.changedTouches.length === 0) {
+      return;
+    }
+    tracking = false;
+    var diffX = e.changedTouches[0].clientX - startX;
+    var diffY = e.changedTouches[0].clientY - startY;
+    if (Math.abs(diffX) > 34 && Math.abs(diffX) > Math.abs(diffY)) {
+      if (diffX < 0) {
+        manualSetPartnerSlide(appState.partnerSpotIndex + 1);
+      } else {
+        manualSetPartnerSlide(appState.partnerSpotIndex - 1);
+      }
+    }
+  }, { passive: true });
+}
+
+function openPartnerSocialLink(partnerId) {
+  var list = Array.isArray(appState.partners) ? appState.partners : [];
+  var target = null;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].id === partnerId) {
+      target = list[i];
+      break;
+    }
+  }
+  if (!target || !target.urlSosmed) {
+    return;
+  }
+  logInteractionAsync(target.id, target.namaBisnis, 'Partner Sosmed', 'Klik_Partner_Sosmed');
+  window.open(target.urlSosmed, '_blank', 'noopener,noreferrer');
+}
+
+function openSpotlightPartnerSosmed() {
+  if (appState.currentSpotlightPartner && appState.currentSpotlightPartner.id) {
+    openPartnerSocialLink(appState.currentSpotlightPartner.id);
+  }
+}
+
+function openAllPartnersSheet() {
+  var listEl = document.getElementById('allPartnersSheetList');
+  var list = Array.isArray(appState.partners) ? appState.partners : [];
+
+  if (!listEl) {
+    return;
+  }
+
+  if (list.length === 0) {
+    listEl.innerHTML = '<p style="font-size:12px; color:var(--text-muted);">Belum ada data partner bisnis.</p>';
+  } else {
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      var hasSosmed = Boolean(p.urlSosmed && String(p.urlSosmed).trim() !== '');
+      var monogram = escapeHtml(getBusinessMonogram(p.namaBisnis));
+
+      var logoHtml = (p.logoUrl && String(p.logoUrl).trim() !== '')
+        ? '<img src="' + escapeAttr(p.logoUrl) + '" alt="' + escapeAttr(p.namaBisnis) + '" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';"><div class="partner-monogram" style="display:none; font-size:13px;">' + monogram + '</div>'
+        : '<div class="partner-monogram" style="font-size:13px;">' + monogram + '</div>';
+
+      var sosmedBtnHtml = hasSosmed
+        ? '<button type="button" class="partner-testi-link-btn" onclick="openPartnerSocialLink(\'' + escapeAttr(p.id) + '\')">' +
+            '<span>Cek Profil</span>' +
+            '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
+              '<line x1="7" y1="17" x2="17" y2="7"></line>' +
+              '<polyline points="7 7 17 7 17 17"></polyline>' +
+            '</svg>' +
+          '</button>'
+        : '';
+
+      var quoteHtml = (p.isiTestimoni && String(p.isiTestimoni).trim() !== '')
+        ? '<div class="partner-sheet-quote">"' + escapeHtml(p.isiTestimoni) + '"' +
+            (p.namaKlien ? '<div style="font-style:normal; font-weight:800; color:var(--dark-pine); font-size:10px; margin-top:4px;">— ' + escapeHtml(p.namaKlien) + '</div>' : '') +
+          '</div>'
+        : '';
+
+      html +=
+        '<div class="partner-sheet-card">' +
+          '<div class="partner-sheet-head">' +
+            '<div class="partner-sheet-left">' +
+              '<div class="partner-sheet-logo">' + logoHtml + '</div>' +
+              '<div style="min-width:0;">' +
+                '<div style="font-size:12.5px; font-weight:800; color:var(--text-main);">' + escapeHtml(p.namaBisnis) + '</div>' +
+                '<div style="font-size:10.5px; font-weight:700; color:var(--organic-lime-dark);">' + escapeHtml(p.sistemDigunakan) + '</div>' +
+              '</div>' +
+            '</div>' +
+            sosmedBtnHtml +
+          '</div>' +
+          quoteHtml +
+        '</div>';
+    }
+    listEl.innerHTML = html;
+  }
+
+  var backdrop = document.getElementById('partnerSheetBackdrop');
+  if (backdrop) {
+    backdrop.classList.add('open');
+  }
+}
+
+// ==========================================================================
+// 5. LAYAR DETAIL KARYA, POLA HYBRID INCLUDE PAKET, 4 JAMINAN CUSTOM & 3 LANGKAH
 // ==========================================================================
 function openItemDetail(itemId, explicitItemObj) {
   var target = explicitItemObj || null;
@@ -1707,10 +2003,19 @@ function openItemDetail(itemId, explicitItemObj) {
     ratingStrip.style.display = 'none';
   }
 
-  var isReadyProduct = (target.kategori.toLowerCase() === 'produk siap pakai');
+  var catLower = String(target.kategori || '').trim().toLowerCase();
+  var isReadyProduct = (catLower === 'produk siap pakai');
+  var isCustomBusinessOrWeb = (catLower === 'web app custom' || catLower === 'pembuatan website');
+
   var slotBadge = document.getElementById('detailSlotBadge');
   if (slotBadge) {
     slotBadge.style.display = isReadyProduct ? 'none' : 'inline-flex';
+  }
+
+  // Tampilkan Kartu "4 Jaminan Pengerjaan Custom AURUM" untuk Web App Custom & Pembuatan Website
+  var guaranteeCard = document.getElementById('customGuaranteeCard');
+  if (guaranteeCard) {
+    guaranteeCard.style.display = isCustomBusinessOrWeb ? 'block' : 'none';
   }
 
   var promoBox = document.getElementById('detailPromoCodeBox');
@@ -1727,7 +2032,6 @@ function openItemDetail(itemId, explicitItemObj) {
 
   renderDetailColorSwatches(target);
   renderDetailVariantCards(target);
-  renderDetailIncludePackage(target);
   renderDetailHowToUseSteps(target);
 
   var cocokCard = document.getElementById('cocokCardWrap');
@@ -1789,8 +2093,10 @@ function openItemDetail(itemId, explicitItemObj) {
   var ctaTextEl = document.getElementById('detailPrimaryCtaText');
   if (isReadyProduct) {
     ctaTextEl.textContent = 'Dapatkan di Lynk.id';
-  } else if (target.kategori.toLowerCase() === 'undangan digital') {
+  } else if (catLower === 'undangan digital') {
     ctaTextEl.textContent = 'Pesan Tema Ini';
+  } else if (catLower === 'pembuatan website') {
+    ctaTextEl.textContent = 'Request Website Ini';
   } else {
     ctaTextEl.textContent = 'Request Sistem Ini';
   }
@@ -1814,24 +2120,39 @@ function closeDetail() {
 }
 
 /**
- * Merender kotak "Yang Didapat dalam Pembelian" 100% dinamis dari kolom Include_Paket
- * di Google Sheets (read-only, tidak memengaruhi tombol harga checkout).
+ * Merender kotak "Yang Didapat dalam Pembelian" dengan pola hybrid:
+ * - Menampilkan fasilitas inti dari kolom Include_Paket di Google Sheets
+ * - Memunculkan 1 baris sorotan hijau dinamis jika pengunjung memilih paket tingkat lanjut (index > 0)
  */
-function renderDetailIncludePackage(target) {
+function renderDetailIncludePackage(target, selectedVariantObj, selectedIndex, totalPaidCount) {
   var cardEl = document.getElementById('includePackageCard');
   var listEl = document.getElementById('detailIncludeList');
+  var tierBox = document.getElementById('includePackageTierHighlight');
+  var tierText = document.getElementById('includePackageTierHighlightText');
+
   if (!cardEl || !listEl) {
     return;
   }
 
-  var rawInclude = String((target && target.includePaket) || '').trim();
-  if (!rawInclude) {
-    listEl.innerHTML = '';
-    cardEl.style.display = 'none';
-    return;
+  var showUpsellBanner = Boolean(
+    selectedVariantObj &&
+    typeof selectedIndex === 'number' &&
+    selectedIndex > 0 &&
+    typeof totalPaidCount === 'number' &&
+    totalPaidCount >= 2
+  );
+
+  if (tierBox && tierText) {
+    if (showUpsellBanner) {
+      tierText.textContent = '+ Tambahan Khusus Paket Ini: ' + selectedVariantObj.name;
+      tierBox.style.display = 'flex';
+    } else {
+      tierBox.style.display = 'none';
+    }
   }
 
-  var parts = rawInclude.split(';');
+  var rawInclude = String((target && target.includePaket) || '').trim();
+  var parts = rawInclude ? rawInclude.split(';') : [];
   var html = '';
   for (var i = 0; i < parts.length; i++) {
     var itemTxt = String(parts[i] || '').trim();
@@ -1846,11 +2167,10 @@ function renderDetailIncludePackage(target) {
     }
   }
 
-  if (html) {
-    listEl.innerHTML = html;
+  listEl.innerHTML = html;
+  if (html || showUpsellBanner) {
     cardEl.style.display = 'block';
   } else {
-    listEl.innerHTML = '';
     cardEl.style.display = 'none';
   }
 }
@@ -1859,6 +2179,7 @@ function renderDetailIncludePackage(target) {
  * Menyesuaikan blok "3 Langkah Cara Pakai" secara dinamis sesuai kategori produk:
  * - Produk Siap Pakai -> Checkout di Lynk.id -> Salin 1 Klik ke Google Drive -> Langsung Pakai Selamanya
  * - Web App Custom -> Coba Demo & Ajukan Request -> Penyesuaian Sistem & Setup -> Serah Terima & Siap Operasional
+ * - Pembuatan Website -> Pilih Konsep & Isi Form Request -> Desain UI/UX, Coding & Revisi -> Website Online & Siap Pakai
  * - Undangan Digital -> Pilih Tema & Isi Form Request -> Proses Desain & Revisi Cepat -> Siap Sebar Link Undangan
  */
 function renderDetailHowToUseSteps(target) {
@@ -1912,6 +2233,39 @@ function renderDetailHowToUseSteps(target) {
         '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
           '<line x1="22" y1="2" x2="11" y2="13"></line>' +
           '<polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>' +
+        '</svg>';
+    }
+  } else if (catLower === 'pembuatan website') {
+    headerTitleEl.textContent = '3 Langkah Pembuatan Website';
+
+    s1Title.textContent = '1. Pilih Konsep & Isi Form Request';
+    s1Desc.textContent = 'Sampaikan profil usaha, struktur halaman, referensi desain & materi konten Anda.';
+    if (s1Icon) {
+      s1Icon.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<circle cx="12" cy="12" r="10"></circle>' +
+          '<line x1="2" y1="12" x2="22" y2="12"></line>' +
+          '<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>' +
+        '</svg>';
+    }
+
+    s2Title.textContent = '2. Desain UI/UX, Coding & Revisi';
+    s2Desc.textContent = 'Tim AURUM membangun website responsif mobile & desktop disertai link pratinjau.';
+    if (s2Icon) {
+      s2Icon.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<polyline points="16 18 22 12 16 6"></polyline>' +
+          '<polyline points="8 6 2 12 8 18"></polyline>' +
+        '</svg>';
+    }
+
+    s3Title.textContent = '3. Website Online & Siap Pakai';
+    s3Desc.textContent = 'Serah terima akses penuh, terhubung ke WhatsApp bisnis Anda + panduan kelola.';
+    if (s3Icon) {
+      s3Icon.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>' +
+          '<polyline points="22 4 12 14.01 9 11.01"></polyline>' +
         '</svg>';
     }
   } else if (catLower === 'web app custom') {
@@ -1979,10 +2333,6 @@ function renderDetailHowToUseSteps(target) {
   }
 }
 
-/**
- * Mengaktifkan gestur swipe kiri/kanan pada galeri foto detail produk
- * (mendukung sentuhan jari di HP maupun drag mouse/pointer di laptop).
- */
 function initDetailGallerySwipe() {
   var wrap = document.getElementById('detailMediaWrap');
   if (!wrap || appState.gallerySwipeBound) {
@@ -2185,11 +2535,6 @@ function applyColorSwatchVisual(colorObj) {
   }
 }
 
-/**
- * Merender pilihan paket berbayar (> 0) sebagai kartu yang dapat diklik,
- * sekaligus memisahkan item bernilai free / 0 ke daftar bonus read-only (#bonusIncludedCard).
- * Lencana PALING BANYAK DIPILIH hanya tampil jika paket berbayar >= 2.
- */
 function renderDetailVariantCards(target) {
   var wrap = document.getElementById('variantCardsWrap');
   var bonusCardEl = document.getElementById('bonusIncludedCard');
@@ -2235,6 +2580,7 @@ function renderDetailVariantCards(target) {
 
   var canShowPopularTag = (paidVariants.length >= 2);
   appState.selectedVariantObj = paidVariants[0];
+  appState.selectedVariantIndex = 0;
 
   var html = '';
   for (var v = 0; v < paidVariants.length; v++) {
@@ -2248,6 +2594,8 @@ function renderDetailVariantCards(target) {
 
     html +=
       '<div class="variant-card ' + (v === 0 ? 'active' : '') + '" ' +
+        'data-vidx="' + v + '" ' +
+        'data-vtotal="' + paidVariants.length + '" ' +
         'data-vname="' + escapeAttr(itemVar.name) + '" ' +
         'data-vprice="' + escapeAttr(itemVar.price) + '" ' +
         'onclick="selectVariantCard(this)">' +
@@ -2282,6 +2630,7 @@ function renderDetailVariantCards(target) {
   }
 
   updateDynamicPriceBar(target, paidVariants[0]);
+  renderDetailIncludePackage(target, paidVariants[0], 0, paidVariants.length);
 }
 
 function selectVariantCard(cardEl) {
@@ -2291,12 +2640,17 @@ function selectVariantCard(cardEl) {
   }
   cardEl.classList.add('active');
 
+  var vIdx = parseInt(cardEl.getAttribute('data-vidx') || '0', 10) || 0;
+  var vTotal = parseInt(cardEl.getAttribute('data-vtotal') || '1', 10) || 1;
   var chosen = {
     name: cardEl.getAttribute('data-vname') || '',
     price: formatRupiahDisplay(cardEl.getAttribute('data-vprice') || '')
   };
   appState.selectedVariantObj = chosen;
+  appState.selectedVariantIndex = vIdx;
+
   updateDynamicPriceBar(appState.currentDetailItem, chosen);
+  renderDetailIncludePackage(appState.currentDetailItem, chosen, vIdx, vTotal);
 }
 
 function updateDynamicPriceBar(target, variantObj) {
@@ -2381,8 +2735,6 @@ function openInAppDevicePreview() {
     return;
   }
 
-  // Jeda otomatis musik latar katalog saat masuk ke pratinjau agar tidak bertabrakan
-  // dengan audio internal Undangan Digital / Web App yang dipratinjau
   if (ambientAudioState.isPlaying) {
     ambientAudioState.wasPlayingBeforePreview = true;
     pauseAmbientMusic(true);
@@ -2395,8 +2747,11 @@ function openInAppDevicePreview() {
   logInteractionAsync(item.id, item.nama, item.kategori, 'Buka_Demo');
 
   document.getElementById('devicePreviewTitle').textContent = item.nama;
-  var isReady = (item.kategori.toLowerCase() === 'produk siap pakai');
-  document.getElementById('devicePreviewCtaText').textContent = isReady ? 'Dapatkan di Lynk.id' : 'Pesan Tema / Sistem Ini';
+  var catLower = String(item.kategori || '').toLowerCase();
+  var isReady = (catLower === 'produk siap pakai');
+  document.getElementById('devicePreviewCtaText').textContent = isReady
+    ? 'Dapatkan di Lynk.id'
+    : (catLower === 'pembuatan website' ? 'Request Website Ini' : 'Pesan Tema / Sistem Ini');
 
   var iframeEl = document.getElementById('devicePreviewIframe');
   var fallbackOverlay = document.getElementById('deviceFallbackOverlay');
@@ -2536,9 +2891,6 @@ function executePrimaryAction() {
   }
 }
 
-/**
- * Tombol chat WhatsApp otomatis membawa [Nama Produk] ([Nama Paket] - [Harga])
- */
 function askProductViaWhatsApp() {
   var item = appState.currentDetailItem;
   if (!item) {
@@ -2764,6 +3116,10 @@ function forceCloseSheets() {
   if (demoSheet) {
     demoSheet.classList.remove('open');
   }
+  var partnerSheet = document.getElementById('partnerSheetBackdrop');
+  if (partnerSheet) {
+    partnerSheet.classList.remove('open');
+  }
   var studioSheet = document.getElementById('studioSheetBackdrop');
   if (studioSheet) {
     studioSheet.classList.remove('open');
@@ -2771,7 +3127,7 @@ function forceCloseSheets() {
 }
 
 // ==========================================================================
-// 8. PANEL ADMIN TERPROTEKSI PIN, KONTROL AUDIO & STATISTIK RAPI
+// 8. PANEL ADMIN TERPROTEKSI PIN (4 TAB: KATALOG, PARTNER, TAMPILAN, STATISTIK)
 // ==========================================================================
 function handleLogoSecretTap() {
   appState.logoTapCount++;
@@ -2878,25 +3234,35 @@ function openAdminDashboard() {
 function exitAdminPanel() {
   stopAdminTestAudioIfActive();
   closeAdminProductEditor();
+  closeAdminPartnerEditor();
   var scr = document.getElementById('adminScreen');
   scr.classList.remove('open');
   scr.setAttribute('aria-hidden', 'true');
   appState.catalogCache = {};
-  fetchFilteredCatalog(true);
+  initInitialData();
 }
 
 function switchAdminTab(tab) {
-  document.getElementById('admTabProducts').classList.remove('active');
-  document.getElementById('admTabSettings').classList.remove('active');
-  document.getElementById('admTabStats').classList.remove('active');
+  var tabs = ['admTabProducts', 'admTabPartners', 'admTabSettings', 'admTabStats'];
+  var panes = ['adminPaneProducts', 'adminPanePartners', 'adminPaneSettings', 'adminPaneStats'];
 
-  document.getElementById('adminPaneProducts').style.display = 'none';
-  document.getElementById('adminPaneSettings').style.display = 'none';
-  document.getElementById('adminPaneStats').style.display = 'none';
+  for (var i = 0; i < tabs.length; i++) {
+    var tEl = document.getElementById(tabs[i]);
+    var pEl = document.getElementById(panes[i]);
+    if (tEl) {
+      tEl.classList.remove('active');
+    }
+    if (pEl) {
+      pEl.style.display = 'none';
+    }
+  }
 
   if (tab === 'products') {
     document.getElementById('admTabProducts').classList.add('active');
     document.getElementById('adminPaneProducts').style.display = 'block';
+  } else if (tab === 'partners') {
+    document.getElementById('admTabPartners').classList.add('active');
+    document.getElementById('adminPanePartners').style.display = 'block';
   } else if (tab === 'settings') {
     document.getElementById('admTabSettings').classList.add('active');
     document.getElementById('adminPaneSettings').style.display = 'block';
@@ -2938,10 +3304,16 @@ function renderAdminDashboardUI() {
   document.getElementById('admKpiOrders').textContent = stats.totalOrder || 0;
 
   renderAdminProductListOnly();
+  renderAdminPartnerListOnly();
 
   document.getElementById('setTemaWarna').value = sett.tema_warna || 'organic_lime';
   document.getElementById('setTampilHero').value = (String(sett.tampil_hero).toUpperCase() === 'TIDAK') ? 'TIDAK' : 'YA';
   document.getElementById('setTampilCallout').value = (String(sett.tampil_callout).toUpperCase() === 'TIDAK') ? 'TIDAK' : 'YA';
+
+  var tampilPartnerEl = document.getElementById('setTampilPartner');
+  if (tampilPartnerEl) {
+    tampilPartnerEl.value = (String(sett.tampil_partner || 'YA').toUpperCase() === 'TIDAK') ? 'TIDAK' : 'YA';
+  }
 
   var musikEl = document.getElementById('setMusikLatar');
   if (musikEl) {
@@ -3138,6 +3510,55 @@ function renderAdminProductListOnly() {
   listEl.innerHTML = html;
 }
 
+/**
+ * Merender daftar Partner Bisnis & Testimoni Klien di Tab 2 Panel Admin
+ */
+function renderAdminPartnerListOnly() {
+  var listEl = document.getElementById('adminPartnerList');
+  if (!listEl) {
+    return;
+  }
+
+  var partners = appState.adminData.partners || [];
+  if (partners.length === 0) {
+    listEl.innerHTML = '<div class="empty-state"><p>Belum ada data partner bisnis atau testimoni klien. Klik tombol di atas untuk menambahkan.</p></div>';
+    return;
+  }
+
+  var html = '';
+  for (var i = 0; i < partners.length; i++) {
+    var pt = partners[i];
+    var isAktif = (String(pt.statusAktif || 'Aktif').toLowerCase() === 'aktif');
+    var nextStatus = isAktif ? 'Arsip' : 'Aktif';
+    var toggleLabel = isAktif ? 'Arsipkan' : 'Aktifkan';
+    var hasSosmed = Boolean(pt.urlSosmed && String(pt.urlSosmed).trim() !== '');
+    var thumbUrl = (pt.logoUrl && String(pt.logoUrl).trim() !== '')
+      ? pt.logoUrl
+      : ('https://placehold.co/200x200/e8efe9/0d2b1d?text=' + encodeURIComponent(getBusinessMonogram(pt.namaBisnis)));
+
+    html +=
+      '<div class="admin-prod-card">' +
+        '<div class="admin-prod-top-row">' +
+          '<img class="admin-prod-thumb" style="object-fit:contain; padding:4px; background:#fff;" src="' + escapeAttr(thumbUrl) + '" alt="' + escapeAttr(pt.namaBisnis) + '" onerror="this.onerror=null; this.src=\'https://placehold.co/200x200/e8efe9/0d2b1d?text=LOGO\';">' +
+          '<div class="admin-prod-head">' +
+            '<div style="min-width:0;">' +
+              '<div style="font-size: 10px; font-weight: 700; color: var(--organic-lime-dark);">' + escapeHtml(pt.id) + (hasSosmed ? ' • Link Sosmed Aktif' : '') + '</div>' +
+              '<div style="font-size: 13.5px; font-weight: 800; color: var(--text-main); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escapeHtml(pt.namaBisnis) + '</div>' +
+              '<div style="font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escapeHtml(pt.sistemDigunakan) + '</div>' +
+            '</div>' +
+            '<span class="admin-status-badge ' + (isAktif ? 'aktif' : 'arsip') + '">' + (isAktif ? 'Aktif' : 'Arsip') + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="admin-actions-row cols-3">' +
+          '<button type="button" class="btn-adm-mini" onclick="openAdminPartnerEditor(\'' + escapeAttr(pt.id) + '\')">Edit</button>' +
+          '<button type="button" class="btn-adm-mini" onclick="toggleAdminPartnerStatus(\'' + escapeAttr(pt.id) + '\', \'' + nextStatus + '\')">' + toggleLabel + '</button>' +
+          '<button type="button" class="btn-adm-mini danger" onclick="promptDeleteAdminPartner(\'' + escapeAttr(pt.id) + '\', \'' + escapeAttr(pt.namaBisnis) + '\')">Hapus</button>' +
+        '</div>' +
+      '</div>';
+  }
+  listEl.innerHTML = html;
+}
+
 function renderAdminStatsTab(stats) {
   var totalDemo = Number(stats.totalDemo || 0);
   var totalOrder = Number(stats.totalOrder || 0);
@@ -3225,6 +3646,9 @@ function formatReadableLogAction(rawAction) {
   if (act === 'Salin_Promo') {
     return 'Salin Promo';
   }
+  if (act === 'Klik_Partner_Sosmed') {
+    return 'Cek Profil Klien';
+  }
   return act.replace(/_/g, ' ');
 }
 
@@ -3298,6 +3722,25 @@ function triggerAdminCoverFilePicker() {
 }
 
 function handleAdminCoverFileUpload(inputEl) {
+  uploadImageFileToDriveHelper(
+    inputEl,
+    'btnUploadCoverPhoto',
+    'btnUploadCoverPhotoLabel',
+    'Upload Foto Sampul dari Perangkat',
+    function(uploadedUrl) {
+      var urlInput = document.getElementById('editProdGambar');
+      if (urlInput) {
+        urlInput.value = uploadedUrl;
+      }
+      updateAdminCoverPreview();
+    }
+  );
+}
+
+/**
+ * Helper umum untuk mengunggah foto sampul atau logo partner bisnis ke Google Drive
+ */
+function uploadImageFileToDriveHelper(inputEl, btnId, labelId, defaultLabelText, onSuccessUrl) {
   if (!inputEl || !inputEl.files || inputEl.files.length === 0) {
     return;
   }
@@ -3318,8 +3761,8 @@ function handleAdminCoverFileUpload(inputEl) {
     return;
   }
 
-  var btn = document.getElementById('btnUploadCoverPhoto');
-  var lbl = document.getElementById('btnUploadCoverPhotoLabel');
+  var btn = document.getElementById(btnId);
+  var lbl = document.getElementById(labelId);
   if (btn) {
     btn.classList.add('uploading');
   }
@@ -3344,15 +3787,13 @@ function handleAdminCoverFileUpload(inputEl) {
           btn.classList.remove('uploading');
         }
         if (lbl) {
-          lbl.textContent = 'Upload Foto Sampul dari Perangkat';
+          lbl.textContent = defaultLabelText;
         }
         if (res && res.status === 'success' && res.url) {
-          var urlInput = document.getElementById('editProdGambar');
-          if (urlInput) {
-            urlInput.value = res.url;
+          if (typeof onSuccessUrl === 'function') {
+            onSuccessUrl(res.url);
           }
-          updateAdminCoverPreview();
-          showToast(res.message || 'Foto berhasil diunggah ke Google Drive');
+          showToast(res.message || 'Gambar berhasil diunggah ke Google Drive');
         } else {
           showToast((res && res.message) ? res.message : 'Gagal mengunggah gambar');
         }
@@ -3362,7 +3803,7 @@ function handleAdminCoverFileUpload(inputEl) {
           btn.classList.remove('uploading');
         }
         if (lbl) {
-          lbl.textContent = 'Upload Foto Sampul dari Perangkat';
+          lbl.textContent = defaultLabelText;
         }
         showToast('Gagal mengunggah gambar ke server');
       });
@@ -3373,7 +3814,7 @@ function handleAdminCoverFileUpload(inputEl) {
       btn.classList.remove('uploading');
     }
     if (lbl) {
-      lbl.textContent = 'Upload Foto Sampul dari Perangkat';
+      lbl.textContent = defaultLabelText;
     }
     showToast('Gagal membaca file gambar');
   };
@@ -3714,16 +4155,222 @@ function toggleAdminProductStatus(productId, newStatus) {
 }
 
 function promptDeleteAdminProduct(productId, productName) {
+  appState.pendingDeleteType = 'product';
   appState.pendingDeleteId = productId;
+  document.getElementById('deleteModalTitle').textContent = 'Hapus Karya?';
   document.getElementById('deleteModalText').textContent =
     'Anda yakin ingin menghapus permanen "' + productName + '"? Jika hanya ingin menyembunyikan sementara, gunakan tombol Arsipkan.';
   document.getElementById('deleteConfirmModal').classList.add('open');
 }
 
+// ==========================================================================
+// 9B. LAYAR EDITOR PARTNER BISNIS & TESTIMONI DI PANEL ADMIN
+// ==========================================================================
+function openAdminPartnerEditor(partnerId) {
+  var target = null;
+  if (partnerId) {
+    var partners = appState.adminData.partners || [];
+    for (var i = 0; i < partners.length; i++) {
+      if (partners[i].id === partnerId) {
+        target = partners[i];
+        break;
+      }
+    }
+  }
+
+  document.getElementById('adminPartnerEditorTitle').textContent = target ? target.namaBisnis : 'Tambah Partner Bisnis';
+  document.getElementById('adminPartnerEditorIdBadge').textContent = target ? target.id : 'BARU';
+  document.getElementById('editPartnerId').value = target ? target.id : 'NEW';
+  document.getElementById('editPartnerBisnis').value = target ? (target.namaBisnis || '') : '';
+  document.getElementById('editPartnerSistem').value = target ? (target.sistemDigunakan || '') : '';
+  document.getElementById('editPartnerSosmed').value = target ? (target.urlSosmed || '') : '';
+  document.getElementById('editPartnerLogoUrl').value = target ? (target.logoUrl || '') : '';
+  document.getElementById('editPartnerKlien').value = target ? (target.namaKlien || '') : '';
+  document.getElementById('editPartnerTestimoni').value = target ? (target.isiTestimoni || '') : '';
+  document.getElementById('editPartnerUrutan').value = target ? (target.urutan || 1) : ((appState.adminData.partners || []).length + 1);
+  document.getElementById('editPartnerStatus').value = target ? (target.statusAktif || 'Aktif') : 'Aktif';
+
+  updateAdminPartnerLogoPreview();
+
+  var formEl = document.getElementById('adminPartnerForm');
+  if (formEl) {
+    formEl.scrollTop = 0;
+  }
+
+  var screen = document.getElementById('adminPartnerEditorScreen');
+  if (screen) {
+    screen.classList.add('open');
+    screen.setAttribute('aria-hidden', 'false');
+  }
+}
+
+function closeAdminPartnerEditor() {
+  var screen = document.getElementById('adminPartnerEditorScreen');
+  if (screen) {
+    screen.classList.remove('open');
+    screen.setAttribute('aria-hidden', 'true');
+  }
+}
+
+function updateAdminPartnerLogoPreview() {
+  var raw = document.getElementById('editPartnerLogoUrl').value;
+  var previewUrl = convertDriveUrlClient(raw) || 'https://placehold.co/300x300/e8efe9/0d2b1d?text=Logo+1:1';
+  var imgEl = document.getElementById('editPartnerLogoPreviewImg');
+  if (imgEl) {
+    imgEl.onerror = function() {
+      this.onerror = null;
+      this.src = 'https://placehold.co/300x300/e8efe9/0d2b1d?text=Logo+1:1';
+    };
+    imgEl.src = previewUrl;
+  }
+}
+
+function triggerAdminPartnerLogoPicker() {
+  var fileInput = document.getElementById('editPartnerLogoFileInput');
+  if (fileInput) {
+    fileInput.value = '';
+    fileInput.click();
+  }
+}
+
+function handleAdminPartnerLogoUpload(inputEl) {
+  uploadImageFileToDriveHelper(
+    inputEl,
+    'btnUploadPartnerLogo',
+    'btnUploadPartnerLogoLabel',
+    'Upload Logo Bisnis dari Perangkat',
+    function(uploadedUrl) {
+      var urlInput = document.getElementById('editPartnerLogoUrl');
+      if (urlInput) {
+        urlInput.value = uploadedUrl;
+      }
+      updateAdminPartnerLogoPreview();
+    }
+  );
+}
+
+function submitAdminPartnerForm() {
+  var namaBisnisVal = String(document.getElementById('editPartnerBisnis').value || '').trim();
+  var sistemVal = String(document.getElementById('editPartnerSistem').value || '').trim();
+
+  if (!namaBisnisVal || !sistemVal) {
+    showToast('Nama bisnis dan sistem yang digunakan wajib diisi');
+    if (!namaBisnisVal) {
+      document.getElementById('editPartnerBisnis').focus();
+    } else {
+      document.getElementById('editPartnerSistem').focus();
+    }
+    return;
+  }
+
+  var btn = document.getElementById('btnSubmitPartner');
+  btn.innerHTML = '<span>Menyimpan...</span>';
+  btn.disabled = true;
+
+  var payload = {
+    id: String(document.getElementById('editPartnerId').value || 'NEW'),
+    namaBisnis: namaBisnisVal,
+    sistemDigunakan: sistemVal,
+    urlSosmed: String(document.getElementById('editPartnerSosmed').value || '').trim(),
+    logoUrl: String(document.getElementById('editPartnerLogoUrl').value || '').trim(),
+    namaKlien: String(document.getElementById('editPartnerKlien').value || '').trim(),
+    isiTestimoni: String(document.getElementById('editPartnerTestimoni').value || '').trim(),
+    urutan: String(document.getElementById('editPartnerUrutan').value || '1'),
+    statusAktif: String(document.getElementById('editPartnerStatus').value || 'Aktif')
+  };
+
+  if (isApiConfigured()) {
+    apiPostRequest({
+      action: 'savePartner',
+      pinInput: appState.adminSessionPin,
+      partnerData: payload
+    })
+      .then(function(res) {
+        btn.innerHTML = '<span>Simpan Partner</span>';
+        btn.disabled = false;
+        if (res && res.status === 'success') {
+          appState.adminData = res.adminData;
+          closeAdminPartnerEditor();
+          renderAdminDashboardUI();
+          showToast(res.message || 'Data partner berhasil disimpan');
+        } else {
+          showToast((res && res.message) ? res.message : 'Gagal menyimpan partner');
+        }
+      })
+      .catch(function() {
+        btn.innerHTML = '<span>Simpan Partner</span>';
+        btn.disabled = false;
+        showToast('Terjadi kesalahan jaringan saat menyimpan');
+      });
+  } else {
+    btn.innerHTML = '<span>Simpan Partner</span>';
+    btn.disabled = false;
+    showToast('API Apps Script (/exec) belum terhubung');
+  }
+}
+
+function toggleAdminPartnerStatus(partnerId, newStatus) {
+  showToast('Memperbarui status partner...');
+  if (isApiConfigured()) {
+    apiPostRequest({
+      action: 'togglePartnerStatus',
+      pinInput: appState.adminSessionPin,
+      partnerId: String(partnerId),
+      newStatus: String(newStatus)
+    })
+      .then(function(res) {
+        if (res && res.status === 'success') {
+          appState.adminData = res.adminData;
+          renderAdminDashboardUI();
+          showToast(res.message || 'Status partner diperbarui');
+        } else {
+          showToast((res && res.message) ? res.message : 'Gagal mengubah status');
+        }
+      })
+      .catch(function() {
+        showToast('Gagal terhubung ke server API');
+      });
+  }
+}
+
+function promptDeleteAdminPartner(partnerId, partnerName) {
+  appState.pendingDeleteType = 'partner';
+  appState.pendingDeleteId = partnerId;
+  document.getElementById('deleteModalTitle').textContent = 'Hapus Partner Bisnis?';
+  document.getElementById('deleteModalText').textContent =
+    'Anda yakin ingin menghapus permanen data "' + partnerName + '"? Jika hanya ingin menyembunyikan sementara, gunakan tombol Arsipkan.';
+  document.getElementById('deleteConfirmModal').classList.add('open');
+}
+
 function confirmDeleteProduct() {
   var targetId = appState.pendingDeleteId;
+  var deleteType = appState.pendingDeleteType || 'product';
   closeCenterModal('deleteConfirmModal');
   if (!targetId) {
+    return;
+  }
+
+  if (deleteType === 'partner') {
+    showToast('Menghapus partner...');
+    if (isApiConfigured()) {
+      apiPostRequest({
+        action: 'deletePartner',
+        pinInput: appState.adminSessionPin,
+        partnerId: String(targetId)
+      })
+        .then(function(res) {
+          if (res && res.status === 'success') {
+            appState.adminData = res.adminData;
+            renderAdminDashboardUI();
+            showToast(res.message || 'Partner berhasil dihapus');
+          } else {
+            showToast((res && res.message) ? res.message : 'Gagal menghapus partner');
+          }
+        })
+        .catch(function() {
+          showToast('Gagal terhubung ke server API');
+        });
+    }
     return;
   }
 
@@ -3770,6 +4417,7 @@ function saveAdminSettingsForm() {
     musik_custom_url: String(document.getElementById('setMusikCustomUrl').value || '').trim(),
     tampil_hero: String(document.getElementById('setTampilHero').value || 'YA'),
     tampil_callout: String(document.getElementById('setTampilCallout').value || 'YA'),
+    tampil_partner: String(document.getElementById('setTampilPartner').value || 'YA'),
     hero_badge: String(document.getElementById('setHeroBadge').value || '').trim(),
     hero_judul: String(document.getElementById('setHeroJudul').value || '').trim(),
     hero_subjudul: String(document.getElementById('setHeroSub').value || '').trim(),
