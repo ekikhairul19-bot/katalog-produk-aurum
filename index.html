@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>AURUM PROJECT — Katalog Produk, Live Demo &amp; Layanan Digital</title>
-  <meta name="description" content="Interactive Showroom resmi AURUM PROJECT — Coba langsung Live Demo Web App Operasional Bisnis, Template Google Workspace &amp; Undangan Digital Eksklusif, atau ajukan request custom.">
+  <meta name="description" content="Interactive Showroom resmi AURUM PROJECT — Coba langsung Live Demo Web App Operasional Bisnis, Pembuatan Website, Template Google Workspace &amp; Undangan Digital Eksklusif.">
   <meta name="theme-color" content="#0d2b1d">
   <link rel="canonical" href="https://katalog-produk-aurum.vercel.app/">
 
@@ -13,7 +13,7 @@
   <meta property="og:site_name" content="AURUM PROJECT">
   <meta property="og:url" content="https://katalog-produk-aurum.vercel.app/">
   <meta property="og:title" content="AURUM PROJECT — Interactive Showroom &amp; Katalog Digital">
-  <meta property="og:description" content="Coba langsung Live Demo Web App operasional bisnis, template produktivitas, dan koleksi undangan digital eksklusif karya AURUM PROJECT.">
+  <meta property="og:description" content="Coba langsung Live Demo Web App operasional bisnis, pembuatan website, template produktivitas, dan koleksi undangan digital eksklusif karya AURUM PROJECT.">
   <meta property="og:image" content="https://katalog-produk-aurum.vercel.app/assets/og-cover.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -21,13 +21,13 @@
   <!-- Twitter / X Card Preview -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="AURUM PROJECT — Interactive Showroom &amp; Katalog Digital">
-  <meta name="twitter:description" content="Coba langsung Live Demo Web App operasional bisnis, template produktivitas, dan koleksi undangan digital eksklusif karya AURUM PROJECT.">
+  <meta name="twitter:description" content="Coba langsung Live Demo Web App operasional bisnis, pembuatan website, template produktivitas, dan koleksi undangan digital eksklusif karya AURUM PROJECT.">
   <meta name="twitter:image" content="https://katalog-produk-aurum.vercel.app/assets/og-cover.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6.0">
+  <link rel="stylesheet" href="style.css?v=7.0">
   <!-- Lottie Web Player untuk Animasi Pembuka Transparan (assets/aurum-splash.json) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
 </head>
@@ -114,7 +114,7 @@
             type="button"
             class="top-custom-pill-btn"
             aria-label="Form Request Custom"
-            title="Ajukan Request Aplikasi / Undangan Custom"
+            title="Ajukan Request Aplikasi, Website atau Undangan Custom"
             onclick="openDirectRequest()"
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
@@ -136,7 +136,7 @@
           type="text"
           id="searchInput"
           class="search-input"
-          placeholder="Cari web app, undangan, atau template..."
+          placeholder="Cari web app, website, undangan, atau template..."
           oninput="handleSearchInput()"
         >
         <button type="button" id="filterToggleBtn" class="filter-trigger-btn" aria-label="Filter Kategori" onclick="cycleCategoryFilter()">
@@ -159,7 +159,7 @@
         <div class="hero-grid">
           <div class="hero-content">
             <div class="hero-badge" id="heroBadge">AURUM SHOWCASE</div>
-            <h1 class="hero-title" id="heroTitle">Sistem Digital &amp; Undangan Eksklusif</h1>
+            <h1 class="hero-title" id="heroTitle">Sistem Digital, Website &amp; Undangan Eksklusif</h1>
             <p class="hero-desc" id="heroSub">Coba langsung live demo karya AURUM sebelum memesan.</p>
             <button type="button" class="hero-cta-pill" onclick="handleHeroCta()">
               <span id="heroCtaText">Ajukan Request</span>
@@ -212,13 +212,13 @@
         </div>
       </section>
 
-      <!-- Kategori Karya -->
+      <!-- Kategori Karya (4 Kategori dalam Grid 2x2 Presisi) -->
       <div class="section-head">
         <h2 class="section-title">Kategori Karya</h2>
         <button type="button" class="section-link" onclick="selectCategory('Semua')">Lihat Semua</button>
       </div>
 
-      <div class="cat-scroll" id="categoryRow">
+      <div class="cat-scroll cat-grid-4" id="categoryRow">
         <button type="button" class="cat-pill" data-cat="Produk Siap Pakai" onclick="selectCategory('Produk Siap Pakai')">
           <span class="cat-pill-icon">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -239,6 +239,17 @@
           <span class="cat-pill-label">Web App Custom</span>
         </button>
 
+        <button type="button" class="cat-pill" data-cat="Pembuatan Website" onclick="selectCategory('Pembuatan Website')">
+          <span class="cat-pill-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </span>
+          <span class="cat-pill-label">Pembuatan Website</span>
+        </button>
+
         <button type="button" class="cat-pill" data-cat="Undangan Digital" onclick="selectCategory('Undangan Digital')">
           <span class="cat-pill-icon">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -253,8 +264,8 @@
       <!-- Blok Penawaran Custom Request & Info Live Demo -->
       <div class="custom-callout" id="customCalloutSection">
         <div>
-          <h4>Coba Live Demo atau Request Aplikasi Custom</h4>
-          <p>Ketuk tombol Demo di kartu karya untuk menjajal langsung, atau ajukan pembuatan sistem &amp; undangan khusus.</p>
+          <h4>Coba Live Demo atau Request Custom</h4>
+          <p>Ketuk tombol Demo di kartu karya untuk menjajal langsung, atau ajukan pembuatan Web App, Website &amp; Undangan khusus.</p>
         </div>
         <button type="button" class="btn-gold-pill" onclick="openDirectRequest()">Request Custom</button>
       </div>
@@ -272,6 +283,47 @@
           Muat Karya Lainnya
         </button>
       </div>
+
+      <!-- Blok Showcase "Dipercaya Bisnis & Klien" (Logo Partner Klik ke Sosmed + Testimoni) -->
+      <section class="partner-showcase-section" id="partnerShowcaseSection" style="display: none;">
+        <div class="section-head">
+          <h2 class="section-title">Dipercaya Bisnis &amp; Klien</h2>
+          <button type="button" class="section-link" id="btnViewAllPartners" onclick="openAllPartnersSheet()">Lihat Semua</button>
+        </div>
+        <p class="partner-section-sub">Ketuk logo bisnis untuk melihat langsung profil media sosial atau lokasi usaha klien AURUM.</p>
+
+        <!-- Lapis 1: Deretan Logo Partner Bisnis (Geser Horizontal, Klik ke IG/TikTok/Google Maps) -->
+        <div class="partner-logos-scroll" id="partnerLogosRow"></div>
+
+        <!-- Lapis 2: Kartu Sorotan Testimoni Klien (Swipeable / Auto-Slide) -->
+        <div class="partner-testi-spotlight" id="partnerTestiSpotlight" data-swipeable="true" style="display: none;">
+          <div class="partner-testi-top">
+            <div class="partner-stars-row" aria-label="Rating 5 Bintang">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            </div>
+            <span class="partner-verified-pill">Klien Terverifikasi</span>
+          </div>
+          <p class="partner-testi-quote" id="partnerSpotQuote"></p>
+          <div class="partner-testi-footer">
+            <div class="partner-testi-author-wrap">
+              <div class="partner-testi-author" id="partnerSpotAuthor"></div>
+              <div class="partner-testi-biz" id="partnerSpotBiz"></div>
+            </div>
+            <button type="button" class="partner-testi-link-btn" id="partnerSpotSosmedBtn" style="display: none;" onclick="openSpotlightPartnerSosmed()">
+              <span>Cek Profil</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="7 7 17 7 17 17"></polyline>
+              </svg>
+            </button>
+          </div>
+          <div class="partner-testi-dots" id="partnerTestiDots"></div>
+        </div>
+      </section>
     </main>
 
     <!-- ======================================================================
@@ -429,7 +481,7 @@
           <ul class="bonus-included-list" id="detailBonusIncludedList"></ul>
         </div>
 
-        <!-- Yang Didapat dalam Pembelian (Include Paket — 100% Dinamis dari Database) -->
+        <!-- Yang Didapat dalam Pembelian (Pola Hybrid: Core Include + Sorotan Paket Terpilih) -->
         <div class="include-package-card" id="includePackageCard" style="display: none;">
           <div class="include-package-title">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -439,6 +491,14 @@
             </svg>
             <span>Yang Didapat dalam Pembelian</span>
           </div>
+
+          <div class="include-tier-highlight" id="includePackageTierHighlight" style="display: none;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span id="includePackageTierHighlightText">+ Tambahan Khusus Paket Ini</span>
+          </div>
+
           <ul class="include-package-list" id="detailIncludeList"></ul>
         </div>
 
@@ -473,7 +533,7 @@
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
             </svg>
             <span class="trust-item-title">100% Privasi</span>
-            <span class="trust-item-sub">Google Drive Pribadi</span>
+            <span class="trust-item-sub">Data Milik Anda</span>
           </div>
           <div class="trust-item">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.2">
@@ -490,6 +550,48 @@
             <span class="trust-item-title">Panduan &amp; WA</span>
             <span class="trust-item-sub">Dibantu Sampai Bisa</span>
           </div>
+        </div>
+
+        <!-- Kartu "4 Jaminan Pengerjaan Custom AURUM" (Otomatis Tampil untuk Web App Custom & Pembuatan Website) -->
+        <div class="custom-guarantee-card" id="customGuaranteeCard" style="display: none;">
+          <div class="custom-guarantee-header">
+            <div class="custom-guarantee-badge-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
+            </div>
+            <div>
+              <div class="custom-guarantee-title">4 Jaminan Pengerjaan Custom AURUM</div>
+              <div class="custom-guarantee-sub">Transparan, aman &amp; didampingi penuh hingga sistem siap jalan</div>
+            </div>
+          </div>
+
+          <div class="custom-guarantee-grid">
+            <div class="cg-item">
+              <div class="cg-item-title">1. Skema DP Ringan</div>
+              <div class="cg-item-desc">Tidak harus lunas di awal; pelunasan dilakukan setelah sistem selesai diuji coba.</div>
+            </div>
+            <div class="cg-item">
+              <div class="cg-item-title">2. Pantau Progres Live Demo</div>
+              <div class="cg-item-desc">Dapatkan tautan pratinjau langsung selama pengerjaan untuk cek tampilan &amp; alur.</div>
+            </div>
+            <div class="cg-item">
+              <div class="cg-item-title">3. Revisi &amp; Garansi Bug</div>
+              <div class="cg-item-desc">Revisi alur sesuai kesepakatan awal serta garansi perbaikan bug teknis setelah rilis.</div>
+            </div>
+            <div class="cg-item">
+              <div class="cg-item-title">4. Pendampingan Tim</div>
+              <div class="cg-item-desc">Panduan singkat &amp; bantuan via WhatsApp agar staf/kasir Anda cepat paham.</div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-cg-consult" onclick="askProductViaWhatsApp()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+            <span>Konsultasi Konsep Gratis via WhatsApp</span>
+          </button>
         </div>
 
         <!-- Blok Edukasi Dinamis: 3 Langkah Alur Order & Pemakaian (Sesuai Kategori Produk) -->
@@ -644,20 +746,21 @@
     </section>
 
     <!-- ======================================================================
-         4. PANEL ADMIN TERPROTEKSI PIN
+         4. PANEL ADMIN TERPROTEKSI PIN (4 TAB: KATALOG, PARTNER, TAMPILAN, STATISTIK)
          ====================================================================== -->
     <section class="admin-screen" id="adminScreen" aria-hidden="true">
       <div class="admin-topbar">
         <div>
           <div class="admin-topbar-title">Admin Studio AURUM</div>
-          <div class="admin-topbar-sub">Kelola Karya, Tema, Musik &amp; Statistik</div>
+          <div class="admin-topbar-sub">Kelola Karya, Partner, Tema &amp; Statistik</div>
         </div>
         <button type="button" class="admin-exit-btn" onclick="exitAdminPanel()">Keluar Admin</button>
       </div>
 
-      <div class="admin-tabs">
+      <div class="admin-tabs admin-tabs-4">
         <button type="button" class="admin-tab-btn active" id="admTabProducts" onclick="switchAdminTab('products')">Katalog</button>
-        <button type="button" class="admin-tab-btn" id="admTabSettings" onclick="switchAdminTab('settings')">Tampilan &amp; Audio</button>
+        <button type="button" class="admin-tab-btn" id="admTabPartners" onclick="switchAdminTab('partners')">Partner</button>
+        <button type="button" class="admin-tab-btn" id="admTabSettings" onclick="switchAdminTab('settings')">Tampilan</button>
         <button type="button" class="admin-tab-btn" id="admTabStats" onclick="switchAdminTab('stats')">Statistik</button>
       </div>
 
@@ -677,6 +780,7 @@
           </div>
         </div>
 
+        <!-- TAB 1 ADMIN: DAFTAR KATALOG PRODUK -->
         <div id="adminPaneProducts">
           <button type="button" class="btn-admin-add" onclick="openAdminProductEditor(null)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
@@ -691,13 +795,14 @@
               type="text"
               id="adminSearchInput"
               class="form-input"
-              placeholder="Cari nama produk atau tema di admin..."
+              placeholder="Cari nama produk, website, atau tema di admin..."
               oninput="renderAdminProductListOnly()"
             >
             <div class="admin-cat-chips" id="adminCatChips">
               <button type="button" class="adm-chip active" data-acat="Semua" onclick="setAdminCategoryFilter('Semua')">Semua</button>
               <button type="button" class="adm-chip" data-acat="Produk Siap Pakai" onclick="setAdminCategoryFilter('Produk Siap Pakai')">Siap Pakai</button>
               <button type="button" class="adm-chip" data-acat="Web App Custom" onclick="setAdminCategoryFilter('Web App Custom')">Web App</button>
+              <button type="button" class="adm-chip" data-acat="Pembuatan Website" onclick="setAdminCategoryFilter('Pembuatan Website')">Website</button>
               <button type="button" class="adm-chip" data-acat="Undangan Digital" onclick="setAdminCategoryFilter('Undangan Digital')">Undangan</button>
             </div>
           </div>
@@ -705,6 +810,26 @@
           <div id="adminProductList"></div>
         </div>
 
+        <!-- TAB 2 ADMIN: PARTNER BISNIS & TESTIMONI KLIEN -->
+        <div id="adminPanePartners" style="display: none;">
+          <button type="button" class="btn-admin-add" onclick="openAdminPartnerEditor(null)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Tambah Partner Bisnis / Testimoni</span>
+          </button>
+
+          <div class="admin-card-group" style="padding: 11px 13px; margin-bottom: 12px;">
+            <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
+              Tambahkan logo usaha klien dan link Instagram, TikTok, atau Google Maps mereka agar pengunjung dapat mengecek langsung keaslian klien yang telah bekerja sama dengan AURUM.
+            </div>
+          </div>
+
+          <div id="adminPartnerList"></div>
+        </div>
+
+        <!-- TAB 3 ADMIN: TAMPILAN & AUDIO -->
         <div id="adminPaneSettings" style="display: none;">
           <form id="adminSettingsForm" onsubmit="event.preventDefault(); saveAdminSettingsForm();">
             <div class="admin-card-group">
@@ -717,19 +842,26 @@
                   <option value="soft_sand">Soft Sand &amp; Botanical</option>
                 </select>
               </div>
-              <div class="admin-grid-2">
+              <div class="admin-grid-3">
                 <div class="form-group" style="margin-bottom: 0;">
-                  <label class="form-label">Tampilkan Hero Banner</label>
+                  <label class="form-label">Hero Banner</label>
                   <select class="form-select" id="setTampilHero">
-                    <option value="YA">Tampilkan</option>
-                    <option value="TIDAK">Sembunyikan</option>
+                    <option value="YA">Tampil</option>
+                    <option value="TIDAK">Sembunyi</option>
                   </select>
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                  <label class="form-label">Blok Custom Request</label>
+                  <label class="form-label">Bar Request</label>
                   <select class="form-select" id="setTampilCallout">
-                    <option value="YA">Tampilkan</option>
-                    <option value="TIDAK">Sembunyikan</option>
+                    <option value="YA">Tampil</option>
+                    <option value="TIDAK">Sembunyi</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label">Partner Klien</label>
+                  <select class="form-select" id="setTampilPartner">
+                    <option value="YA">Tampil</option>
+                    <option value="TIDAK">Sembunyi</option>
                   </select>
                 </div>
               </div>
@@ -858,6 +990,7 @@
           </form>
         </div>
 
+        <!-- TAB 4 ADMIN: STATISTIK MINAT -->
         <div id="adminPaneStats" style="display: none;">
           <div class="admin-card-group" id="adminConversionSummaryCard">
             <div class="admin-group-heading">Ringkasan Performa &amp; Konversi</div>
@@ -925,13 +1058,14 @@
               <select class="form-select" id="editProdKategori" onchange="handleAdminCategoryChange()">
                 <option value="Produk Siap Pakai">Produk Siap Pakai (Ke Lynk.id)</option>
                 <option value="Web App Custom">Web App Custom (Ke Form Request)</option>
+                <option value="Pembuatan Website">Pembuatan Website (Ke Form Request)</option>
                 <option value="Undangan Digital">Undangan Digital (Ke Form Request)</option>
               </select>
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label">Sub Label / Jenis Singkat</label>
-              <input type="text" class="form-input" id="editProdSubLabel" placeholder="Contoh: Web App Finansial Pribadi">
+              <input type="text" class="form-input" id="editProdSubLabel" placeholder="Contoh: Website Company Profile &amp; Katalog UMKM">
             </div>
           </div>
 
@@ -973,7 +1107,7 @@
           </div>
 
           <div class="admin-card-group">
-            <div class="admin-group-heading">Penjelasan Produk / Tema</div>
+            <div class="admin-group-heading">Penjelasan Produk / Layanan</div>
             <div class="form-group">
               <label class="form-label">Deskripsi Singkat (Tampil di Kartu Depan)</label>
               <textarea class="form-textarea" id="editProdDescSingkat" style="min-height: 56px;" placeholder="Ringkasan 1-2 kalimat..."></textarea>
@@ -997,7 +1131,7 @@
 
           <div class="admin-card-group">
             <div class="builder-header-bar">
-              <div class="admin-group-heading" style="margin: 0;">Yang Didapat dalam Pembelian (Include Paket)</div>
+              <div class="admin-group-heading" style="margin: 0;">Yang Didapat dalam Pembelian (Include Inti)</div>
               <button type="button" class="btn-builder-add" onclick="addAdminTextListRow('adminIncludeBuilderList', 'Contoh: File Master + Panduan Lengkap')">+ Item</button>
             </div>
             <div id="adminIncludeBuilderList"></div>
@@ -1032,7 +1166,6 @@
           <div class="admin-card-group">
             <div class="admin-group-heading">Gambar Sampul (Format Persegi 1:1) &amp; Galeri</div>
 
-            <!-- Input File Tersembunyi untuk Unggah Foto Langsung dari HP/Laptop -->
             <input
               type="file"
               id="editProdImageFileInput"
@@ -1120,7 +1253,122 @@
     </section>
 
     <!-- ======================================================================
-         BOTTOM SHEET: PUSAT LIVE DEMO INTERAKTIF
+         6. LAYAR EDITOR PARTNER BISNIS & TESTIMONI ADMIN
+         ====================================================================== -->
+    <section class="admin-editor-screen" id="adminPartnerEditorScreen" aria-hidden="true">
+      <div class="admin-editor-topbar">
+        <button type="button" class="circle-btn" aria-label="Batal Edit Partner" onclick="closeAdminPartnerEditor()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <div style="flex: 1; min-width: 0; padding: 0 8px;">
+          <div style="font-size: 10px; font-weight: 800; color: var(--organic-lime-dark); letter-spacing: 0.06em;">PORTFOLIO &amp; SOCIAL PROOF</div>
+          <div style="font-size: 14px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="adminPartnerEditorTitle">Tambah Partner Bisnis</div>
+        </div>
+        <span class="editor-id-pill" id="adminPartnerEditorIdBadge">BARU</span>
+      </div>
+
+      <form class="admin-editor-scroll" id="adminPartnerForm" onsubmit="event.preventDefault(); submitAdminPartnerForm();">
+        <input type="hidden" id="editPartnerId">
+
+        <div class="admin-card-group">
+          <div class="admin-group-heading">1. Identitas Bisnis &amp; Tautan Media Sosial</div>
+          <div class="form-group">
+            <label class="form-label">Nama Bisnis / Usaha / Acara *</label>
+            <input type="text" class="form-input" id="editPartnerBisnis" required placeholder="Contoh: FreshClean Laundry">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Sistem / Karya AURUM yang Digunakan *</label>
+            <input type="text" class="form-input" id="editPartnerSistem" required placeholder="Contoh: AURUM WashFlow • Kasir &amp; Rak">
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Link Instagram / TikTok / Google Maps Bisnis (Opsional)</label>
+            <input type="text" class="form-input" id="editPartnerSosmed" placeholder="https://instagram.com/nama_bisnis atau @username">
+            <span class="form-hint">Jika diisi, logo usaha ini dapat diklik pengunjung untuk melihat profil asli mereka di tab baru.</span>
+          </div>
+        </div>
+
+        <div class="admin-card-group">
+          <div class="admin-group-heading">2. Logo Usaha (Format Persegi 1:1)</div>
+          <input
+            type="file"
+            id="editPartnerLogoFileInput"
+            accept="image/png,image/jpeg,image/webp"
+            style="display: none;"
+            onchange="handleAdminPartnerLogoUpload(this)"
+          >
+
+          <div class="form-group">
+            <label class="form-label">URL Logo Bisnis (Opsional)</label>
+            <input
+              type="url"
+              class="form-input"
+              id="editPartnerLogoUrl"
+              placeholder="Tempel link gambar logo, link Drive, atau unggah di bawah"
+              oninput="updateAdminPartnerLogoPreview()"
+            >
+            <button
+              type="button"
+              class="btn-admin-upload-photo"
+              id="btnUploadPartnerLogo"
+              onclick="triggerAdminPartnerLogoPicker()"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span id="btnUploadPartnerLogoLabel">Upload Logo Bisnis dari Perangkat</span>
+            </button>
+            <span class="form-hint">Jika dikosongkan, sistem otomatis menampilkan monogram inisial bisnis yang rapi.</span>
+          </div>
+
+          <div class="admin-img-preview-box" style="max-width: 140px;">
+            <img id="editPartnerLogoPreviewImg" src="https://placehold.co/300x300/e8efe9/0d2b1d?text=Logo+1:1" alt="Pratinjau Logo Partner">
+          </div>
+        </div>
+
+        <div class="admin-card-group" style="margin-bottom: 0;">
+          <div class="admin-group-heading">3. Testimoni Klien &amp; Pengaturan Tampil</div>
+          <div class="form-group">
+            <label class="form-label">Nama Pemilik / Klien</label>
+            <input type="text" class="form-input" id="editPartnerKlien" placeholder="Contoh: Nadia Kusuma">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Kutipan Ulasan / Testimoni (Opsional)</label>
+            <textarea class="form-textarea" id="editPartnerTestimoni" style="min-height: 64px;" placeholder="Tulis pengalaman klien setelah memakai sistem AURUM..."></textarea>
+          </div>
+
+          <div class="admin-grid-2">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Urutan Tampil</label>
+              <input type="number" class="form-input" id="editPartnerUrutan" value="1">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Status Tampil</label>
+              <select class="form-select" id="editPartnerStatus">
+                <option value="Aktif">Aktif</option>
+                <option value="Arsip">Arsip</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <div class="admin-editor-sticky-bar">
+        <button type="button" class="btn-modal-cancel" onclick="closeAdminPartnerEditor()">Batal</button>
+        <button type="button" class="btn-primary-checkout" style="flex: 1.8; max-width: none;" id="btnSubmitPartner" onclick="submitAdminPartnerForm()">
+          <span>Simpan Partner</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BOTTOM SHEET 1: PUSAT LIVE DEMO INTERAKTIF
          ====================================================================== -->
     <div class="sheet-backdrop" id="demoSheetBackdrop" onclick="closeSheets(event)">
       <div class="bottom-sheet" onclick="event.stopPropagation();">
@@ -1137,7 +1385,24 @@
     </div>
 
     <!-- ======================================================================
-         BOTTOM SHEET: KONTAK & IDENTITAS STUDIO AURUM
+         BOTTOM SHEET 2: SEMUA PARTNER BISNIS & ULASAN KLIEN TERVERIFIKASI
+         ====================================================================== -->
+    <div class="sheet-backdrop" id="partnerSheetBackdrop" onclick="closeSheets(event)">
+      <div class="bottom-sheet" onclick="event.stopPropagation();">
+        <div class="sheet-handle"></div>
+        <div class="section-head">
+          <h3 class="section-title">Partner Bisnis &amp; Ulasan Klien</h3>
+          <button type="button" class="section-link" onclick="forceCloseSheets()">Tutup</button>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45;">
+          Daftar bisnis &amp; klien yang telah menggunakan sistem digital AURUM. Ketuk tombol profil untuk mengecek langsung media sosial atau lokasi usaha mereka.
+        </p>
+        <div id="allPartnersSheetList"></div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         BOTTOM SHEET 3: KONTAK & IDENTITAS STUDIO AURUM
          ====================================================================== -->
     <div class="sheet-backdrop" id="studioSheetBackdrop" onclick="closeSheets(event)">
       <div class="bottom-sheet" onclick="event.stopPropagation();">
@@ -1147,12 +1412,12 @@
           <button type="button" class="section-link" onclick="forceCloseSheets()">Tutup</button>
         </div>
         <p id="studioTaglineText" style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45;">
-          Web App Operasional Bisnis, Template Produktivitas &amp; Undangan Digital.
+          Web App Operasional Bisnis, Pembuatan Website, Template Produktivitas &amp; Undangan Digital.
         </p>
 
         <div class="sheet-link-card" onclick="openDirectRequest()">
           <div>
-            <div style="font-size: 13px; font-weight: 800;">Form Request Web App &amp; Undangan</div>
+            <div style="font-size: 13px; font-weight: 800;">Form Request Web App, Website &amp; Undangan</div>
             <div style="font-size: 11px; color: var(--text-muted);">Ajukan pemesanan custom &amp; konsultasi konsep</div>
           </div>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
@@ -1225,13 +1490,13 @@
     </div>
 
     <!-- ======================================================================
-         CENTER MODAL 2: KONFIRMASI HAPUS PRODUK ADMIN
+         CENTER MODAL 2: KONFIRMASI HAPUS ITEM ADMIN (KATALOG / PARTNER)
          ====================================================================== -->
     <div class="center-modal-backdrop" id="deleteConfirmModal" onclick="closeCenterModal('deleteConfirmModal')">
       <div class="center-modal-card" onclick="event.stopPropagation();">
-        <h3 style="font-size: 15px; font-weight: 800; color: var(--danger); margin-bottom: 6px;">Hapus Item Katalog?</h3>
+        <h3 style="font-size: 15px; font-weight: 800; color: var(--danger); margin-bottom: 6px;" id="deleteModalTitle">Hapus Item?</h3>
         <p style="font-size: 12px; color: var(--text-muted); line-height: 1.45;" id="deleteModalText">
-          Data karya yang dihapus tidak dapat dikembalikan. Jika hanya ingin menyembunyikan sementara, gunakan tombol Arsipkan.
+          Data yang dihapus tidak dapat dikembalikan. Jika hanya ingin menyembunyikan sementara, gunakan tombol Arsipkan.
         </p>
         <div class="modal-btn-row">
           <button type="button" class="btn-modal-cancel" onclick="closeCenterModal('deleteConfirmModal')">Batal</button>
@@ -1242,6 +1507,6 @@
   </div>
 
   <!-- Skrip Utama Frontend Statis (GitHub + Vercel) -->
-  <script src="app.js?v=6.0"></script>
+  <script src="app.js?v=7.0"></script>
 </body>
 </html>
