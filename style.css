@@ -1,13 +1,16 @@
 /* ==========================================================================
-AURUM PROJECT — DESIGN SYSTEM & ADAPTIVE STYLES (v6.0 Proportional)
+AURUM PROJECT — DESIGN SYSTEM & ADAPTIVE STYLES (v7.0 Proportional)
 File: style.css
 Deskripsi: Sistem visual Clean Luxury organik yang tampil 100% penuh ujung
 ke ujung di layar HP (< 600px) dan terpusat proporsional 520px
 di layar laptop/PC, Splash Screen Preloader transparan, bilah
 atas 3-kolom simetris, Hero Banner tinggi terkunci stabil (184px)
-dengan gestur swipe, kartu produk 2-kolom dengan gambar sampul 1:1
+dengan gestur swipe, grid 4 kategori 2x2 presisi (termasuk
+Pembuatan Website), kartu produk 2-kolom dengan gambar sampul 1:1
 100% bersih tanpa tertutup lencana, tombol Demo langsung klik,
-kartu "Yang Didapat dalam Pembelian", serta Panel Admin 3-Tab.
+Showcase Partner Bisnis (logo klik ke sosmed) & Testimoni,
+pola hybrid "Yang Didapat dalam Pembelian", kartu "4 Jaminan
+Pengerjaan Custom AURUM", serta Panel Admin 4-Tab.
 ========================================================================== */
 
 /* 1. DESIGN TOKENS & PRESET TEMA STUDIO */
@@ -666,7 +669,7 @@ width: 18px;
 background: #ffffff;
 }
 
-/* 6. STUDIO TRUST BAR & KATEGORI 3-KOLOM SEIMBANG */
+/* 6. STUDIO TRUST BAR & KATEGORI 4-ITEM GRID 2x2 PRESISI */
 .studio-trust-strip {
 display: grid;
 grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -730,6 +733,20 @@ align-items: stretch;
 gap: 8px;
 margin-bottom: 12px;
 width: 100%;
+}
+
+/* Tata Letak 2x2 Presisi untuk 4 Kategori Karya (termasuk Pembuatan Website) */
+.cat-scroll.cat-grid-4 {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cat-scroll.cat-grid-4 .cat-pill {
+flex-direction: row;
+justify-content: flex-start;
+text-align: left;
+padding: 9px 11px;
+gap: 8px;
+border-radius: 15px;
 }
 
 .cat-pill {
@@ -1075,6 +1092,307 @@ padding: 9px 14px;
 border-radius: 999px;
 cursor: pointer;
 white-space: nowrap;
+}
+
+/* 7B. SHOWCASE "DIPERCAYA BISNIS & KLIEN" (LOGO PARTNER KLIK KE SOSMED + TESTIMONI) */
+.partner-showcase-section {
+width: 100%;
+margin-top: 6px;
+margin-bottom: 16px;
+}
+
+.partner-section-sub {
+font-size: 11px;
+line-height: 1.4;
+color: var(--text-muted);
+margin-top: -3px;
+margin-bottom: 10px;
+}
+
+.partner-logos-scroll {
+display: flex;
+align-items: stretch;
+gap: 9px;
+overflow-x: auto;
+padding-bottom: 4px;
+margin-bottom: 11px;
+scrollbar-width: none;
+}
+
+.partner-logos-scroll::-webkit-scrollbar {
+display: none;
+}
+
+.partner-logo-card {
+background: var(--surface);
+border: 1px solid var(--border-soft);
+border-radius: 16px;
+padding: 10px 9px;
+min-width: 132px;
+max-width: 146px;
+flex-shrink: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+text-align: center;
+box-shadow: var(--shadow-card);
+transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.partner-logo-card.clickable {
+cursor: pointer;
+}
+
+.partner-logo-card.clickable:hover {
+border-color: var(--organic-lime-dark);
+}
+
+.partner-logo-card.clickable:active {
+transform: scale(0.97);
+}
+
+.partner-logo-frame {
+position: relative;
+width: 52px;
+height: 52px;
+border-radius: 14px;
+background: #ffffff;
+border: 1px solid var(--border-soft);
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+margin-bottom: 7px;
+flex-shrink: 0;
+}
+
+.partner-logo-frame img {
+width: 100%;
+height: 100%;
+object-fit: contain;
+padding: 5px;
+display: block;
+}
+
+.partner-monogram {
+width: 100%;
+height: 100%;
+background: var(--organic-soft);
+color: var(--dark-pine);
+font-size: 15px;
+font-weight: 800;
+letter-spacing: 0.04em;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.partner-ext-badge {
+position: absolute;
+bottom: 2px;
+right: 2px;
+width: 16px;
+height: 16px;
+border-radius: 50%;
+background: var(--dark-pine);
+color: var(--gold-amber);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+}
+
+.partner-biz-name {
+font-size: 11px;
+font-weight: 800;
+color: var(--text-main);
+line-height: 1.24;
+margin-bottom: 2px;
+display: -webkit-box;
+-webkit-line-clamp: 1;
+-webkit-box-orient: vertical;
+overflow: hidden;
+word-break: break-word;
+}
+
+.partner-sys-name {
+font-size: 9.5px;
+font-weight: 600;
+color: var(--organic-lime-dark);
+line-height: 1.25;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
+word-break: break-word;
+}
+
+/* Kartu Sorotan Testimoni Klien (Swipeable / Auto-Slide) */
+.partner-testi-spotlight {
+background: var(--surface);
+border: 1px solid var(--border-soft);
+border-radius: 18px;
+padding: 13px 14px;
+box-shadow: var(--shadow-card);
+touch-action: pan-y;
+user-select: none;
+}
+
+.partner-testi-top {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+margin-bottom: 7px;
+}
+
+.partner-stars-row {
+display: inline-flex;
+align-items: center;
+gap: 2px;
+}
+
+.partner-verified-pill {
+background: var(--organic-soft);
+color: var(--dark-pine);
+font-size: 9px;
+font-weight: 800;
+padding: 3px 8px;
+border-radius: 999px;
+}
+
+.partner-testi-quote {
+font-size: 11.5px;
+font-style: italic;
+line-height: 1.48;
+color: var(--text-main);
+margin-bottom: 10px;
+}
+
+.partner-testi-footer {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+}
+
+.partner-testi-author-wrap {
+min-width: 0;
+flex: 1;
+}
+
+.partner-testi-author {
+font-size: 11.5px;
+font-weight: 800;
+color: var(--dark-pine);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.partner-testi-biz {
+font-size: 10px;
+font-weight: 600;
+color: var(--text-muted);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.partner-testi-link-btn {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+background: var(--dark-pine);
+color: #ffffff;
+border: none;
+border-radius: 999px;
+padding: 6px 11px;
+font-family: inherit;
+font-size: 10px;
+font-weight: 800;
+cursor: pointer;
+flex-shrink: 0;
+}
+
+.partner-testi-dots {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 5px;
+margin-top: 10px;
+}
+
+.partner-testi-dot {
+width: 6px;
+height: 6px;
+border-radius: 999px;
+border: none;
+background: rgba(13, 43, 29, 0.18);
+cursor: pointer;
+transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.partner-testi-dot.active {
+width: 16px;
+background: var(--dark-pine);
+}
+
+/* Kartu Daftar Lengkap di Bottom Sheet Partner & Testimoni */
+.partner-sheet-card {
+background: var(--bg-app);
+border: 1px solid var(--border-soft);
+border-radius: 16px;
+padding: 12px;
+margin-bottom: 10px;
+}
+
+.partner-sheet-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+margin-bottom: 8px;
+}
+
+.partner-sheet-left {
+display: flex;
+align-items: center;
+gap: 10px;
+min-width: 0;
+flex: 1;
+}
+
+.partner-sheet-logo {
+width: 42px;
+height: 42px;
+border-radius: 12px;
+background: #ffffff;
+border: 1px solid var(--border-soft);
+overflow: hidden;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+}
+
+.partner-sheet-logo img {
+width: 100%;
+height: 100%;
+object-fit: contain;
+padding: 4px;
+display: block;
+}
+
+.partner-sheet-quote {
+font-size: 11px;
+font-style: italic;
+line-height: 1.45;
+color: var(--text-main);
+background: var(--surface);
+border-radius: 11px;
+padding: 8px 10px;
+border: 1px solid var(--border-soft);
 }
 
 /* 8. FLOATING BOTTOM NAVIGATION BAR (TERKUNCI DIAM DI DALAM WADAH UTAMA) */
@@ -1572,7 +1890,7 @@ border-radius: 999px;
 flex-shrink: 0;
 }
 
-/* Yang Didapat dalam Pembelian (Include Paket — 100% Dinamis dari Database) */
+/* Yang Didapat dalam Pembelian (Pola Hybrid: Core Include + Sorotan Paket Terpilih) */
 .include-package-card {
 background: var(--surface);
 border: 1.5px solid rgba(13, 43, 29, 0.12);
@@ -1591,6 +1909,26 @@ font-size: 12.5px;
 font-weight: 800;
 color: var(--dark-pine);
 margin-bottom: 9px;
+}
+
+.include-tier-highlight {
+display: flex;
+align-items: center;
+gap: 6px;
+background: var(--organic-soft);
+border: 1px solid rgba(104, 159, 56, 0.32);
+color: var(--dark-pine);
+border-radius: 11px;
+padding: 7px 10px;
+font-size: 11px;
+font-weight: 800;
+line-height: 1.35;
+margin-bottom: 8px;
+}
+
+.include-tier-highlight svg {
+color: var(--organic-lime-dark);
+flex-shrink: 0;
 }
 
 .include-package-list {
@@ -1717,6 +2055,100 @@ color: var(--text-main);
 .trust-item-sub {
 font-size: 9px;
 color: var(--text-muted);
+}
+
+/* Kartu "4 Jaminan Pengerjaan Custom AURUM" (Web App Custom & Pembuatan Website) */
+.custom-guarantee-card {
+background: var(--surface);
+border: 1.5px solid rgba(13, 43, 29, 0.14);
+border-radius: 18px;
+padding: 14px;
+margin-bottom: 12px;
+box-shadow: var(--shadow-card);
+}
+
+.custom-guarantee-header {
+display: flex;
+align-items: center;
+gap: 10px;
+margin-bottom: 11px;
+}
+
+.custom-guarantee-badge-icon {
+width: 34px;
+height: 34px;
+border-radius: 11px;
+background: var(--dark-pine);
+color: var(--gold-amber);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+}
+
+.custom-guarantee-title {
+font-size: 12.5px;
+font-weight: 800;
+color: var(--dark-pine);
+line-height: 1.25;
+}
+
+.custom-guarantee-sub {
+font-size: 10px;
+font-weight: 600;
+color: var(--text-muted);
+margin-top: 1px;
+}
+
+.custom-guarantee-grid {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 8px;
+margin-bottom: 11px;
+}
+
+.cg-item {
+background: var(--bg-app);
+border: 1px solid var(--border-soft);
+border-radius: 12px;
+padding: 9px 10px;
+min-width: 0;
+}
+
+.cg-item-title {
+font-size: 10.5px;
+font-weight: 800;
+color: var(--dark-pine);
+margin-bottom: 3px;
+line-height: 1.25;
+}
+
+.cg-item-desc {
+font-size: 9.8px;
+line-height: 1.38;
+color: var(--text-muted);
+}
+
+.btn-cg-consult {
+width: 100%;
+height: 38px;
+border-radius: 999px;
+border: 1px solid var(--dark-pine);
+background: var(--organic-soft);
+color: var(--dark-pine);
+font-family: inherit;
+font-size: 11px;
+font-weight: 800;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 7px;
+cursor: pointer;
+transition: transform 0.15s ease;
+}
+
+.btn-cg-consult:active {
+transform: scale(0.98);
 }
 
 /* Blok Edukasi: 3 Langkah Cara Pakai Dinamis (100% Ikon Vektor SVG Murni) */
@@ -2030,7 +2462,7 @@ padding: 0 10px;
 }
 }
 
-/* 11. PANEL ADMIN TERPROTEKSI PIN & EDITOR 3-TAB */
+/* 11. PANEL ADMIN TERPROTEKSI PIN & EDITOR 3-TAB + PARTNER */
 .admin-screen,
 .admin-editor-screen {
 position: absolute;
@@ -2095,17 +2527,22 @@ border-bottom: 1px solid var(--border-soft);
 flex-shrink: 0;
 }
 
+.admin-tabs.admin-tabs-4 {
+grid-template-columns: repeat(4, 1fr);
+}
+
 .admin-tab-btn,
 .ed-tab-btn {
 border: none;
 background: transparent;
-padding: 11px 6px;
+padding: 11px 4px;
 font-family: inherit;
-font-size: 11.5px;
+font-size: 11px;
 font-weight: 700;
 color: var(--text-muted);
 border-bottom: 2.5px solid transparent;
 cursor: pointer;
+white-space: nowrap;
 }
 
 .admin-tab-btn.active,
@@ -2194,7 +2631,7 @@ border-color: var(--dark-pine);
 color: #ffffff;
 }
 
-/* Tombol Upload Foto Sampul di Tab 3 Editor Admin */
+/* Tombol Upload Foto Sampul / Logo di Editor Admin */
 .btn-admin-upload-photo {
 width: 100%;
 height: 38px;
@@ -2320,6 +2757,10 @@ grid-template-columns: repeat(4, 1fr);
 gap: 6px;
 }
 
+.admin-actions-row.cols-3 {
+grid-template-columns: repeat(3, 1fr);
+}
+
 .btn-adm-mini {
 border: 1px solid var(--border-soft);
 background: var(--bg-app);
@@ -2361,8 +2802,8 @@ gap: 8px;
 
 .admin-grid-3 {
 display: grid;
-grid-template-columns: 1fr 0.7fr 0.9fr;
-gap: 8px;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 7px;
 }
 
 .form-group {
