@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7.0">
+  <link rel="stylesheet" href="style.css?v=7.1">
   <!-- Lottie Web Player untuk Animasi Pembuka Transparan (assets/aurum-splash.json) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
 </head>
@@ -462,7 +462,7 @@
           </button>
         </div>
 
-        <!-- Kartu Perbandingan Paket Berbayar (Hanya Harga > 0) -->
+        <!-- Kartu Perbandingan Paket Berjenjang (Hanya Harga > 0) -->
         <div class="variant-label" id="variantSectionLabel">Pilih Paket / Opsi Layanan</div>
         <div class="variant-cards-grid" id="variantCardsWrap"></div>
 
@@ -1074,7 +1074,7 @@
             <div class="admin-grid-2">
               <div class="form-group">
                 <label class="form-label">Harga Tampil *</label>
-                <input type="text" class="form-input" id="editProdHarga" required placeholder="49000">
+                <input type="text" class="form-input" id="editProdHarga" required placeholder="49000 atau Mulai 199000">
               </div>
               <div class="form-group">
                 <label class="form-label">Harga Coret</label>
@@ -1123,7 +1123,7 @@
         <div id="admEditPane2" style="display: none;">
           <div class="admin-card-group">
             <div class="builder-header-bar">
-              <div class="admin-group-heading" style="margin: 0;">Pilihan Paket &amp; Harga Dinamis</div>
+              <div class="admin-group-heading" style="margin: 0;">Pilihan Paket Berjenjang &amp; Harga</div>
               <button type="button" class="btn-builder-add" onclick="addAdminVariantRow('', '', '', false)">+ Paket</button>
             </div>
             <div id="adminVariantBuilderList"></div>
@@ -1507,6 +1507,6 @@
   </div>
 
   <!-- Skrip Utama Frontend Statis (GitHub + Vercel) -->
-  <script src="app.js?v=7.0"></script>
+  <script src="app.js?v=7.1"></script>
 </body>
 </html>
