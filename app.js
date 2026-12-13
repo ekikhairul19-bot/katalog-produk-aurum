@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v7.1 GitHub + Vercel)
+   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v7.2 GitHub + Vercel)
    File: app.js
    Deskripsi: Logika frontend statis (HTML/CSS/JS murni) yang terhubung ke
               REST API Google Apps Script (code.gs) via fetch(). Seluruh data
@@ -12,7 +12,7 @@
 // URL Web App (/exec) dari Google Apps Script
 var AURUM_API_URL = 'https://script.google.com/macros/s/AKfycbwGnutP8sGHGfvIlw5VOJle5Wr75egfwMd6IOFvIoEUg6sKNuDE4r8V3KS73S8-3DM/exec';
 
-// URL publik kanonik untuk fitur salin tautan produk (aman di browser & Median.co WebView)
+// URL publik cadangan untuk fitur salin tautan produk (aman di browser & Median.co WebView)
 var AURUM_PUBLIC_CATALOG_URL = 'https://katalog-produk-aurum.vercel.app/';
 
 // Nonaktifkan pemulihan posisi scroll otomatis browser agar halaman selalu mulai dari atas
@@ -296,29 +296,35 @@ function initAurumSplashPreloader() {
   }, 2600);
 
   if (lottieContainer && typeof window.lottie !== 'undefined' && typeof window.lottie.loadAnimation === 'function') {
-    try {
-      var anim = window.lottie.loadAnimation({
-        container: lottieContainer,
-        renderer: 'svg',
-        loop: false,
-        autoplay: true,
-        path: 'assets/aurum-splash.json'
-      });
-
-      anim.addEventListener('DOMLoaded', function() {
+    fetch('assets/aurum-splash.json')
+      .then(function(response) {
+        if (!response.ok) {
+          throw new Error('Splash JSON not found');
+        }
+        return response.json();
+      })
+      .then(function(animData) {
+        if (splashScreenState.dismissed) {
+          return;
+        }
+        window.lottie.loadAnimation({
+          container: lottieContainer,
+          renderer: 'svg',
+          loop: false,
+          autoplay: true,
+          animationData: animData
+        });
         lottieContainer.classList.add('active');
         if (fallbackSvg) {
           fallbackSvg.classList.add('hidden');
         }
-      });
-
-      anim.addEventListener('data_failed', function() {
+      })
+      .catch(function() {
         lottieContainer.classList.remove('active');
         if (fallbackSvg) {
           fallbackSvg.classList.remove('hidden');
         }
       });
-    } catch (e) {}
   }
 }
 
@@ -464,7 +470,7 @@ function initInitialData() {
   renderSkeletonCards();
 
   if (!isApiConfigured()) {
-    handleEmptyOrUnconfiguredCatalog('URL API Google Apps Script (/exec) belum ditempelkan pada baris ke-17 di app.js.');
+    handleEmptyOrUnconfiguredCatalog('URL API Google Apps Script (/exec) belum ditempelkan pada baris ke-15 di app.js.');
     hideAurumSplashPreloader();
     return;
   }
@@ -1627,6 +1633,14 @@ function openDirectItemDemo(itemId) {
     return;
   }
 
+  var hasDemoLink = Boolean(String(target.urlDemo || '').trim());
+  var hasTargetLink = Boolean(String(target.urlTujuan || '').trim());
+  if (!hasDemoLink && !hasTargetLink) {
+    showToast('Simulasi demo sedang disiapkan. Menampilkan rincian karya...');
+    openItemDetail(target.id, target);
+    return;
+  }
+
   appState.currentDetailItem = target;
   appState.selectedColorObj = null;
 
@@ -2662,8 +2676,13 @@ function copyCurrentItemDeepLink() {
     return;
   }
 
-  var isVercelHost = (window.location.hostname && window.location.hostname.indexOf('vercel.app') !== -1);
-  var cleanBase = isVercelHost ? (window.location.origin + window.location.pathname) : AURUM_PUBLIC_CATALOG_URL;
+  var isPublicWebHost = (
+    (window.location.protocol === 'https:' || window.location.protocol === 'http:') &&
+    window.location.hostname &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+  );
+  var cleanBase = isPublicWebHost ? (window.location.origin + window.location.pathname) : AURUM_PUBLIC_CATALOG_URL;
   var shareUrl = cleanBase + '?produk=' + encodeURIComponent(item.id);
   copyTextToClipboard(shareUrl, 'Tautan produk berhasil disalin');
 }
@@ -2713,7 +2732,12 @@ function openInAppDevicePreview() {
     ambientAudioState.wasPlayingBeforePreview = (isMusicEnabled && !ambientAudioState.userManuallyPaused);
   }
 
-  var demoUrl = item.urlDemo || item.urlTujuan || appState.settings.url_lynk_utama;
+  var rawDemoUrl = String(item.urlDemo || item.urlTujuan || appState.settings.url_lynk_utama || '').trim();
+  if (rawDemoUrl && !/^https?:\/\//i.test(rawDemoUrl)) {
+    rawDemoUrl = 'https://' + rawDemoUrl;
+  }
+  var demoUrl = rawDemoUrl;
+
   logInteractionAsync(item.id, item.nama, item.kategori, 'Buka_Demo');
 
   document.getElementById('devicePreviewTitle').textContent = item.nama;
@@ -2731,7 +2755,7 @@ function openInAppDevicePreview() {
   }
 
   var isSpreadsheetPreview = (demoUrl.indexOf('docs.google.com/spreadsheets') !== -1 && demoUrl.indexOf('/preview') !== -1);
-  var isBlockedDomain = (!isSpreadsheetPreview && (demoUrl.indexOf('docs.google.com') !== -1 || demoUrl.indexOf('lynk.id') !== -1));
+  var isBlockedDomain = (!demoUrl || (!isSpreadsheetPreview && (demoUrl.indexOf('docs.google.com') !== -1 || demoUrl.indexOf('lynk.id') !== -1)));
 
   if (isSpreadsheetPreview && window.innerWidth >= 520) {
     setDemoViewportMode('wide');
@@ -2739,15 +2763,24 @@ function openInAppDevicePreview() {
     setDemoViewportMode('mobile');
   }
 
+  var screen = document.getElementById('devicePreviewScreen');
+  var wasAlreadyOpen = screen.classList.contains('open');
+
   if (isBlockedDomain) {
     iframeEl.src = 'about:blank';
     fallbackOverlay.style.display = 'flex';
   } else {
     fallbackOverlay.style.display = 'none';
-    iframeEl.src = demoUrl;
+    if (wasAlreadyOpen) {
+      iframeEl.src = 'about:blank';
+      setTimeout(function() {
+        iframeEl.src = demoUrl;
+      }, 60);
+    } else {
+      iframeEl.src = demoUrl;
+    }
   }
 
-  var screen = document.getElementById('devicePreviewScreen');
   screen.classList.add('open');
   screen.setAttribute('aria-hidden', 'false');
 }
@@ -2758,7 +2791,10 @@ function reloadDevicePreviewFrame() {
   if (!item || !iframeEl) {
     return;
   }
-  var demoUrl = item.urlDemo || item.urlTujuan || appState.settings.url_lynk_utama;
+  var demoUrl = String(item.urlDemo || item.urlTujuan || appState.settings.url_lynk_utama || '').trim();
+  if (demoUrl && !/^https?:\/\//i.test(demoUrl)) {
+    demoUrl = 'https://' + demoUrl;
+  }
   showToast('Memuat ulang simulasi...');
   iframeEl.src = 'about:blank';
   setTimeout(function() {
