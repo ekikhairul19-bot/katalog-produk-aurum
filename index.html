@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8.2">
+  <link rel="stylesheet" href="style.css?v=8.3">
   <!-- Lottie Web Player untuk Animasi Pembuka Transparan -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
 </head>
@@ -68,11 +68,11 @@
     <audio id="customBgAudioPlayer" loop preload="auto"></audio>
 
     <!-- ======================================================================
-         1. HALAMAN UTAMA: KATALOG SHOWROOM PENGUNJUNG (DEVICE-FRIENDLY)
+         1. HALAMAN UTAMA: KATALOG SHOWROOM PENGUNJUNG (RINGKAS & PROPORSIONAL)
          ====================================================================== -->
     <main class="view-container" id="homeView">
       <div class="home-inner-wrap">
-        <!-- Top App Bar Adaptif (HP/Tablet: Header + Search | Desktop >= 960px: 1 Baris Terintegrasi) -->
+        <!-- Top App Bar Adaptif -->
         <header class="top-bar">
           <div class="top-bar-left">
             <button type="button" class="circle-btn" aria-label="Menu Studio" onclick="openStudioSheet()">
@@ -95,7 +95,7 @@
             </div>
           </div>
 
-          <!-- Search Bar Terintegrasi (Otomatis menyatu di Top Bar saat layar >= 960px) -->
+          <!-- Search Bar Terintegrasi -->
           <form class="search-row" onsubmit="event.preventDefault();">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#787e7a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
               <circle cx="11" cy="11" r="8"></circle>
@@ -136,7 +136,7 @@
             </button>
           </form>
 
-          <!-- Navigasi Inline Khusus Laptop/Desktop (>= 960px) agar Layar Bawah Bersih -->
+          <!-- Navigasi Inline Khusus Laptop/Desktop (>= 960px) -->
           <nav class="desktop-top-nav" aria-label="Navigasi Desktop">
             <button type="button" class="desk-nav-btn active" id="deskNavHome" onclick="switchBottomTab('home')">Katalog</button>
             <button type="button" class="desk-nav-btn" id="deskNavDemo" onclick="openDemoHubSheet()">Live Demo</button>
@@ -160,7 +160,6 @@
               </span>
             </button>
 
-            <!-- Tombol Pil + Custom di Pojok Kanan Atas -->
             <button
               type="button"
               class="top-custom-pill-btn"
@@ -177,7 +176,7 @@
           </div>
         </header>
 
-        <!-- Hero Promo Auto-Slider Banner (Proporsional & Seimbang di HP, Tablet, Laptop) -->
+        <!-- Hero Promo Auto-Slider Banner (Tinggi Konstan Stabil di Semua Slide) -->
         <section class="hero-banner" id="heroBannerSection" data-swipeable="true">
           <div class="hero-grid">
             <div class="hero-content">
@@ -235,72 +234,72 @@
           </div>
         </section>
 
-        <!-- Kategori Karya (Pil "Semua" + 4 Kategori Utama dalam Grid Adaptif) -->
+        <!-- Kategori Karya (1 Baris Pil Kapsul Horizontal Ringkas Anti-Tumpuk) -->
         <div class="section-head">
           <h2 class="section-title">Kategori Karya</h2>
           <button type="button" class="section-link" onclick="selectCategory('Semua')">Lihat Semua</button>
         </div>
 
-        <div class="cat-scroll cat-grid-5" id="categoryRow">
+        <div class="cat-scroll cat-bar-horizontal" id="categoryRow">
           <button type="button" class="cat-pill active" data-cat="Semua" onclick="selectCategory('Semua')">
             <span class="cat-pill-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="3" width="7" height="7"></rect>
                 <rect x="14" y="3" width="7" height="7"></rect>
                 <rect x="14" y="14" width="7" height="7"></rect>
                 <rect x="3" y="14" width="7" height="7"></rect>
               </svg>
             </span>
-            <span class="cat-pill-label">Semua Karya</span>
+            <span class="cat-pill-label">Semua</span>
           </button>
 
           <button type="button" class="cat-pill" data-cat="Produk Siap Pakai" onclick="selectCategory('Produk Siap Pakai')">
             <span class="cat-pill-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
               </svg>
             </span>
-            <span class="cat-pill-label">Produk Siap Pakai</span>
+            <span class="cat-pill-label">Siap Pakai</span>
           </button>
 
           <button type="button" class="cat-pill" data-cat="Web App Custom" onclick="selectCategory('Web App Custom')">
             <span class="cat-pill-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
                 <line x1="8" y1="21" x2="16" y2="21"></line>
                 <line x1="12" y1="17" x2="12" y2="21"></line>
               </svg>
             </span>
-            <span class="cat-pill-label">Web App Custom</span>
+            <span class="cat-pill-label">Web App</span>
           </button>
 
           <button type="button" class="cat-pill" data-cat="Pembuatan Website" onclick="selectCategory('Pembuatan Website')">
             <span class="cat-pill-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"></circle>
                 <line x1="2" y1="12" x2="22" y2="12"></line>
                 <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
               </svg>
             </span>
-            <span class="cat-pill-label">Pembuatan Website</span>
+            <span class="cat-pill-label">Website</span>
           </button>
 
           <button type="button" class="cat-pill" data-cat="Undangan Digital" onclick="selectCategory('Undangan Digital')">
             <span class="cat-pill-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                 <polyline points="22,6 12,13 2,6"></polyline>
               </svg>
             </span>
-            <span class="cat-pill-label">Undangan Digital</span>
+            <span class="cat-pill-label">Undangan</span>
           </button>
         </div>
 
-        <!-- Blok Penawaran Custom Request & Info Live Demo -->
+        <!-- Blok Penawaran Custom Request (1 Baris Kompak Sejajar) -->
         <div class="custom-callout" id="customCalloutSection">
-          <div>
-            <h4>Coba Live Demo atau Request Custom</h4>
-            <p>Ketuk tombol Demo di kartu karya untuk menjajal langsung, atau ajukan pembuatan Web App, Website &amp; Undangan khusus.</p>
+          <div class="custom-callout-text">
+            <h4>Butuh Sistem atau Undangan Custom?</h4>
+            <p>Ketuk Demo di kartu karya untuk menjajal langsung, atau ajukan konsep khusus Anda.</p>
           </div>
           <button type="button" class="btn-gold-pill" onclick="openDirectRequest()">Request Custom</button>
         </div>
@@ -327,10 +326,8 @@
           </div>
           <p class="partner-section-sub">Ketuk logo bisnis untuk melihat langsung profil media sosial atau lokasi usaha klien AURUM.</p>
 
-          <!-- Lapis 1: Deretan Logo Partner Bisnis (Geser Horizontal, Klik ke IG/TikTok/Google Maps) -->
           <div class="partner-logos-scroll" id="partnerLogosRow"></div>
 
-          <!-- Lapis 2: Kartu Sorotan Testimoni Klien (Swipeable / Auto-Slide) -->
           <div class="partner-testi-spotlight" id="partnerTestiSpotlight" data-swipeable="true" style="display: none;">
             <div class="partner-testi-top">
               <div class="partner-stars-row" aria-label="Rating 5 Bintang">
@@ -360,7 +357,7 @@
           </div>
         </section>
 
-        <!-- Blok Pertanyaan Umum (FAQ) -->
+        <!-- Blok Pertanyaan Umum (FAQ Inti & Transparan Skala Server) -->
         <section class="faq-section" id="faqSection" aria-label="Pertanyaan yang Sering Diajukan">
           <div class="section-head">
             <h2 class="section-title">Pertanyaan Umum</h2>
@@ -370,7 +367,7 @@
           <div class="faq-list">
             <details class="faq-item">
               <summary class="faq-question">
-                <span>Apakah benar tanpa biaya langganan bulanan?</span>
+                <span>Apakah benar sekali bayar tanpa biaya langganan?</span>
                 <span class="faq-chevron">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -378,13 +375,13 @@
                 </span>
               </summary>
               <div class="faq-answer">
-                Benar. Seluruh produk siap pakai maupun web app operasional bisnis AURUM menggunakan sistem sekali bayar tanpa biaya sewa bulanan atau tahunan, dengan data tersimpan langsung di Google Drive Anda sendiri.
+                Untuk jasa &amp; lisensi aplikasi di AURUM, sistemnya <strong>100% sekali bayar (beli putus, bukan sewa aplikasi bulanan)</strong>. Pada produk personal &amp; operasional UMKM 1 outlet, data disimpan di Google Drive pribadi Anda sehingga bebas biaya server bulanan. Untuk bisnis multi-cabang atau transaksi padat yang membutuhkan server Cloud SQL / Supabase berkecepatan tinggi, akun server dibuat atas nama usaha Anda&mdash;tetap gratis di kuota awal, dan jika kapasitas membesar, biaya sewa server dibayarkan langsung ke penyedia cloud sesuai pemakaian.
               </div>
             </details>
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span>Apakah bisa dibuka di HP Android, iPhone &amp; Laptop?</span>
+                <span>Di mana data transaksi atau keuangan saya disimpan? Apakah aman?</span>
                 <span class="faq-chevron">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -392,13 +389,13 @@
                 </span>
               </summary>
               <div class="faq-answer">
-                Bisa. Semua aplikasi, website, dan undangan digital dirancang responsif penuh sehingga tampil rapi serta ringan diakses dari HP Android, iPhone, tablet, maupun laptop.
+                100% aman dan berada di bawah kendali penuh Anda sendiri. Untuk produk siap pakai &amp; sistem 1 outlet, seluruh database tersimpan di <strong>akun Google Drive milik Anda pribadi</strong>. Sedangkan untuk sistem skala besar yang memakai Cloud SQL / Supabase, akun database didaftarkan langsung memakai email resmi usaha Anda.
               </div>
             </details>
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span>Kalau saya belum terbiasa teknis, apakah dibantu?</span>
+                <span>Apakah bisa dibuka di HP Android, iPhone, Tablet &amp; Laptop?</span>
                 <span class="faq-chevron">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -406,13 +403,13 @@
                 </span>
               </summary>
               <div class="faq-answer">
-                Tentu. Setiap pembelian dilengkapi panduan langkah demi langkah yang mudah diikuti, serta bantuan langsung dari tim Customer Success AURUM via WhatsApp sampai sistem siap digunakan.
+                Bisa. Seluruh Web App, website, dan undangan digital dirancang responsif penuh sehingga tampil rapi serta ringan diakses dari HP Android, iPhone, tablet, maupun laptop tanpa perlu menginstal aplikasi tambahan yang berat.
               </div>
             </details>
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span>Berapa lama proses pengerjaan pesanan custom?</span>
+                <span>Bagaimana alur pemesanan custom dan apakah bisa revisi?</span>
                 <span class="faq-chevron">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -420,13 +417,27 @@
                 </span>
               </summary>
               <div class="faq-answer">
-                Untuk Undangan Digital umumnya selesai dalam 1&ndash;2 hari kerja setelah data lengkap. Untuk Web App Custom dan Pembuatan Website berkisar 3&ndash;7 hari kerja sesuai tingkat penyesuaian fitur.
+                Cukup isi <strong>Form Request</strong> atau konsultasi konsep via WhatsApp Admin. Pengerjaan menggunakan skema DP ringan, progres dapat Anda pantau langsung melalui tautan <em>Live Demo</em>, serta dilengkapi garansi revisi alur dan perbaikan bug teknis hingga sistem siap pakai.
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary class="faq-question">
+                <span>Berapa lama pengerjaan custom &amp; masa aktifnya?</span>
+                <span class="faq-chevron">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span>
+              </summary>
+              <div class="faq-answer">
+                Undangan Digital selesai dalam <strong>1&ndash;2 hari kerja</strong> setelah data lengkap dan aktif penuh hingga seluruh rangkaian acara selesai. Untuk Web App Custom &amp; Pembuatan Website berkisar <strong>3&ndash;7 hari kerja</strong> dan menjadi hak milik Anda selamanya.
               </div>
             </details>
           </div>
         </section>
 
-        <!-- Footer Resmi Studio AURUM PROJECT -->
+        <!-- Footer Resmi Studio AURUM PROJECT (Grid Tombol 2x2 Simetris & Rapi) -->
         <footer class="studio-footer" id="studioFooter">
           <div class="footer-top-row">
             <div>
@@ -441,7 +452,7 @@
                 </div>
               </div>
               <p class="footer-brand-desc">
-                Studio pengembangan Web App operasional bisnis, pembuatan website modern, template produktivitas Google Workspace &amp; undangan digital eksklusif.
+                Studio pengembangan Web App bisnis, website modern, template Google Workspace &amp; undangan digital eksklusif.
               </p>
             </div>
 
@@ -463,7 +474,7 @@
 
           <div class="footer-bottom-row">
             <span>&copy; AURUM PROJECT. Seluruh Hak Cipta Dilindungi.</span>
-            <span>Senin &ndash; Sabtu &bull; 09.00 &ndash; 21.00 WIB</span>
+            <span>Katalog &amp; Demo Online 24/7 &bull; Fast Response via WhatsApp</span>
           </div>
         </footer>
       </div>
@@ -507,7 +518,7 @@
     </div>
 
     <!-- ======================================================================
-         2. LAYAR DETAIL KARYA (2 KOLOM DI TABLET/LAPTOP + STICKY CHECKOUT BAR)
+         2. LAYAR DETAIL KARYA (DILENGKAPI KONTROL MUSIK + STICKY CHECKOUT BAR)
          ====================================================================== -->
     <section class="detail-screen" id="detailScreen" aria-hidden="true">
       <div class="detail-header">
@@ -518,15 +529,32 @@
             </svg>
           </button>
           <span class="detail-header-title">Detail Karya</span>
-          <button type="button" class="circle-btn" aria-label="Salin Tautan Produk" title="Salin tautan langsung karya ini" onclick="copyCurrentItemDeepLink()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="18" cy="5" r="3"></circle>
-              <circle cx="6" cy="12" r="3"></circle>
-              <circle cx="18" cy="19" r="3"></circle>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-            </svg>
-          </button>
+          <div class="detail-header-actions">
+            <button
+              type="button"
+              class="circle-btn music-toggle-btn"
+              id="detailMusicToggleBtn"
+              aria-label="Putar atau Jeda Musik Latar"
+              title="Musik Latar Ambient"
+              onclick="toggleAmbientMusic()"
+            >
+              <span class="eq-bars">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </span>
+            </button>
+
+            <button type="button" class="circle-btn" aria-label="Salin Tautan Produk" title="Salin tautan langsung karya ini" onclick="copyCurrentItemDeepLink()">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -676,7 +704,7 @@
               <div class="review-author" id="detailReviewAuthor"></div>
             </div>
 
-            <!-- 3 Trust Badges (Risk Reversal) -->
+            <!-- 3 Trust Badges (Selaras Transparansi Beli Putus vs Skala Server) -->
             <div class="trust-grid">
               <div class="trust-item">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.2">
@@ -690,8 +718,8 @@
                   <circle cx="12" cy="12" r="10"></circle>
                   <polyline points="12 6 12 12 16 14"></polyline>
                 </svg>
-                <span class="trust-item-title">Sekali Bayar</span>
-                <span class="trust-item-sub">Tanpa Langganan</span>
+                <span class="trust-item-title">Beli Putus</span>
+                <span class="trust-item-sub">Tanpa Sewa App</span>
               </div>
               <div class="trust-item">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.2">
@@ -702,7 +730,7 @@
               </div>
             </div>
 
-            <!-- Kartu "4 Jaminan Pengerjaan Custom AURUM" (Otomatis Tampil untuk Web App Custom & Pembuatan Website) -->
+            <!-- Kartu "4 Jaminan Pengerjaan Custom AURUM" -->
             <div class="custom-guarantee-card" id="customGuaranteeCard" style="display: none;">
               <div class="custom-guarantee-header">
                 <div class="custom-guarantee-badge-icon">
@@ -744,7 +772,7 @@
               </button>
             </div>
 
-            <!-- Blok Edukasi Dinamis: 3 Langkah Alur Order & Pemakaian (Sesuai Kategori Produk) -->
+            <!-- Blok Edukasi Dinamis: 3 Langkah Alur Order & Pemakaian -->
             <div class="how-to-use-card" id="detailStepsCard">
               <div class="how-to-use-header">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -798,7 +826,7 @@
         </div>
       </div>
 
-      <!-- Sticky Bottom Checkout Bar (Terkunci Permanen di Bawah Layar Detail) -->
+      <!-- Sticky Bottom Checkout Bar -->
       <div class="sticky-action-bar" id="stickyCheckoutBar">
         <div class="sticky-action-inner">
           <div class="price-block">
@@ -825,7 +853,7 @@
     </section>
 
     <!-- ======================================================================
-         3. FULL-DIMENSION LIVE DEMO VIEWPORT (INDIKATOR LOADING + IZIN KAMERA)
+         3. FULL-DIMENSION LIVE DEMO VIEWPORT (+ KONTROL MUSIK + SPINNER)
          ====================================================================== -->
     <section class="device-preview-screen" id="devicePreviewScreen" aria-hidden="true">
       <div class="device-preview-top">
@@ -841,20 +869,37 @@
           <div class="preview-header-title" id="devicePreviewTitle">Pratinjau Karya</div>
         </div>
 
-        <div class="preview-viewport-switch" id="previewViewportSwitch">
-          <button type="button" class="vp-switch-btn active" id="btnVpMobile" onclick="setDemoViewportMode('mobile')" title="Ukuran Layar HP (390px)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-              <line x1="12" y1="18" x2="12.01" y2="18"></line>
-            </svg>
+        <div class="preview-header-right">
+          <button
+            type="button"
+            class="circle-btn music-toggle-btn"
+            id="previewMusicToggleBtn"
+            aria-label="Putar atau Jeda Musik Latar"
+            title="Musik Latar Ambient"
+            onclick="toggleAmbientMusic()"
+          >
+            <span class="eq-bars">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </span>
           </button>
-          <button type="button" class="vp-switch-btn" id="btnVpWide" onclick="setDemoViewportMode('wide')" title="Ukuran Layar Lebar">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-              <line x1="8" y1="21" x2="16" y2="21"></line>
-              <line x1="12" y1="17" x2="12" y2="21"></line>
-            </svg>
-          </button>
+
+          <div class="preview-viewport-switch" id="previewViewportSwitch">
+            <button type="button" class="vp-switch-btn active" id="btnVpMobile" onclick="setDemoViewportMode('mobile')" title="Ukuran Layar HP (390px)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+            </button>
+            <button type="button" class="vp-switch-btn" id="btnVpWide" onclick="setDemoViewportMode('wide')" title="Ukuran Layar Lebar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -910,7 +955,7 @@
     </section>
 
     <!-- ======================================================================
-         4. PANEL ADMIN TERPROTEKSI PIN (4 TAB: KATALOG, PARTNER, TAMPILAN, STATISTIK)
+         4. PANEL ADMIN TERPROTEKSI PIN (+ TOMBOL KONTROL MUSIK DI HEADER)
          ====================================================================== -->
     <section class="admin-screen" id="adminScreen" aria-hidden="true">
       <div class="admin-topbar">
@@ -919,7 +964,23 @@
             <div class="admin-topbar-title">Admin Studio AURUM</div>
             <div class="admin-topbar-sub">Kelola Karya, Partner, Tema &amp; Statistik</div>
           </div>
-          <button type="button" class="admin-exit-btn" onclick="exitAdminPanel()">Keluar Admin</button>
+          <div class="admin-topbar-actions">
+            <button
+              type="button"
+              class="circle-btn music-toggle-btn on-dark"
+              id="adminMusicToggleBtn"
+              aria-label="Putar atau Jeda Musik Latar"
+              title="Musik Latar Ambient"
+              onclick="toggleAmbientMusic()"
+            >
+              <span class="eq-bars">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </span>
+            </button>
+            <button type="button" class="admin-exit-btn" onclick="exitAdminPanel()">Keluar Admin</button>
+          </div>
         </div>
       </div>
 
@@ -1571,7 +1632,7 @@
     </section>
 
     <!-- ======================================================================
-         BOTTOM SHEET 1: PUSAT LIVE DEMO INTERAKTIF (HEADER TERKUNCI STICKY)
+         BOTTOM SHEET 1: PUSAT LIVE DEMO INTERAKTIF
          ====================================================================== -->
     <div class="sheet-backdrop" id="demoSheetBackdrop" onclick="closeSheets(event)">
       <div class="bottom-sheet" onclick="event.stopPropagation();">
@@ -1592,7 +1653,7 @@
     </div>
 
     <!-- ======================================================================
-         BOTTOM SHEET 2: SEMUA PARTNER BISNIS & ULASAN KLIEN (HEADER TERKUNCI)
+         BOTTOM SHEET 2: SEMUA PARTNER BISNIS & ULASAN KLIEN
          ====================================================================== -->
     <div class="sheet-backdrop" id="partnerSheetBackdrop" onclick="closeSheets(event)">
       <div class="bottom-sheet" onclick="event.stopPropagation();">
@@ -1613,7 +1674,7 @@
     </div>
 
     <!-- ======================================================================
-         BOTTOM SHEET 3: KONTAK & IDENTITAS STUDIO AURUM (HEADER TERKUNCI)
+         BOTTOM SHEET 3: KONTAK & IDENTITAS STUDIO AURUM
          ====================================================================== -->
     <div class="sheet-backdrop" id="studioSheetBackdrop" onclick="closeSheets(event)">
       <div class="bottom-sheet" onclick="event.stopPropagation();">
@@ -1722,6 +1783,6 @@
   </div>
 
   <!-- Skrip Utama Frontend Statis (GitHub + Vercel) -->
-  <script src="app.js?v=8.2"></script>
+  <script src="app.js?v=8.3"></script>
 </body>
 </html>
