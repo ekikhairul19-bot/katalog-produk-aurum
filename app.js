@@ -1,12 +1,14 @@
 /* ==========================================================================
-   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v7.2 GitHub + Vercel)
+   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v7.3 Device-Friendly)
    File: app.js
    Deskripsi: Logika frontend statis (HTML/CSS/JS murni) yang terhubung ke
               REST API Google Apps Script (code.gs) via fetch(). Seluruh data
               produk, harga, paket berjenjang (Tiered Packages), rincian
               "Yang Didapat dalam Pembelian" (Include_Paket), serta daftar
               Partner Bisnis & Testimoni Klien (KLIEN_TESTIMONI) dibaca 100%
-              dinamis dari Google Sheets.
+              dinamis dari Google Sheets. Mendukung sinkronisasi navigasi
+              HP/Tablet & Desktop, reset posisi scroll sheet berheader sticky,
+              serta kontrol audio studio otomatis.
    ========================================================================== */
 
 // URL Web App (/exec) dari Google Apps Script
@@ -470,7 +472,7 @@ function initInitialData() {
   renderSkeletonCards();
 
   if (!isApiConfigured()) {
-    handleEmptyOrUnconfiguredCatalog('URL API Google Apps Script (/exec) belum ditempelkan pada baris ke-15 di app.js.');
+    handleEmptyOrUnconfiguredCatalog('URL API Google Apps Script (/exec) belum ditempelkan pada baris ke-17 di app.js.');
     hideAurumSplashPreloader();
     return;
   }
@@ -1938,6 +1940,10 @@ function openAllPartnersSheet() {
 
   var backdrop = document.getElementById('partnerSheetBackdrop');
   if (backdrop) {
+    var scrollBody = backdrop.querySelector('.sheet-body-scroll');
+    if (scrollBody) {
+      scrollBody.scrollTop = 0;
+    }
     backdrop.classList.add('open');
   }
 }
@@ -2959,7 +2965,7 @@ function logInteractionAsync(idProduk, namaProduk, kategori, jenisAksi) {
 }
 
 // ==========================================================================
-// 7. WISHLIST, TABS & BOTTOM SHEETS
+// 7. WISHLIST, NAVIGASI ADAPTIF (HP & DESKTOP) & BOTTOM SHEETS
 // ==========================================================================
 function loadWishlistFromStorage() {
   try {
@@ -3030,17 +3036,26 @@ function switchBottomTab(tabName) {
 }
 
 function updateBottomNavActive(tabName) {
-  var ids = ['navHome', 'navDemo', 'navSaved', 'navContact'];
-  for (var i = 0; i < ids.length; i++) {
-    var el = document.getElementById(ids[i]);
+  var allIds = [
+    'navHome', 'navDemo', 'navSaved', 'navContact',
+    'deskNavHome', 'deskNavDemo', 'deskNavSaved', 'deskNavContact'
+  ];
+  for (var i = 0; i < allIds.length; i++) {
+    var el = document.getElementById(allIds[i]);
     if (el) {
       el.classList.remove('active');
     }
   }
   if (tabName === 'home') {
-    document.getElementById('navHome').classList.add('active');
+    var mHome = document.getElementById('navHome');
+    var dHome = document.getElementById('deskNavHome');
+    if (mHome) { mHome.classList.add('active'); }
+    if (dHome) { dHome.classList.add('active'); }
   } else if (tabName === 'saved') {
-    document.getElementById('navSaved').classList.add('active');
+    var mSaved = document.getElementById('navSaved');
+    var dSaved = document.getElementById('deskNavSaved');
+    if (mSaved) { mSaved.classList.add('active'); }
+    if (dSaved) { dSaved.classList.add('active'); }
   }
 }
 
@@ -3104,11 +3119,25 @@ function openDemoHubSheet() {
   }
 
   listEl.innerHTML = html || '<p style="font-size:12px; color:var(--text-muted);">Daftar demo sedang dimuat dari server.</p>';
-  document.getElementById('demoSheetBackdrop').classList.add('open');
+  var backdrop = document.getElementById('demoSheetBackdrop');
+  if (backdrop) {
+    var scrollBody = backdrop.querySelector('.sheet-body-scroll');
+    if (scrollBody) {
+      scrollBody.scrollTop = 0;
+    }
+    backdrop.classList.add('open');
+  }
 }
 
 function openStudioSheet() {
-  document.getElementById('studioSheetBackdrop').classList.add('open');
+  var backdrop = document.getElementById('studioSheetBackdrop');
+  if (backdrop) {
+    var scrollBody = backdrop.querySelector('.sheet-body-scroll');
+    if (scrollBody) {
+      scrollBody.scrollTop = 0;
+    }
+    backdrop.classList.add('open');
+  }
 }
 
 function closeSheets(event) {
