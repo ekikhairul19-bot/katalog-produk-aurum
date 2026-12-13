@@ -1,15 +1,21 @@
 /* ==========================================================================
-   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v7.7 Device-Friendly)
+   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v8.0 Device-Friendly)
    File: app.js
    Deskripsi: Logika frontend statis (HTML/CSS/JS murni) yang terhubung ke
               REST API Google Apps Script (code.gs) via fetch(). Seluruh data
               produk, harga, paket berjenjang (Tiered Packages), rincian
               "Yang Didapat dalam Pembelian" (Include_Paket), serta daftar
               Partner Bisnis & Testimoni Klien (KLIEN_TESTIMONI) dibaca 100%
-              dinamis dari Google Sheets. Mendukung sinkronisasi navigasi
-              HP/Tablet & Desktop, reset pencarian saat "Lihat Semua" ditekan,
-              kelengkapan daftar "Demo Lain" dari server, serta kontrol audio
-              studio otomatis.
+              dinamis dari Google Sheets.
+              Pembaruan v8.0:
+              1. Dukungan tombol Back bawaan HP (history.pushState & popstate)
+                 agar menutup layar Detail / Demo / Sheet / Admin tanpa keluar
+                 dari aplikasi.
+              2. Indikator loading (spinner) otomatis pada layar Live Demo.
+              3. Tombol hapus cepat pencarian (×) & reset filter kategori.
+              4. Penghitung jumlah item Favorit real-time pada menu Tersimpan.
+              5. Unggah foto slide galeri tambahan langsung ke Google Drive
+                 dari Panel Admin.
    ========================================================================== */
 
 // URL Web App (/exec) dari Google Apps Script
@@ -73,6 +79,7 @@ var appState = {
   heroSlideIndex: 0,
   heroTimer: null,
   demoViewportMode: 'mobile',
+  previewLoaderTimer: null,
   catalogCache: {},
   catalogRequestSeq: 0,
   adminSessionPin: '',
@@ -87,7 +94,9 @@ var appState = {
   pendingDeleteType: 'product',
   logoTapCount: 0,
   logoTapTimer: null,
-  pendingDeepLinkProductId: ''
+  pendingDeepLinkProductId: '',
+  navHistoryDepth: 0,
+  isHandlingPopState: false
 };
 
 // State mesin musik latar studio (3 Preset Melodis Web Audio + Custom URL / Drive Stream)
@@ -121,7 +130,7 @@ var splashScreenState = {
 };
 
 // ==========================================================================
-// 0. HELPER KOMUNIKASI REST API & PEMFORMATAN HARGA / PAKET
+// 0. HELPER KOMUNIKASI REST API, RIWAYAT BACK HP & PEMFORMATAN HARGA
 // ==========================================================================
 function isApiConfigured() {
   var url = String(AURUM_API_URL || '').trim();
@@ -158,6 +167,92 @@ function apiPostRequest(payloadObj) {
     body: JSON.stringify(payloadObj || {})
   }).then(function(response) {
     return response.json();
+  });
+}
+
+function pushOverlayHistoryState(layerName) {
+  try {
+    appState.navHistoryDepth = (appState.navHistoryDepth || 0) + 1;
+    history.pushState({ aurumLayer: layerName, depth: appState.navHistoryDepth }, '');
+  } catch (e) {}
+}
+
+function popOverlayHistoryIfNeeded() {
+  if (appState.isHandlingPopState) {
+    return;
+  }
+  if ((appState.navHistoryDepth || 0) > 0) {
+    appState.navHistoryDepth--;
+    try {
+      history.back();
+    } catch (e) {}
+  }
+}
+
+function initHardwareBackButtonHandler() {
+  window.addEventListener('popstate', function() {
+    if ((appState.navHistoryDepth || 0) > 0) {
+      appState.navHistoryDepth--;
+    }
+
+    appState.isHandlingPopState = true;
+    try {
+      // Tutup lapisan paling atas terlebih dahulu secara berurutan
+      var pinModal = document.getElementById('adminPinModal');
+      var delModal = document.getElementById('deleteConfirmModal');
+      if (pinModal && pinModal.classList.contains('open')) {
+        pinModal.classList.remove('open');
+        return;
+      }
+      if (delModal && delModal.classList.contains('open')) {
+        delModal.classList.remove('open');
+        return;
+      }
+
+      var demoSheet = document.getElementById('demoSheetBackdrop');
+      var partnerSheet = document.getElementById('partnerSheetBackdrop');
+      var studioSheet = document.getElementById('studioSheetBackdrop');
+      if ((demoSheet && demoSheet.classList.contains('open')) ||
+          (partnerSheet && partnerSheet.classList.contains('open')) ||
+          (studioSheet && studioSheet.classList.contains('open'))) {
+        if (demoSheet) { demoSheet.classList.remove('open'); }
+        if (partnerSheet) { partnerSheet.classList.remove('open'); }
+        if (studioSheet) { studioSheet.classList.remove('open'); }
+        return;
+      }
+
+      var previewScreen = document.getElementById('devicePreviewScreen');
+      if (previewScreen && previewScreen.classList.contains('open')) {
+        closeInAppDevicePreview();
+        return;
+      }
+
+      var partnerEdScreen = document.getElementById('adminPartnerEditorScreen');
+      if (partnerEdScreen && partnerEdScreen.classList.contains('open')) {
+        closeAdminPartnerEditor();
+        return;
+      }
+
+      var prodEdScreen = document.getElementById('adminEditorScreen');
+      if (prodEdScreen && prodEdScreen.classList.contains('open')) {
+        closeAdminProductEditor();
+        return;
+      }
+
+      var adminScreen = document.getElementById('adminScreen');
+      if (adminScreen && adminScreen.classList.contains('open')) {
+        exitAdminPanel();
+        return;
+      }
+
+      var detailScreen = document.getElementById('detailScreen');
+      if (detailScreen && detailScreen.classList.contains('open')) {
+        closeDetail();
+        return;
+      }
+    } finally {
+      appState.isHandlingPopState = false;
+    }
   });
 }
 
@@ -243,6 +338,7 @@ function getBusinessMonogram(businessName) {
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', function() {
   initAurumSplashPreloader();
+  initHardwareBackButtonHandler();
   loadWishlistFromStorage();
   loadCachedAudioSettings();
   resetAllScrollPositions();
@@ -478,7 +574,7 @@ function initInitialData() {
   renderSkeletonCards();
 
   if (!isApiConfigured()) {
-    handleEmptyOrUnconfiguredCatalog('URL API Google Apps Script (/exec) belum ditempelkan pada baris ke-17 di app.js.');
+    handleEmptyOrUnconfiguredCatalog('URL API Google Apps Script (/exec) belum ditempelkan pada baris ke-24 di app.js.');
     hideAurumSplashPreloader();
     return;
   }
@@ -1334,11 +1430,25 @@ function collectAllKnownItems() {
 }
 
 // ==========================================================================
-// 4. PENYARINGAN, PENCARIAN & RENDER KARTU KATALOG (4 KATEGORI + DEMO 1-KLIK)
+// 4. PENYARINGAN, PENCARIAN (+ TOMBOL HAPUS CEPAT) & RENDER KARTU KATALOG
 // ==========================================================================
 var searchDebounceTimer = null;
 
+function updateSearchClearButtonVisibility() {
+  var inputEl = document.getElementById('searchInput');
+  var clearBtn = document.getElementById('searchClearBtn');
+  if (!inputEl || !clearBtn) {
+    return;
+  }
+  if (String(inputEl.value || '').trim() !== '') {
+    clearBtn.classList.add('visible');
+  } else {
+    clearBtn.classList.remove('visible');
+  }
+}
+
 function handleSearchInput() {
+  updateSearchClearButtonVisibility();
   clearTimeout(searchDebounceTimer);
   searchDebounceTimer = setTimeout(function() {
     var inputEl = document.getElementById('searchInput');
@@ -1348,7 +1458,24 @@ function handleSearchInput() {
     } else {
       fetchFilteredCatalog(true);
     }
-  }, 260);
+  }, 240);
+}
+
+function clearSearchInput() {
+  clearTimeout(searchDebounceTimer);
+  var inputEl = document.getElementById('searchInput');
+  if (inputEl) {
+    inputEl.value = '';
+    inputEl.focus();
+  }
+  appState.searchQuery = '';
+  updateSearchClearButtonVisibility();
+
+  if (appState.activeTab === 'saved') {
+    renderSavedWishlistGrid();
+  } else {
+    fetchFilteredCatalog(true);
+  }
 }
 
 function selectCategory(categoryName) {
@@ -1362,6 +1489,7 @@ function selectCategory(categoryName) {
     if (searchInputEl) {
       searchInputEl.value = '';
     }
+    updateSearchClearButtonVisibility();
   }
 
   var pills = document.querySelectorAll('.cat-pill');
@@ -1972,12 +2100,13 @@ function openAllPartnersSheet() {
   }
 
   var backdrop = document.getElementById('partnerSheetBackdrop');
-  if (backdrop) {
+  if (backdrop && !backdrop.classList.contains('open')) {
     var scrollBody = backdrop.querySelector('.sheet-body-scroll');
     if (scrollBody) {
       scrollBody.scrollTop = 0;
     }
     backdrop.classList.add('open');
+    pushOverlayHistoryState('partnerSheet');
   }
 }
 
@@ -2140,14 +2269,22 @@ function openItemDetail(itemId, explicitItemObj) {
   }
 
   var screen = document.getElementById('detailScreen');
+  var wasOpen = screen.classList.contains('open');
   screen.classList.add('open');
   screen.setAttribute('aria-hidden', 'false');
+  if (!wasOpen) {
+    pushOverlayHistoryState('detail');
+  }
 }
 
 function closeDetail() {
   var screen = document.getElementById('detailScreen');
+  if (!screen || !screen.classList.contains('open')) {
+    return;
+  }
   screen.classList.remove('open');
   screen.setAttribute('aria-hidden', 'true');
+  popOverlayHistoryIfNeeded();
 }
 
 function renderDetailIncludePackage(target, selectedVariantObj, selectedIndex, totalPaidCount) {
@@ -2755,8 +2892,27 @@ function fallbackCopyText(textStr, successToast) {
 }
 
 // ==========================================================================
-// 6. FULL-DIMENSION LIVE DEMO VIEWPORT (AUTO-PAUSE MUSIK + IZIN KAMERA PENUH)
+// 6. FULL-DIMENSION LIVE DEMO VIEWPORT (SPINNER LOADING + AUTO-PAUSE MUSIK)
 // ==========================================================================
+function showDevicePreviewLoader() {
+  var loaderEl = document.getElementById('previewLoadingOverlay');
+  if (loaderEl) {
+    loaderEl.classList.add('active');
+  }
+  clearTimeout(appState.previewLoaderTimer);
+  appState.previewLoaderTimer = setTimeout(function() {
+    hideDevicePreviewLoader();
+  }, 8500);
+}
+
+function hideDevicePreviewLoader() {
+  clearTimeout(appState.previewLoaderTimer);
+  var loaderEl = document.getElementById('previewLoadingOverlay');
+  if (loaderEl) {
+    loaderEl.classList.remove('active');
+  }
+}
+
 function openInAppDevicePreview() {
   var item = appState.currentDetailItem;
   if (!item) {
@@ -2806,10 +2962,12 @@ function openInAppDevicePreview() {
   var wasAlreadyOpen = screen.classList.contains('open');
 
   if (isBlockedDomain) {
+    hideDevicePreviewLoader();
     iframeEl.src = 'about:blank';
     fallbackOverlay.style.display = 'flex';
   } else {
     fallbackOverlay.style.display = 'none';
+    showDevicePreviewLoader();
     if (wasAlreadyOpen) {
       iframeEl.src = 'about:blank';
       setTimeout(function() {
@@ -2822,6 +2980,9 @@ function openInAppDevicePreview() {
 
   screen.classList.add('open');
   screen.setAttribute('aria-hidden', 'false');
+  if (!wasAlreadyOpen) {
+    pushOverlayHistoryState('devicePreview');
+  }
 }
 
 function reloadDevicePreviewFrame() {
@@ -2835,6 +2996,7 @@ function reloadDevicePreviewFrame() {
     demoUrl = 'https://' + demoUrl;
   }
   showToast('Memuat ulang simulasi...');
+  showDevicePreviewLoader();
   iframeEl.src = 'about:blank';
   setTimeout(function() {
     iframeEl.src = demoUrl;
@@ -2881,6 +3043,10 @@ function setDemoViewportMode(mode) {
 
 function closeInAppDevicePreview() {
   var screen = document.getElementById('devicePreviewScreen');
+  if (!screen || !screen.classList.contains('open')) {
+    return;
+  }
+  hideDevicePreviewLoader();
   screen.classList.remove('open');
   screen.setAttribute('aria-hidden', 'true');
 
@@ -2903,6 +3069,8 @@ function closeInAppDevicePreview() {
   } else {
     ambientAudioState.wasPlayingBeforePreview = false;
   }
+
+  popOverlayHistoryIfNeeded();
 }
 
 function executePrimaryAction() {
@@ -2998,8 +3166,23 @@ function logInteractionAsync(idProduk, namaProduk, kategori, jenisAksi) {
 }
 
 // ==========================================================================
-// 7. WISHLIST, NAVIGASI ADAPTIF (HP & DESKTOP) & BOTTOM SHEETS
+// 7. WISHLIST (+ PENGHITUNG REAL-TIME), NAVIGASI ADAPTIF & BOTTOM SHEETS
 // ==========================================================================
+function updateSavedNavCounters() {
+  var count = Array.isArray(appState.wishlist) ? appState.wishlist.length : 0;
+  var labelText = count > 0 ? ('Tersimpan (' + count + ')') : 'Tersimpan';
+
+  var mobSavedLbl = document.getElementById('navSavedLabel');
+  if (mobSavedLbl) {
+    mobSavedLbl.textContent = labelText;
+  }
+
+  var deskSavedBtn = document.getElementById('deskNavSaved');
+  if (deskSavedBtn) {
+    deskSavedBtn.textContent = labelText;
+  }
+}
+
 function loadWishlistFromStorage() {
   try {
     var raw = localStorage.getItem('aurum_katalog_wishlist');
@@ -3010,12 +3193,14 @@ function loadWishlistFromStorage() {
   } catch (e) {
     appState.wishlist = [];
   }
+  updateSavedNavCounters();
 }
 
 function saveWishlistToStorage() {
   try {
     localStorage.setItem('aurum_katalog_wishlist', JSON.stringify(appState.wishlist));
   } catch (e) {}
+  updateSavedNavCounters();
 }
 
 function toggleWishlist(itemId) {
@@ -3101,10 +3286,13 @@ function renderSavedWishlistGrid() {
   }
 
   var allKnown = collectAllKnownItems();
+  var q = String(appState.searchQuery || '').trim().toLowerCase();
   var savedItems = [];
   for (var i = 0; i < allKnown.length; i++) {
     if (appState.wishlist.indexOf(allKnown[i].id) !== -1) {
-      savedItems.push(allKnown[i]);
+      if (!q || (String(allKnown[i].nama || '') + ' ' + String(allKnown[i].kategori || '')).toLowerCase().indexOf(q) !== -1) {
+        savedItems.push(allKnown[i]);
+      }
     }
   }
 
@@ -3159,12 +3347,13 @@ function openDemoHubSheet() {
   renderDemoHubListItems(allKnown);
 
   var backdrop = document.getElementById('demoSheetBackdrop');
-  if (backdrop) {
+  if (backdrop && !backdrop.classList.contains('open')) {
     var scrollBody = backdrop.querySelector('.sheet-body-scroll');
     if (scrollBody) {
       scrollBody.scrollTop = 0;
     }
     backdrop.classList.add('open');
+    pushOverlayHistoryState('demoSheet');
   }
 
   var rootAllCache = appState.catalogCache['Semua|'];
@@ -3194,12 +3383,13 @@ function openDemoHubSheet() {
 
 function openStudioSheet() {
   var backdrop = document.getElementById('studioSheetBackdrop');
-  if (backdrop) {
+  if (backdrop && !backdrop.classList.contains('open')) {
     var scrollBody = backdrop.querySelector('.sheet-body-scroll');
     if (scrollBody) {
       scrollBody.scrollTop = 0;
     }
     backdrop.classList.add('open');
+    pushOverlayHistoryState('studioSheet');
   }
 }
 
@@ -3211,16 +3401,26 @@ function closeSheets(event) {
 
 function forceCloseSheets() {
   var demoSheet = document.getElementById('demoSheetBackdrop');
+  var partnerSheet = document.getElementById('partnerSheetBackdrop');
+  var studioSheet = document.getElementById('studioSheetBackdrop');
+  var anyOpen = (
+    (demoSheet && demoSheet.classList.contains('open')) ||
+    (partnerSheet && partnerSheet.classList.contains('open')) ||
+    (studioSheet && studioSheet.classList.contains('open'))
+  );
+
   if (demoSheet) {
     demoSheet.classList.remove('open');
   }
-  var partnerSheet = document.getElementById('partnerSheetBackdrop');
   if (partnerSheet) {
     partnerSheet.classList.remove('open');
   }
-  var studioSheet = document.getElementById('studioSheetBackdrop');
   if (studioSheet) {
     studioSheet.classList.remove('open');
+  }
+
+  if (anyOpen) {
+    popOverlayHistoryIfNeeded();
   }
 }
 
@@ -3249,7 +3449,11 @@ function openAdminPinPrompt() {
   if (errEl) {
     errEl.style.display = 'none';
   }
-  document.getElementById('adminPinModal').classList.add('open');
+  var modal = document.getElementById('adminPinModal');
+  if (modal && !modal.classList.contains('open')) {
+    modal.classList.add('open');
+    pushOverlayHistoryState('adminPinModal');
+  }
   setTimeout(function() {
     if (inputEl) {
       inputEl.focus();
@@ -3259,8 +3463,9 @@ function openAdminPinPrompt() {
 
 function closeCenterModal(modalId) {
   var el = document.getElementById(modalId);
-  if (el) {
+  if (el && el.classList.contains('open')) {
     el.classList.remove('open');
+    popOverlayHistoryIfNeeded();
   }
 }
 
@@ -3290,7 +3495,10 @@ function submitAdminPin() {
         if (res && res.status === 'success') {
           appState.adminSessionPin = pinVal;
           appState.adminData = res.adminData;
-          closeCenterModal('adminPinModal');
+          var modalEl = document.getElementById('adminPinModal');
+          if (modalEl) {
+            modalEl.classList.remove('open');
+          }
           openAdminDashboard();
         } else {
           errEl.textContent = (res && res.message) ? res.message : 'Sandi tidak sesuai.';
@@ -3325,17 +3533,33 @@ function openAdminDashboard() {
     adminScroll.scrollTop = 0;
   }
   var scr = document.getElementById('adminScreen');
+  var wasOpen = scr.classList.contains('open');
   scr.classList.add('open');
   scr.setAttribute('aria-hidden', 'false');
+  if (!wasOpen) {
+    pushOverlayHistoryState('adminScreen');
+  }
 }
 
 function exitAdminPanel() {
   stopAdminTestAudioIfActive();
-  closeAdminProductEditor();
-  closeAdminPartnerEditor();
+  var prodEd = document.getElementById('adminEditorScreen');
+  if (prodEd) {
+    prodEd.classList.remove('open');
+    prodEd.setAttribute('aria-hidden', 'true');
+  }
+  var partEd = document.getElementById('adminPartnerEditorScreen');
+  if (partEd) {
+    partEd.classList.remove('open');
+    partEd.setAttribute('aria-hidden', 'true');
+  }
+
   var scr = document.getElementById('adminScreen');
-  scr.classList.remove('open');
-  scr.setAttribute('aria-hidden', 'true');
+  if (scr && scr.classList.contains('open')) {
+    scr.classList.remove('open');
+    scr.setAttribute('aria-hidden', 'true');
+    popOverlayHistoryIfNeeded();
+  }
   appState.catalogCache = {};
   initInitialData();
 }
@@ -3832,6 +4056,26 @@ function handleAdminCoverFileUpload(inputEl) {
   );
 }
 
+function triggerAdminGalleryFilePicker() {
+  var fileInput = document.getElementById('editProdGalleryFileInput');
+  if (fileInput) {
+    fileInput.value = '';
+    fileInput.click();
+  }
+}
+
+function handleAdminGalleryFileUpload(inputEl) {
+  uploadImageFileToDriveHelper(
+    inputEl,
+    'btnUploadGalleryPhoto',
+    'btnUploadGalleryPhotoLabel',
+    'Upload Slide',
+    function(uploadedUrl) {
+      addAdminTextListRow('adminGalleryBuilderList', 'https://...', uploadedUrl);
+    }
+  );
+}
+
 function uploadImageFileToDriveHelper(inputEl, btnId, labelId, defaultLabelText, onSuccessUrl) {
   if (!inputEl || !inputEl.files || inputEl.files.length === 0) {
     return;
@@ -3859,7 +4103,7 @@ function uploadImageFileToDriveHelper(inputEl, btnId, labelId, defaultLabelText,
     btn.classList.add('uploading');
   }
   if (lbl) {
-    lbl.textContent = 'Mengunggah ke Google Drive...';
+    lbl.textContent = 'Mengunggah...';
   }
 
   var reader = new FileReader();
@@ -3986,15 +4230,20 @@ function openAdminProductEditor(productId) {
   switchAdminEditorTab(1);
 
   var edScreen = document.getElementById('adminEditorScreen');
+  var wasOpen = edScreen.classList.contains('open');
   edScreen.classList.add('open');
   edScreen.setAttribute('aria-hidden', 'false');
+  if (!wasOpen) {
+    pushOverlayHistoryState('adminProductEditor');
+  }
 }
 
 function closeAdminProductEditor() {
   var edScreen = document.getElementById('adminEditorScreen');
-  if (edScreen) {
+  if (edScreen && edScreen.classList.contains('open')) {
     edScreen.classList.remove('open');
     edScreen.setAttribute('aria-hidden', 'true');
+    popOverlayHistoryIfNeeded();
   }
 }
 
@@ -4252,7 +4501,11 @@ function promptDeleteAdminProduct(productId, productName) {
   document.getElementById('deleteModalTitle').textContent = 'Hapus Karya?';
   document.getElementById('deleteModalText').textContent =
     'Anda yakin ingin menghapus permanen "' + productName + '"? Jika hanya ingin menyembunyikan sementara, gunakan tombol Arsipkan.';
-  document.getElementById('deleteConfirmModal').classList.add('open');
+  var modal = document.getElementById('deleteConfirmModal');
+  if (modal && !modal.classList.contains('open')) {
+    modal.classList.add('open');
+    pushOverlayHistoryState('deleteConfirmModal');
+  }
 }
 
 // ==========================================================================
@@ -4291,16 +4544,21 @@ function openAdminPartnerEditor(partnerId) {
 
   var screen = document.getElementById('adminPartnerEditorScreen');
   if (screen) {
+    var wasOpen = screen.classList.contains('open');
     screen.classList.add('open');
     screen.setAttribute('aria-hidden', 'false');
+    if (!wasOpen) {
+      pushOverlayHistoryState('adminPartnerEditor');
+    }
   }
 }
 
 function closeAdminPartnerEditor() {
   var screen = document.getElementById('adminPartnerEditorScreen');
-  if (screen) {
+  if (screen && screen.classList.contains('open')) {
     screen.classList.remove('open');
     screen.setAttribute('aria-hidden', 'true');
+    popOverlayHistoryIfNeeded();
   }
 }
 
@@ -4431,7 +4689,11 @@ function promptDeleteAdminPartner(partnerId, partnerName) {
   document.getElementById('deleteModalTitle').textContent = 'Hapus Partner Bisnis?';
   document.getElementById('deleteModalText').textContent =
     'Anda yakin ingin menghapus permanen data "' + partnerName + '"? Jika hanya ingin menyembunyikan sementara, gunakan tombol Arsipkan.';
-  document.getElementById('deleteConfirmModal').classList.add('open');
+  var modal = document.getElementById('deleteConfirmModal');
+  if (modal && !modal.classList.contains('open')) {
+    modal.classList.add('open');
+    pushOverlayHistoryState('deleteConfirmModal');
+  }
 }
 
 function confirmDeleteProduct() {
