@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v8.0 Device-Friendly)
+   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v8.3 Device-Friendly)
    File: app.js
    Deskripsi: Logika frontend statis (HTML/CSS/JS murni) yang terhubung ke
               REST API Google Apps Script (code.gs) via fetch(). Seluruh data
@@ -7,15 +7,14 @@
               "Yang Didapat dalam Pembelian" (Include_Paket), serta daftar
               Partner Bisnis & Testimoni Klien (KLIEN_TESTIMONI) dibaca 100%
               dinamis dari Google Sheets.
-              Pembaruan v8.0:
-              1. Dukungan tombol Back bawaan HP (history.pushState & popstate)
-                 agar menutup layar Detail / Demo / Sheet / Admin tanpa keluar
-                 dari aplikasi.
-              2. Indikator loading (spinner) otomatis pada layar Live Demo.
-              3. Tombol hapus cepat pencarian (×) & reset filter kategori.
-              4. Penghitung jumlah item Favorit real-time pada menu Tersimpan.
-              5. Unggah foto slide galeri tambahan langsung ke Google Drive
-                 dari Panel Admin.
+              Pembaruan v8.3:
+              1. Perbaikan bug simpan edit produk/partner di Admin agar tetap
+                 berada di dalam Panel Admin (tidak mental keluar ke tampilan
+                 katalog klien akibat pemicu popstate pada history.back).
+              2. Sinkronisasi tombol kontrol musik latar (Mute / Play) di 4
+                 layar sekaligus: Beranda, Detail Karya, Live Demo, dan Admin.
+              3. Dukungan tombol Back bawaan HP, indikator loading Live Demo,
+                 hapus cepat pencarian (×), dan penghitung item Tersimpan.
    ========================================================================== */
 
 // URL Web App (/exec) dari Google Apps Script
@@ -96,6 +95,7 @@ var appState = {
   logoTapTimer: null,
   pendingDeepLinkProductId: '',
   navHistoryDepth: 0,
+  ignoreNextPopCount: 0,
   isHandlingPopState: false
 };
 
@@ -183,14 +183,23 @@ function popOverlayHistoryIfNeeded() {
   }
   if ((appState.navHistoryDepth || 0) > 0) {
     appState.navHistoryDepth--;
+    appState.ignoreNextPopCount = (appState.ignoreNextPopCount || 0) + 1;
     try {
       history.back();
-    } catch (e) {}
+    } catch (e) {
+      appState.ignoreNextPopCount = Math.max(0, (appState.ignoreNextPopCount || 1) - 1);
+    }
   }
 }
 
 function initHardwareBackButtonHandler() {
   window.addEventListener('popstate', function() {
+    // Abaikan event popstate yang dipicu oleh history.back() internal saat menutup editor/modal
+    if ((appState.ignoreNextPopCount || 0) > 0) {
+      appState.ignoreNextPopCount--;
+      return;
+    }
+
     if ((appState.navHistoryDepth || 0) > 0) {
       appState.navHistoryDepth--;
     }
@@ -574,7 +583,7 @@ function initInitialData() {
   renderSkeletonCards();
 
   if (!isApiConfigured()) {
-    handleEmptyOrUnconfiguredCatalog('URL API Google Apps Script (/exec) belum ditempelkan pada baris ke-24 di app.js.');
+    handleEmptyOrUnconfiguredCatalog('URL API Google Apps Script (/exec) belum ditempelkan pada baris ke-20 di app.js.');
     hideAurumSplashPreloader();
     return;
   }
@@ -675,9 +684,12 @@ function applyPublicSettings(settingsObj) {
   }
 
   var isMusicEnabled = (String(appState.settings.musik_latar || 'AKTIF').toUpperCase() !== 'NONAKTIF');
-  var musicBtn = document.getElementById('musicToggleBtn');
-  if (musicBtn) {
-    musicBtn.style.display = isMusicEnabled ? 'inline-flex' : 'none';
+  var musicBtnIds = ['musicToggleBtn', 'detailMusicToggleBtn', 'previewMusicToggleBtn', 'adminMusicToggleBtn'];
+  for (var mIdx = 0; mIdx < musicBtnIds.length; mIdx++) {
+    var mBtn = document.getElementById(musicBtnIds[mIdx]);
+    if (mBtn) {
+      mBtn.style.display = isMusicEnabled ? 'inline-flex' : 'none';
+    }
   }
 
   if (!isMusicEnabled) {
@@ -705,7 +717,7 @@ function applyPublicSettings(settingsObj) {
 }
 
 // ==========================================================================
-// 2. MESIN MUSIK LATAR STUDIO (AUTO-STOP SAAT APLIKASI DITUTUP / KELUAR)
+// 2. MESIN MUSIK LATAR STUDIO (KONTROL UNIVERSAL DI SEMUA LAYAR + AUTO-STOP)
 // ==========================================================================
 function initAmbientMusicController() {
   if (!ambientAudioState.autoUnlockBound) {
@@ -1082,6 +1094,7 @@ function pauseAmbientMusic(silentMode) {
   ambientAudioState.isPlaying = false;
   if (!silentMode) {
     ambientAudioState.userManuallyPaused = true;
+    ambientAudioState.wasPlayingBeforePreview = false;
   }
   updateMusicToggleVisual(false);
   stopSynthTimerOnly();
@@ -1104,25 +1117,32 @@ function pauseAmbientMusic(silentMode) {
 function toggleAmbientMusic() {
   if (ambientAudioState.isPlaying) {
     pauseAmbientMusic(false);
-    showToast('Musik latar dijeda');
+    showToast('Musik latar dimatikan');
   } else {
     ambientAudioState.userManuallyPaused = false;
+    var previewScreen = document.getElementById('devicePreviewScreen');
+    if (previewScreen && previewScreen.classList.contains('open')) {
+      ambientAudioState.wasPlayingBeforePreview = true;
+    }
     startAmbientMusic();
-    showToast('Musik latar aktif');
+    showToast('Musik latar dinyalakan');
   }
 }
 
 function updateMusicToggleVisual(isPlaying) {
-  var btn = document.getElementById('musicToggleBtn');
-  if (!btn) {
-    return;
-  }
-  if (isPlaying) {
-    btn.classList.add('playing');
-    btn.title = 'Jeda Musik Latar';
-  } else {
-    btn.classList.remove('playing');
-    btn.title = 'Putar Musik Latar';
+  var musicBtnIds = ['musicToggleBtn', 'detailMusicToggleBtn', 'previewMusicToggleBtn', 'adminMusicToggleBtn'];
+  for (var i = 0; i < musicBtnIds.length; i++) {
+    var btn = document.getElementById(musicBtnIds[i]);
+    if (!btn) {
+      continue;
+    }
+    if (isPlaying) {
+      btn.classList.add('playing');
+      btn.title = 'Matikan / Jeda Musik Latar';
+    } else {
+      btn.classList.remove('playing');
+      btn.title = 'Putar Musik Latar';
+    }
   }
 }
 
@@ -2447,7 +2467,7 @@ function renderDetailHowToUseSteps(target) {
     }
 
     s3Title.textContent = '3. Serah Terima & Siap Operasional';
-    s3Desc.textContent = 'Aplikasi terpasang di Google Drive usaha Anda + pendampingan penuh.';
+    s3Desc.textContent = 'Aplikasi terpasang di Google Drive / Cloud akun usaha Anda + pendampingan penuh.';
     if (s3Icon) {
       s3Icon.innerHTML =
         '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
