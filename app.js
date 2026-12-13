@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v7.3 Device-Friendly)
+   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v7.4 Device-Friendly)
    File: app.js
    Deskripsi: Logika frontend statis (HTML/CSS/JS murni) yang terhubung ke
               REST API Google Apps Script (code.gs) via fetch(). Seluruh data
