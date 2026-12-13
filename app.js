@@ -1,17 +1,12 @@
 /* ==========================================================================
-   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v7.0 GitHub + Vercel)
+   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v7.1 GitHub + Vercel)
    File: app.js
    Deskripsi: Logika frontend statis (HTML/CSS/JS murni) yang terhubung ke
               REST API Google Apps Script (code.gs) via fetch(). Seluruh data
-              produk, harga, paket, rincian "Yang Didapat dalam Pembelian"
-              (Include_Paket), serta daftar Partner Bisnis & Testimoni Klien
-              (KLIEN_TESTIMONI) dibaca 100% dinamis dari Google Sheets.
-              Mencakup kategori ke-4 "Pembuatan Website", showcase logo bisnis
-              klik langsung ke Instagram/TikTok/Google Maps klien, pola hybrid
-              Include Paket + sorotan paket terpilih, kartu "4 Jaminan
-              Pengerjaan Custom AURUM", auto-stop musik latar saat aplikasi
-              ditutup, tombol Demo 1-klik di kartu depan, gestur swipe pada
-              Hero Banner, Galeri Foto & Testimoni, serta CRUD Partner di Admin.
+              produk, harga, paket berjenjang (Tiered Packages), rincian
+              "Yang Didapat dalam Pembelian" (Include_Paket), serta daftar
+              Partner Bisnis & Testimoni Klien (KLIEN_TESTIMONI) dibaca 100%
+              dinamis dari Google Sheets.
    ========================================================================== */
 
 // URL Web App (/exec) dari Google Apps Script
@@ -163,10 +158,6 @@ function apiPostRequest(payloadObj) {
   });
 }
 
-/**
- * Memeriksa apakah suatu opsi varian bernilai gratis / bonus (free / 0)
- * agar dipisahkan menjadi daftar bonus read-only (tidak bisa diklik sebagai checkout).
- */
 function isFreeOrBonusVariant(rawPrice) {
   var p = String(rawPrice || '').trim().toLowerCase();
   if (!p) {
@@ -192,10 +183,6 @@ function isFreeOrBonusVariant(rawPrice) {
   return false;
 }
 
-/**
- * Memformat nilai harga agar selalu konsisten diawali 'Rp' dengan pemisah ribuan titik
- * (contoh: 49000 -> Rp 49.000, 199000 -> Rp 199.000, Mulai 249000 -> Mulai Rp 249.000).
- */
 function formatRupiahDisplay(rawVal) {
   var str = String(rawVal || '').trim();
   if (!str) {
@@ -225,10 +212,10 @@ function formatRupiahDisplay(rawVal) {
   return str;
 }
 
-/**
- * Menghasilkan URL gambar utama produk dengan dukungan folder otomatis GitHub
- * (assets/products/[ID].png) apabila kolom URL_Gambar di database dikosongkan.
- */
+function extractNumericDigits(rawVal) {
+  return String(rawVal || '').replace(/[^\d]/g, '');
+}
+
 function resolveProductPrimaryImage(item) {
   if (item && item.urlGambar && String(item.urlGambar).trim() !== '') {
     return String(item.urlGambar).trim();
@@ -239,9 +226,6 @@ function resolveProductPrimaryImage(item) {
   return 'https://placehold.co/600x600/e8efe9/0d2b1d?text=AURUM+PROJECT';
 }
 
-/**
- * Menghasilkan monogram 2 huruf dari nama bisnis jika logo belum diunggah
- */
 function getBusinessMonogram(businessName) {
   var clean = String(businessName || 'AU').trim().replace(/[^a-zA-Z0-9\s]/g, '');
   var words = clean.split(/\s+/);
@@ -297,10 +281,6 @@ window.addEventListener('resize', function() {
   updateHomeScrollState();
 });
 
-/**
- * Menginisialisasi layar pembuka transparan (assets/aurum-splash.json)
- * dengan fallback otomatis ke vektor resmi AURUM jika file JSON belum diunggah.
- */
 function initAurumSplashPreloader() {
   splashScreenState.startedAt = Date.now();
   var overlay = document.getElementById('aurumSplashOverlay');
@@ -484,7 +464,7 @@ function initInitialData() {
   renderSkeletonCards();
 
   if (!isApiConfigured()) {
-    handleEmptyOrUnconfiguredCatalog('URL API Google Apps Script (/exec) belum ditempelkan pada baris ke-23 di app.js.');
+    handleEmptyOrUnconfiguredCatalog('URL API Google Apps Script (/exec) belum ditempelkan pada baris ke-17 di app.js.');
     hideAurumSplashPreloader();
     return;
   }
@@ -1738,7 +1718,6 @@ function renderPartnerShowcaseSection() {
   }
   logosRowEl.innerHTML = logosHtml;
 
-  // Render Sorotan Testimoni (dari partner yang memiliki isiTestimoni)
   var testiList = getPartnersWithTestimonial();
   if (!spotEl) {
     return;
@@ -2012,7 +1991,6 @@ function openItemDetail(itemId, explicitItemObj) {
     slotBadge.style.display = isReadyProduct ? 'none' : 'inline-flex';
   }
 
-  // Tampilkan Kartu "4 Jaminan Pengerjaan Custom AURUM" untuk Web App Custom & Pembuatan Website
   var guaranteeCard = document.getElementById('customGuaranteeCard');
   if (guaranteeCard) {
     guaranteeCard.style.display = isCustomBusinessOrWeb ? 'block' : 'none';
@@ -2119,11 +2097,6 @@ function closeDetail() {
   screen.setAttribute('aria-hidden', 'true');
 }
 
-/**
- * Merender kotak "Yang Didapat dalam Pembelian" dengan pola hybrid:
- * - Menampilkan fasilitas inti dari kolom Include_Paket di Google Sheets
- * - Memunculkan 1 baris sorotan hijau dinamis jika pengunjung memilih paket tingkat lanjut (index > 0)
- */
 function renderDetailIncludePackage(target, selectedVariantObj, selectedIndex, totalPaidCount) {
   var cardEl = document.getElementById('includePackageCard');
   var listEl = document.getElementById('detailIncludeList');
@@ -2175,13 +2148,6 @@ function renderDetailIncludePackage(target, selectedVariantObj, selectedIndex, t
   }
 }
 
-/**
- * Menyesuaikan blok "3 Langkah Cara Pakai" secara dinamis sesuai kategori produk:
- * - Produk Siap Pakai -> Checkout di Lynk.id -> Salin 1 Klik ke Google Drive -> Langsung Pakai Selamanya
- * - Web App Custom -> Coba Demo & Ajukan Request -> Penyesuaian Sistem & Setup -> Serah Terima & Siap Operasional
- * - Pembuatan Website -> Pilih Konsep & Isi Form Request -> Desain UI/UX, Coding & Revisi -> Website Online & Siap Pakai
- * - Undangan Digital -> Pilih Tema & Isi Form Request -> Proses Desain & Revisi Cepat -> Siap Sebar Link Undangan
- */
 function renderDetailHowToUseSteps(target) {
   var catLower = String((target && target.kategori) || '').trim().toLowerCase();
   var headerTitleEl = document.getElementById('detailStepsHeaderTitle');
@@ -2664,8 +2630,12 @@ function updateDynamicPriceBar(target, variantObj) {
   var formattedOldPrice = formatRupiahDisplay(target.hargaCoret);
   var activePrice = (variantObj && variantObj.price) ? formatRupiahDisplay(variantObj.price) : formattedDefaultPrice;
 
+  var defaultDigits = extractNumericDigits(formattedDefaultPrice);
+  var activeDigits = extractNumericDigits(activePrice);
+  var isBaseTierPrice = (activePrice === formattedDefaultPrice) || (defaultDigits !== '' && defaultDigits === activeDigits);
+
   var oldPriceEl = document.getElementById('detailPriceOld');
-  if (formattedOldPrice && (!variantObj || activePrice === formattedDefaultPrice)) {
+  if (formattedOldPrice && isBaseTierPrice) {
     oldPriceEl.textContent = formattedOldPrice;
     oldPriceEl.style.display = 'block';
   } else {
@@ -3510,9 +3480,6 @@ function renderAdminProductListOnly() {
   listEl.innerHTML = html;
 }
 
-/**
- * Merender daftar Partner Bisnis & Testimoni Klien di Tab 2 Panel Admin
- */
 function renderAdminPartnerListOnly() {
   var listEl = document.getElementById('adminPartnerList');
   if (!listEl) {
@@ -3737,9 +3704,6 @@ function handleAdminCoverFileUpload(inputEl) {
   );
 }
 
-/**
- * Helper umum untuk mengunggah foto sampul atau logo partner bisnis ke Google Drive
- */
 function uploadImageFileToDriveHelper(inputEl, btnId, labelId, defaultLabelText, onSuccessUrl) {
   if (!inputEl || !inputEl.files || inputEl.files.length === 0) {
     return;
