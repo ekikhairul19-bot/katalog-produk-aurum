@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v7.5 Device-Friendly)
+   AURUM PROJECT — CLIENT & ADMIN INTERACTIVE CONTROLLER (v7.6 Device-Friendly)
    File: app.js
    Deskripsi: Logika frontend statis (HTML/CSS/JS murni) yang terhubung ke
               REST API Google Apps Script (code.gs) via fetch(). Seluruh data
@@ -7,8 +7,9 @@
               "Yang Didapat dalam Pembelian" (Include_Paket), serta daftar
               Partner Bisnis & Testimoni Klien (KLIEN_TESTIMONI) dibaca 100%
               dinamis dari Google Sheets. Mendukung sinkronisasi navigasi
-              HP/Tablet & Desktop, reset posisi scroll sheet berheader sticky,
-              serta kontrol audio studio otomatis.
+              HP/Tablet & Desktop, reset pencarian saat "Lihat Semua" ditekan,
+              kelengkapan daftar "Demo Lain" dari server, serta kontrol audio
+              studio otomatis.
    ========================================================================== */
 
 // URL Web App (/exec) dari Google Apps Script
@@ -455,6 +456,11 @@ function tryOpenPendingDeepLink() {
       .then(function(res) {
         if (res && res.status === 'success' && res.catalog && res.catalog.items) {
           var list = res.catalog.items;
+          appState.catalogCache['Semua|'] = {
+            items: list.slice(),
+            total: res.catalog.total || list.length,
+            hasMore: false
+          };
           for (var j = 0; j < list.length; j++) {
             if (String(list[j].id).toUpperCase() === targetId.toUpperCase()) {
               appState.pendingDeepLinkProductId = '';
@@ -1350,6 +1356,14 @@ function selectCategory(categoryName) {
   updateBottomNavActive('home');
   appState.activeCategory = categoryName || 'Semua';
 
+  if (appState.activeCategory === 'Semua' && appState.searchQuery !== '') {
+    appState.searchQuery = '';
+    var searchInputEl = document.getElementById('searchInput');
+    if (searchInputEl) {
+      searchInputEl.value = '';
+    }
+  }
+
   var pills = document.querySelectorAll('.cat-pill');
   for (var i = 0; i < pills.length; i++) {
     var pillCat = pills[i].getAttribute('data-cat');
@@ -1385,7 +1399,7 @@ function cycleCategoryFilter() {
   showToast('Filter: ' + nextCat);
 }
 
-function fetchFilteredCatalog(resetList) {
+function fetchFilteredCatalog(resetList, onCompleteCallback) {
   var reqToken = ++appState.catalogRequestSeq;
   var targetCategory = String(appState.activeCategory || 'Semua');
   var targetSearch = String(appState.searchQuery || '');
@@ -1402,6 +1416,9 @@ function fetchFilteredCatalog(resetList) {
       appState.offset = appState.items.length;
       renderCatalogGrid();
       resetAllScrollPositions();
+      if (typeof onCompleteCallback === 'function') {
+        onCompleteCallback();
+      }
       return;
     }
 
@@ -1419,6 +1436,9 @@ function fetchFilteredCatalog(resetList) {
       };
       renderCatalogGrid();
       resetAllScrollPositions();
+      if (typeof onCompleteCallback === 'function') {
+        onCompleteCallback();
+      }
       return;
     }
 
@@ -1435,9 +1455,15 @@ function fetchFilteredCatalog(resetList) {
     })
       .then(function(res) {
         if (reqToken !== appState.catalogRequestSeq) {
+          if (typeof onCompleteCallback === 'function') {
+            onCompleteCallback();
+          }
           return;
         }
         if (String(appState.activeCategory || 'Semua').toLowerCase() !== targetCategory.toLowerCase()) {
+          if (typeof onCompleteCallback === 'function') {
+            onCompleteCallback();
+          }
           return;
         }
 
@@ -1464,21 +1490,29 @@ function fetchFilteredCatalog(resetList) {
             resetAllScrollPositions();
           }
         }
+        if (typeof onCompleteCallback === 'function') {
+          onCompleteCallback();
+        }
       })
       .catch(function() {
-        if (reqToken !== appState.catalogRequestSeq) {
-          return;
+        if (reqToken === appState.catalogRequestSeq) {
+          appState.items = [];
+          appState.totalItems = 0;
+          appState.hasMore = false;
+          renderCatalogGrid();
         }
-        appState.items = [];
-        appState.totalItems = 0;
-        appState.hasMore = false;
-        renderCatalogGrid();
+        if (typeof onCompleteCallback === 'function') {
+          onCompleteCallback();
+        }
       });
   } else {
     appState.items = [];
     appState.totalItems = 0;
     appState.hasMore = false;
     renderCatalogGrid();
+    if (typeof onCompleteCallback === 'function') {
+      onCompleteCallback();
+    }
   }
 }
 
@@ -1520,13 +1554,12 @@ function loadMoreItems() {
     btn.textContent = 'Memuat...';
     btn.disabled = true;
   }
-  fetchFilteredCatalog(false);
-  setTimeout(function() {
+  fetchFilteredCatalog(false, function() {
     if (btn) {
       btn.textContent = 'Muat Karya Lainnya';
       btn.disabled = false;
     }
-  }, 600);
+  });
 }
 
 function renderSkeletonCards() {
@@ -3098,14 +3131,15 @@ function renderSavedWishlistGrid() {
   updateHomeScrollState();
 }
 
-function openDemoHubSheet() {
+function renderDemoHubListItems(itemsSource) {
   var listEl = document.getElementById('demoHubList');
+  if (!listEl) {
+    return;
+  }
   var html = '';
-  var allKnown = collectAllKnownItems();
-
-  for (var i = 0; i < allKnown.length; i++) {
-    var it = allKnown[i];
-    if (!it.urlDemo) {
+  for (var i = 0; i < itemsSource.length; i++) {
+    var it = itemsSource[i];
+    if (!it || !it.urlDemo) {
       continue;
     }
     html +=
@@ -3117,8 +3151,13 @@ function openDemoHubSheet() {
         '<span style="background: var(--charcoal); color: #fff; font-size: 10.5px; font-weight: 700; padding: 6px 11px; border-radius: 999px;">Coba</span>' +
       '</div>';
   }
-
   listEl.innerHTML = html || '<p style="font-size:12px; color:var(--text-muted);">Daftar demo sedang dimuat dari server.</p>';
+}
+
+function openDemoHubSheet() {
+  var allKnown = collectAllKnownItems();
+  renderDemoHubListItems(allKnown);
+
   var backdrop = document.getElementById('demoSheetBackdrop');
   if (backdrop) {
     var scrollBody = backdrop.querySelector('.sheet-body-scroll');
@@ -3126,6 +3165,30 @@ function openDemoHubSheet() {
       scrollBody.scrollTop = 0;
     }
     backdrop.classList.add('open');
+  }
+
+  var rootAllCache = appState.catalogCache['Semua|'];
+  var needsFullFetch = (!rootAllCache || rootAllCache.hasMore || !Array.isArray(rootAllCache.items) || rootAllCache.items.length === 0);
+
+  if (needsFullFetch && isApiConfigured()) {
+    apiGetRequest({
+      action: 'items',
+      category: 'Semua',
+      search: '',
+      offset: 0,
+      limit: 500
+    })
+      .then(function(res) {
+        if (res && res.status === 'success' && res.catalog && Array.isArray(res.catalog.items)) {
+          appState.catalogCache['Semua|'] = {
+            items: res.catalog.items.slice(),
+            total: res.catalog.total || res.catalog.items.length,
+            hasMore: false
+          };
+          renderDemoHubListItems(res.catalog.items);
+        }
+      })
+      .catch(function() {});
   }
 }
 
