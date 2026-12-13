@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7.2">
+  <link rel="stylesheet" href="style.css?v=7.3">
   <!-- Lottie Web Player untuk Animasi Pembuka Transparan -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
 </head>
@@ -68,32 +68,40 @@
     <audio id="customBgAudioPlayer" loop preload="auto"></audio>
 
     <!-- ======================================================================
-         1. HALAMAN UTAMA: KATALOG SHOWROOM PENGUNJUNG
+         1. HALAMAN UTAMA: KATALOG SHOWROOM PENGUNJUNG (DEVICE-FRIENDLY)
          ====================================================================== -->
     <main class="view-container" id="homeView">
       <div class="home-inner-wrap">
-        <!-- Top App Bar (3 Kolom Simetris agar Logo AURUM Tepat di Tengah) -->
+        <!-- Top App Bar Adaptif (HP: Seimbang Tanpa Overflow | Desktop: Dilengkapi Menu Navigasi) -->
         <header class="top-bar">
           <div class="top-bar-left">
             <button type="button" class="circle-btn" aria-label="Menu Studio" onclick="openStudioSheet()">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                 <line x1="4" y1="7" x2="20" y2="7"></line>
                 <line x1="4" y1="12" x2="15" y2="12"></line>
                 <line x1="4" y1="17" x2="18" y2="17"></line>
               </svg>
             </button>
-          </div>
 
-          <div class="brand-lockup" onclick="handleLogoSecretTap()" title="AURUM PROJECT">
-            <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
-              <path d="M18 4L31 28H23.5L18 17.5L12.5 28H5L18 4Z" fill="#62734a"/>
-              <path d="M18 14L24.5 26H11.5L18 14Z" fill="#facc15"/>
-            </svg>
-            <div class="brand-text-wrap">
-              <span class="brand-name" id="headerStudioName">AURUM</span>
-              <span class="brand-sub">PROJECT</span>
+            <div class="brand-lockup" onclick="handleLogoSecretTap()" title="AURUM PROJECT">
+              <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+                <path d="M18 4L31 28H23.5L18 17.5L12.5 28H5L18 4Z" fill="#62734a"/>
+                <path d="M18 14L24.5 26H11.5L18 14Z" fill="#facc15"/>
+              </svg>
+              <div class="brand-text-wrap">
+                <span class="brand-name" id="headerStudioName">AURUM</span>
+                <span class="brand-sub">PROJECT</span>
+              </div>
             </div>
           </div>
+
+          <!-- Navigasi Inline Khusus Laptop/Desktop (>= 960px) agar Layar Bawah Bersih -->
+          <nav class="desktop-top-nav" aria-label="Navigasi Desktop">
+            <button type="button" class="desk-nav-btn active" id="deskNavHome" onclick="switchBottomTab('home')">Katalog</button>
+            <button type="button" class="desk-nav-btn" id="deskNavDemo" onclick="openDemoHubSheet()">Live Demo</button>
+            <button type="button" class="desk-nav-btn" id="deskNavSaved" onclick="switchBottomTab('saved')">Tersimpan</button>
+            <button type="button" class="desk-nav-btn" id="deskNavContact" onclick="openStudioSheet()">Kontak</button>
+          </nav>
 
           <div class="top-bar-actions">
             <button
@@ -156,7 +164,7 @@
           </button>
         </form>
 
-        <!-- Hero Promo Auto-Slider Banner (Tinggi Stabil & Mendukung Gestur Swipe) -->
+        <!-- Hero Promo Auto-Slider Banner (Proporsional & Seimbang di HP, Tablet, Laptop) -->
         <section class="hero-banner" id="heroBannerSection" data-swipeable="true">
           <div class="hero-grid">
             <div class="hero-content">
@@ -330,7 +338,7 @@
     </main>
 
     <!-- ======================================================================
-         FLOATING BOTTOM NAVIGATION BAR (TERKUNCI DIAM SAAT SCROLL)
+         FLOATING BOTTOM NAVIGATION BAR (KHUSUS HP & TABLET < 960px)
          ====================================================================== -->
     <div class="bottom-nav-wrap" id="bottomNavWrap">
       <nav class="bottom-nav" aria-label="Navigasi Utama">
@@ -1395,95 +1403,107 @@
     </section>
 
     <!-- ======================================================================
-         BOTTOM SHEET 1: PUSAT LIVE DEMO INTERAKTIF
+         BOTTOM SHEET 1: PUSAT LIVE DEMO INTERAKTIF (HEADER TERKUNCI STICKY)
          ====================================================================== -->
     <div class="sheet-backdrop" id="demoSheetBackdrop" onclick="closeSheets(event)">
       <div class="bottom-sheet" onclick="event.stopPropagation();">
-        <div class="sheet-handle"></div>
-        <div class="section-head">
-          <h3 class="section-title">Coba Live Demo Karya AURUM</h3>
-          <button type="button" class="section-link" onclick="forceCloseSheets()">Tutup</button>
+        <div class="sheet-header-fixed">
+          <div class="sheet-handle"></div>
+          <div class="section-head" style="margin-bottom: 0;">
+            <h3 class="section-title">Coba Live Demo Karya AURUM</h3>
+            <button type="button" class="section-link" onclick="forceCloseSheets()">Tutup</button>
+          </div>
         </div>
-        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45;">
-          Pilih salah satu simulasi aktif di bawah ini untuk merasakan langsung antarmuka dan fitur buatan AURUM PROJECT.
-        </p>
-        <div id="demoHubList"></div>
+        <div class="sheet-body-scroll">
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.45;">
+            Pilih salah satu simulasi aktif di bawah ini untuk merasakan langsung antarmuka dan fitur buatan AURUM PROJECT.
+          </p>
+          <div id="demoHubList"></div>
+        </div>
       </div>
     </div>
 
     <!-- ======================================================================
-         BOTTOM SHEET 2: SEMUA PARTNER BISNIS & ULASAN KLIEN TERVERIFIKASI
+         BOTTOM SHEET 2: SEMUA PARTNER BISNIS & ULASAN KLIEN (HEADER TERKUNCI)
          ====================================================================== -->
     <div class="sheet-backdrop" id="partnerSheetBackdrop" onclick="closeSheets(event)">
       <div class="bottom-sheet" onclick="event.stopPropagation();">
-        <div class="sheet-handle"></div>
-        <div class="section-head">
-          <h3 class="section-title">Partner Bisnis &amp; Ulasan Klien</h3>
-          <button type="button" class="section-link" onclick="forceCloseSheets()">Tutup</button>
+        <div class="sheet-header-fixed">
+          <div class="sheet-handle"></div>
+          <div class="section-head" style="margin-bottom: 0;">
+            <h3 class="section-title">Partner Bisnis &amp; Ulasan Klien</h3>
+            <button type="button" class="section-link" onclick="forceCloseSheets()">Tutup</button>
+          </div>
         </div>
-        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45;">
-          Daftar bisnis &amp; klien yang telah menggunakan sistem digital AURUM. Ketuk tombol profil untuk mengecek langsung media sosial atau lokasi usaha mereka.
-        </p>
-        <div id="allPartnersSheetList"></div>
+        <div class="sheet-body-scroll">
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.45;">
+            Daftar bisnis &amp; klien yang telah menggunakan sistem digital AURUM. Ketuk tombol profil untuk mengecek langsung media sosial atau lokasi usaha mereka.
+          </p>
+          <div id="allPartnersSheetList"></div>
+        </div>
       </div>
     </div>
 
     <!-- ======================================================================
-         BOTTOM SHEET 3: KONTAK & IDENTITAS STUDIO AURUM
+         BOTTOM SHEET 3: KONTAK & IDENTITAS STUDIO AURUM (HEADER TERKUNCI)
          ====================================================================== -->
     <div class="sheet-backdrop" id="studioSheetBackdrop" onclick="closeSheets(event)">
       <div class="bottom-sheet" onclick="event.stopPropagation();">
-        <div class="sheet-handle"></div>
-        <div class="section-head">
-          <h3 class="section-title">AURUM PROJECT Official</h3>
-          <button type="button" class="section-link" onclick="forceCloseSheets()">Tutup</button>
-        </div>
-        <p id="studioTaglineText" style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45;">
-          Web App Operasional Bisnis, Pembuatan Website, Template Produktivitas &amp; Undangan Digital.
-        </p>
-
-        <div class="sheet-link-card" onclick="openDirectRequest()">
-          <div>
-            <div style="font-size: 13px; font-weight: 800;">Form Request Web App, Website &amp; Undangan</div>
-            <div style="font-size: 11px; color: var(--text-muted);">Ajukan pemesanan custom &amp; konsultasi konsep</div>
+        <div class="sheet-header-fixed">
+          <div class="sheet-handle"></div>
+          <div class="section-head" style="margin-bottom: 0;">
+            <h3 class="section-title">AURUM PROJECT Official</h3>
+            <button type="button" class="section-link" onclick="forceCloseSheets()">Tutup</button>
           </div>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
-            <line x1="7" y1="17" x2="17" y2="7"></line>
-            <polyline points="7 7 17 7 17 17"></polyline>
-          </svg>
         </div>
+        <div class="sheet-body-scroll">
+          <p id="studioTaglineText" style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.45;">
+            Web App Operasional Bisnis, Pembuatan Website, Template Produktivitas &amp; Undangan Digital.
+          </p>
 
-        <div class="sheet-link-card" onclick="openExternalLink('lynk')">
-          <div>
-            <div style="font-size: 13px; font-weight: 800;">Etalase Produk Siap Pakai (Lynk.id)</div>
-            <div style="font-size: 11px; color: var(--text-muted);">lynk.id/aurum__ • Akses instan seumur hidup</div>
+          <div class="sheet-link-card" onclick="openDirectRequest()">
+            <div>
+              <div style="font-size: 13px; font-weight: 800;">Form Request Web App, Website &amp; Undangan</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Ajukan pemesanan custom &amp; konsultasi konsep</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
           </div>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
-            <line x1="7" y1="17" x2="17" y2="7"></line>
-            <polyline points="7 7 17 7 17 17"></polyline>
-          </svg>
-        </div>
 
-        <div class="sheet-link-card" onclick="openExternalLink('wa')">
-          <div>
-            <div style="font-size: 13px; font-weight: 800;">WhatsApp Customer Success</div>
-            <div style="font-size: 11px; color: var(--text-muted);">0822-3799-8997 • Bantuan cepat &amp; diskusi</div>
+          <div class="sheet-link-card" onclick="openExternalLink('lynk')">
+            <div>
+              <div style="font-size: 13px; font-weight: 800;">Etalase Produk Siap Pakai (Lynk.id)</div>
+              <div style="font-size: 11px; color: var(--text-muted);">lynk.id/aurum__ • Akses instan seumur hidup</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
           </div>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
-            <line x1="7" y1="17" x2="17" y2="7"></line>
-            <polyline points="7 7 17 7 17 17"></polyline>
-          </svg>
-        </div>
 
-        <div class="sheet-link-card" onclick="openExternalLink('ig')">
-          <div>
-            <div style="font-size: 13px; font-weight: 800;">Instagram Resmi AURUM</div>
-            <div style="font-size: 11px; color: var(--text-muted);">@_aurumproject__ • Portofolio &amp; edukasi</div>
+          <div class="sheet-link-card" onclick="openExternalLink('wa')">
+            <div>
+              <div style="font-size: 13px; font-weight: 800;">WhatsApp Customer Success</div>
+              <div style="font-size: 11px; color: var(--text-muted);">0822-3799-8997 • Bantuan cepat &amp; diskusi</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
           </div>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
-            <line x1="7" y1="17" x2="17" y2="7"></line>
-            <polyline points="7 7 17 7 17 17"></polyline>
-          </svg>
+
+          <div class="sheet-link-card" onclick="openExternalLink('ig')">
+            <div>
+              <div style="font-size: 13px; font-weight: 800;">Instagram Resmi AURUM</div>
+              <div style="font-size: 11px; color: var(--text-muted);">@_aurumproject__ • Portofolio &amp; edukasi</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </div>
         </div>
       </div>
     </div>
@@ -1534,6 +1554,6 @@
   </div>
 
   <!-- Skrip Utama Frontend Statis (GitHub + Vercel) -->
-  <script src="app.js?v=7.2"></script>
+  <script src="app.js?v=7.3"></script>
 </body>
 </html>
