@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8.1">
+  <link rel="stylesheet" href="style.css?v=7.8">
   <!-- Lottie Web Player untuk Animasi Pembuka Transparan -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
 </head>
@@ -72,7 +72,7 @@
          ====================================================================== -->
     <main class="view-container" id="homeView">
       <div class="home-inner-wrap">
-        <!-- Top App Bar Adaptif (HP/Tablet: Header + Search | Desktop >= 960px: 1 Baris Terintegrasi) -->
+        <!-- Top App Bar Adaptif (HP: Seimbang Tanpa Overflow | Desktop: Dilengkapi Menu Navigasi) -->
         <header class="top-bar">
           <div class="top-bar-left">
             <button type="button" class="circle-btn" aria-label="Menu Studio" onclick="openStudioSheet()">
@@ -94,47 +94,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Search Bar Terintegrasi (Otomatis menyatu di Top Bar saat layar >= 960px) -->
-          <form class="search-row" onsubmit="event.preventDefault();">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#787e7a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input
-              type="text"
-              id="searchInput"
-              class="search-input"
-              placeholder="Cari web app, website, undangan..."
-              oninput="handleSearchInput()"
-            >
-            <button
-              type="button"
-              id="searchClearBtn"
-              class="search-clear-btn"
-              aria-label="Hapus pencarian"
-              title="Hapus kata kunci"
-              onclick="clearSearchInput()"
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-            <button type="button" id="filterToggleBtn" class="filter-trigger-btn" aria-label="Filter Kategori" title="Ganti filter kategori" onclick="cycleCategoryFilter()">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="4" y1="21" x2="4" y2="14"></line>
-                <line x1="4" y1="10" x2="4" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12" y2="3"></line>
-                <line x1="20" y1="21" x2="20" y2="16"></line>
-                <line x1="20" y1="12" x2="20" y2="3"></line>
-                <line x1="1" y1="14" x2="7" y2="14"></line>
-                <line x1="9" y1="8" x2="15" y2="8"></line>
-                <line x1="17" y1="16" x2="23" y2="16"></line>
-              </svg>
-            </button>
-          </form>
 
           <!-- Navigasi Inline Khusus Laptop/Desktop (>= 960px) agar Layar Bawah Bersih -->
           <nav class="desktop-top-nav" aria-label="Navigasi Desktop">
@@ -176,6 +135,34 @@
             </button>
           </div>
         </header>
+
+        <!-- Search Bar -->
+        <form class="search-row" onsubmit="event.preventDefault();">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#787e7a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Cari web app, website, undangan..."
+            oninput="handleSearchInput()"
+          >
+          <button type="button" id="filterToggleBtn" class="filter-trigger-btn" aria-label="Filter Kategori" onclick="cycleCategoryFilter()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14"></line>
+              <line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line>
+              <line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="1" y1="14" x2="7" y2="14"></line>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+          </button>
+        </form>
 
         <!-- Hero Promo Auto-Slider Banner (Proporsional & Seimbang di HP, Tablet, Laptop) -->
         <section class="hero-banner" id="heroBannerSection" data-swipeable="true">
@@ -235,25 +222,13 @@
           </div>
         </section>
 
-        <!-- Kategori Karya (Pil "Semua" + 4 Kategori Utama dalam Grid Adaptif) -->
+        <!-- Kategori Karya (4 Kategori dalam Grid 2x2 di HP & 4 Kolom di Desktop) -->
         <div class="section-head">
           <h2 class="section-title">Kategori Karya</h2>
           <button type="button" class="section-link" onclick="selectCategory('Semua')">Lihat Semua</button>
         </div>
 
-        <div class="cat-scroll cat-grid-5" id="categoryRow">
-          <button type="button" class="cat-pill active" data-cat="Semua" onclick="selectCategory('Semua')">
-            <span class="cat-pill-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="7"></rect>
-                <rect x="14" y="3" width="7" height="7"></rect>
-                <rect x="14" y="14" width="7" height="7"></rect>
-                <rect x="3" y="14" width="7" height="7"></rect>
-              </svg>
-            </span>
-            <span class="cat-pill-label">Semua Karya</span>
-          </button>
-
+        <div class="cat-scroll cat-grid-4" id="categoryRow">
           <button type="button" class="cat-pill" data-cat="Produk Siap Pakai" onclick="selectCategory('Produk Siap Pakai')">
             <span class="cat-pill-icon">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -359,113 +334,6 @@
             <div class="partner-testi-dots" id="partnerTestiDots"></div>
           </div>
         </section>
-
-        <!-- Blok Pertanyaan Umum (FAQ) -->
-        <section class="faq-section" id="faqSection" aria-label="Pertanyaan yang Sering Diajukan">
-          <div class="section-head">
-            <h2 class="section-title">Pertanyaan Umum</h2>
-            <button type="button" class="section-link" onclick="openExternalLink('wa')">Tanya Admin</button>
-          </div>
-
-          <div class="faq-list">
-            <details class="faq-item">
-              <summary class="faq-question">
-                <span>Apakah benar tanpa biaya langganan bulanan?</span>
-                <span class="faq-chevron">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </span>
-              </summary>
-              <div class="faq-answer">
-                Benar. Seluruh produk siap pakai maupun web app operasional bisnis AURUM menggunakan sistem sekali bayar tanpa biaya sewa bulanan atau tahunan, dengan data tersimpan langsung di Google Drive Anda sendiri.
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary class="faq-question">
-                <span>Apakah bisa dibuka di HP Android, iPhone &amp; Laptop?</span>
-                <span class="faq-chevron">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </span>
-              </summary>
-              <div class="faq-answer">
-                Bisa. Semua aplikasi, website, dan undangan digital dirancang responsif penuh sehingga tampil rapi serta ringan diakses dari HP Android, iPhone, tablet, maupun laptop.
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary class="faq-question">
-                <span>Kalau saya belum terbiasa teknis, apakah dibantu?</span>
-                <span class="faq-chevron">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </span>
-              </summary>
-              <div class="faq-answer">
-                Tentu. Setiap pembelian dilengkapi panduan langkah demi langkah yang mudah diikuti, serta bantuan langsung dari tim Customer Success AURUM via WhatsApp sampai sistem siap digunakan.
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary class="faq-question">
-                <span>Berapa lama proses pengerjaan pesanan custom?</span>
-                <span class="faq-chevron">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </span>
-              </summary>
-              <div class="faq-answer">
-                Untuk Undangan Digital umumnya selesai dalam 1&ndash;2 hari kerja setelah data lengkap. Untuk Web App Custom dan Pembuatan Website berkisar 3&ndash;7 hari kerja sesuai tingkat penyesuaian fitur.
-              </div>
-            </details>
-          </div>
-        </section>
-
-        <!-- Footer Resmi Studio AURUM PROJECT -->
-        <footer class="studio-footer" id="studioFooter">
-          <div class="footer-top-row">
-            <div>
-              <div class="brand-lockup" style="cursor: default;">
-                <svg width="24" height="24" viewBox="0 0 36 36" fill="none">
-                  <path d="M18 4L31 28H23.5L18 17.5L12.5 28H5L18 4Z" fill="#62734a"/>
-                  <path d="M18 14L24.5 26H11.5L18 14Z" fill="#facc15"/>
-                </svg>
-                <div class="brand-text-wrap">
-                  <span class="brand-name">AURUM</span>
-                  <span class="brand-sub">PROJECT</span>
-                </div>
-              </div>
-              <p class="footer-brand-desc">
-                Studio pengembangan Web App operasional bisnis, pembuatan website modern, template produktivitas Google Workspace &amp; undangan digital eksklusif.
-              </p>
-            </div>
-
-            <div class="footer-links-row">
-              <button type="button" class="footer-chip-btn" onclick="openDirectRequest()">
-                <span>Form Request</span>
-              </button>
-              <button type="button" class="footer-chip-btn" onclick="openExternalLink('lynk')">
-                <span>Etalase Lynk.id</span>
-              </button>
-              <button type="button" class="footer-chip-btn" onclick="openExternalLink('wa')">
-                <span>WhatsApp CS</span>
-              </button>
-              <button type="button" class="footer-chip-btn" onclick="openExternalLink('ig')">
-                <span>Instagram</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="footer-bottom-row">
-            <span>&copy; AURUM PROJECT. Seluruh Hak Cipta Dilindungi.</span>
-            <span>Senin &ndash; Sabtu &bull; 09.00 &ndash; 21.00 WIB</span>
-          </div>
-        </footer>
       </div>
     </main>
 
@@ -493,7 +361,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
           </svg>
-          <span id="navSavedLabel">Tersimpan</span>
+          <span>Tersimpan</span>
         </button>
 
         <button type="button" class="nav-item" id="navContact" onclick="openStudioSheet()">
@@ -507,7 +375,7 @@
     </div>
 
     <!-- ======================================================================
-         2. LAYAR DETAIL KARYA (2 KOLOM DI TABLET/LAPTOP + STICKY CHECKOUT BAR)
+         2. LAYAR DETAIL KARYA (STICKY CHECKOUT BAR TERKUNCI DIAM)
          ====================================================================== -->
     <section class="detail-screen" id="detailScreen" aria-hidden="true">
       <div class="detail-header">
@@ -532,265 +400,260 @@
 
       <div class="detail-scroll" id="detailScrollBody">
         <div class="detail-inner-wrap">
-          <!-- Kolom Kiri (Sticky di Tablet & Laptop): Galeri 1:1 + Kartu Coba Live Demo -->
-          <div class="detail-left-col">
-            <div class="detail-hero-box" id="detailHeroBox">
-              <div class="detail-hero-img-wrap" id="detailMediaWrap" data-swipeable="true"></div>
-              <div class="detail-dots" id="detailGalleryDots"></div>
+          <!-- Galeri Multi-Slide Interaktif (Format Persegi 1:1 & Mendukung Gestur Swipe) -->
+          <div class="detail-hero-box" id="detailHeroBox">
+            <div class="detail-hero-img-wrap" id="detailMediaWrap" data-swipeable="true"></div>
+            <div class="detail-dots" id="detailGalleryDots"></div>
+          </div>
+
+          <div class="detail-title-row">
+            <div>
+              <div class="detail-cat-label" id="detailCategory">Kategori</div>
+              <h2 class="detail-title" id="detailTitle">Judul Karya</h2>
+            </div>
+            <button type="button" class="circle-btn" id="detailWishBtn" aria-label="Simpan ke Favorit" onclick="toggleDetailWishlist()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Baris Social Proof Rating & Status Slot Pengerjaan -->
+          <div class="detail-badges-row">
+            <div class="social-proof-strip" id="detailRatingStrip">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="#facc15" stroke="#ca8a04" stroke-width="1.5">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span id="detailRatingText">4.9 / 5 • Terverifikasi AURUM</span>
             </div>
 
-            <!-- Studio Official & Tombol Coba Live Demo -->
-            <div class="studio-demo-card">
-              <div class="studio-left">
-                <div class="studio-avatar">
-                  <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
-                    <path d="M18 4L31 28H23.5L18 17.5L12.5 28H5L18 4Z" fill="#62734a"/>
-                    <path d="M18 14L24.5 26H11.5L18 14Z" fill="#facc15"/>
-                  </svg>
-                </div>
-                <div>
-                  <div class="studio-name-row">
-                    <span>AURUM PROJECT</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="#0d2b1d">
-                      <path d="M12 2l2.4 2.4 3.4-.5.5 3.4L20.7 9.7l-1.5 3 1.5 3-2.4 2.4-.5 3.4-3.4-.5L12 23.4l-2.4-2.4-3.4.5-.5-3.4L3.3 15.7l1.5-3-1.5-3 2.4-2.4.5-3.4 3.4.5L12 2zm-1.2 13.6l5.4-5.4-1.4-1.4-4 4-1.8-1.8-1.4 1.4 3.2 3.2z"/>
-                    </svg>
-                  </div>
-                  <div class="studio-sub">Official Studio &bull; Interactive Preview</div>
-                </div>
-              </div>
-
-              <button type="button" class="btn-demo-dark" id="detailDemoBtn" onclick="openInAppDevicePreview()">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                </svg>
-                <span>Coba Demo</span>
-              </button>
+            <div class="slot-status-pill" id="detailSlotBadge" style="display: none;">
+              <span class="slot-dot-pulse"></span>
+              <span>Slot Pengerjaan Tersedia</span>
             </div>
           </div>
 
-          <!-- Kolom Kanan: Judul, Pilihan Paket, Bonus, Include, Fitur & Alur -->
-          <div class="detail-right-col">
-            <div class="detail-title-row">
+          <!-- Kotak Kode Promo 1-Klik Salin (Opsional jika tersedia) -->
+          <div class="promo-code-card" id="detailPromoCodeBox" style="display: none;">
+            <div>
+              <div style="font-size: 10px; font-weight: 700; color: var(--text-muted);">KODE VOUCHER DISKON LYNK.ID</div>
+              <div style="font-size: 13.5px; font-weight: 800; color: var(--dark-pine); letter-spacing: 0.06em;" id="detailPromoCodeVal">AURUMHEMAT</div>
+            </div>
+            <button type="button" class="btn-copy-promo" onclick="copyCurrentPromoCode()">Salin Kode</button>
+          </div>
+
+          <!-- Interactive Color Switcher khusus Undangan Digital -->
+          <div class="color-swatch-card" id="detailColorSection" style="display: none;">
+            <div class="variant-label" style="margin-bottom: 6px;">Simulasi Nuansa Warna Tema</div>
+            <div class="color-swatches-row" id="detailColorSwatchesWrap"></div>
+          </div>
+
+          <!-- Studio Official & Tombol Coba Live Demo -->
+          <div class="studio-demo-card">
+            <div class="studio-left">
+              <div class="studio-avatar">
+                <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
+                  <path d="M18 4L31 28H23.5L18 17.5L12.5 28H5L18 4Z" fill="#62734a"/>
+                  <path d="M18 14L24.5 26H11.5L18 14Z" fill="#facc15"/>
+                </svg>
+              </div>
               <div>
-                <div class="detail-cat-label" id="detailCategory">Kategori</div>
-                <h2 class="detail-title" id="detailTitle">Judul Karya</h2>
-              </div>
-              <button type="button" class="circle-btn" id="detailWishBtn" aria-label="Simpan ke Favorit" onclick="toggleDetailWishlist()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                </svg>
-              </button>
-            </div>
-
-            <!-- Baris Social Proof Rating & Status Slot Pengerjaan -->
-            <div class="detail-badges-row">
-              <div class="social-proof-strip" id="detailRatingStrip">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="#facc15" stroke="#ca8a04" stroke-width="1.5">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                </svg>
-                <span id="detailRatingText">4.9 / 5 &bull; Terverifikasi AURUM</span>
-              </div>
-
-              <div class="slot-status-pill" id="detailSlotBadge" style="display: none;">
-                <span class="slot-dot-pulse"></span>
-                <span>Slot Pengerjaan Tersedia</span>
-              </div>
-            </div>
-
-            <!-- Kotak Kode Promo 1-Klik Salin (Opsional jika tersedia) -->
-            <div class="promo-code-card" id="detailPromoCodeBox" style="display: none;">
-              <div>
-                <div style="font-size: 10px; font-weight: 700; color: var(--text-muted);">KODE VOUCHER DISKON LYNK.ID</div>
-                <div style="font-size: 13.5px; font-weight: 800; color: var(--dark-pine); letter-spacing: 0.06em;" id="detailPromoCodeVal">AURUMHEMAT</div>
-              </div>
-              <button type="button" class="btn-copy-promo" onclick="copyCurrentPromoCode()">Salin Kode</button>
-            </div>
-
-            <!-- Interactive Color Switcher khusus Undangan Digital -->
-            <div class="color-swatch-card" id="detailColorSection" style="display: none;">
-              <div class="variant-label" style="margin-bottom: 6px;">Simulasi Nuansa Warna Tema</div>
-              <div class="color-swatches-row" id="detailColorSwatchesWrap"></div>
-            </div>
-
-            <!-- Kartu Perbandingan Paket Berjenjang (Hanya Harga > 0) -->
-            <div class="variant-label" id="variantSectionLabel">Pilih Paket / Opsi Layanan</div>
-            <div class="variant-cards-grid" id="variantCardsWrap"></div>
-
-            <!-- Daftar Bonus & Fasilitas Termasuk (Read-Only, Tidak Bisa Diklik) -->
-            <div class="bonus-included-card" id="bonusIncludedCard" style="display: none;">
-              <div class="bonus-included-title">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 12 20 22 4 22 4 12"></polyline>
-                  <rect x="2" y="7" width="20" height="5"></rect>
-                  <line x1="12" y1="22" x2="12" y2="7"></line>
-                  <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
-                  <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
-                </svg>
-                <span>Bonus &amp; Fasilitas Termasuk</span>
-              </div>
-              <ul class="bonus-included-list" id="detailBonusIncludedList"></ul>
-            </div>
-
-            <!-- Yang Didapat dalam Pembelian (Pola Hybrid: Core Include + Sorotan Paket Terpilih) -->
-            <div class="include-package-card" id="includePackageCard" style="display: none;">
-              <div class="include-package-title">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                </svg>
-                <span>Yang Didapat dalam Pembelian</span>
-              </div>
-
-              <div class="include-tier-highlight" id="includePackageTierHighlight" style="display: none;">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                </svg>
-                <span id="includePackageTierHighlightText">+ Tambahan Khusus Paket Ini</span>
-              </div>
-
-              <ul class="include-package-list" id="detailIncludeList"></ul>
-            </div>
-
-            <!-- Problem-Solution Hook ("Cocok Untuk Kamu Jika...") -->
-            <div class="cocok-card" id="cocokCardWrap" style="display: none;">
-              <div class="cocok-title">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#689f38" stroke-width="2.4">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <circle cx="12" cy="12" r="6"></circle>
-                  <circle cx="12" cy="12" r="2"></circle>
-                </svg>
-                <span>Cocok Untuk Kamu Jika...</span>
-              </div>
-              <ul class="cocok-list" id="detailCocokList"></ul>
-            </div>
-
-            <!-- Deskripsi & Fitur Kunci -->
-            <div class="detail-desc-title">Deskripsi &amp; Fitur Utama</div>
-            <p class="detail-desc-text" id="detailDesc"></p>
-            <ul class="feature-list" id="detailFeatures"></ul>
-
-            <!-- Kutipan Ulasan Klien -->
-            <div class="review-card" id="reviewCardWrap" style="display: none;">
-              <p class="review-quote" id="detailReviewQuote"></p>
-              <div class="review-author" id="detailReviewAuthor"></div>
-            </div>
-
-            <!-- 3 Trust Badges (Risk Reversal) -->
-            <div class="trust-grid">
-              <div class="trust-item">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.2">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                </svg>
-                <span class="trust-item-title">100% Privasi</span>
-                <span class="trust-item-sub">Data Milik Anda</span>
-              </div>
-              <div class="trust-item">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.2">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-                <span class="trust-item-title">Sekali Bayar</span>
-                <span class="trust-item-sub">Tanpa Langganan</span>
-              </div>
-              <div class="trust-item">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.2">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                </svg>
-                <span class="trust-item-title">Panduan &amp; WA</span>
-                <span class="trust-item-sub">Dibantu Sampai Bisa</span>
-              </div>
-            </div>
-
-            <!-- Kartu "4 Jaminan Pengerjaan Custom AURUM" (Otomatis Tampil untuk Web App Custom & Pembuatan Website) -->
-            <div class="custom-guarantee-card" id="customGuaranteeCard" style="display: none;">
-              <div class="custom-guarantee-header">
-                <div class="custom-guarantee-badge-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    <polyline points="9 12 11 14 15 10"></polyline>
+                <div class="studio-name-row">
+                  <span>AURUM PROJECT</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#0d2b1d">
+                    <path d="M12 2l2.4 2.4 3.4-.5.5 3.4L20.7 9.7l-1.5 3 1.5 3-2.4 2.4-.5 3.4-3.4-.5L12 23.4l-2.4-2.4-3.4.5-.5-3.4L3.3 15.7l1.5-3-1.5-3 2.4-2.4.5-3.4 3.4.5L12 2zm-1.2 13.6l5.4-5.4-1.4-1.4-4 4-1.8-1.8-1.4 1.4 3.2 3.2z"/>
                   </svg>
                 </div>
-                <div>
-                  <div class="custom-guarantee-title">4 Jaminan Pengerjaan Custom AURUM</div>
-                  <div class="custom-guarantee-sub">Transparan, aman &amp; didampingi penuh hingga sistem siap jalan</div>
-                </div>
+                <div class="studio-sub">Official Studio • Interactive Preview</div>
               </div>
-
-              <div class="custom-guarantee-grid">
-                <div class="cg-item">
-                  <div class="cg-item-title">1. Skema DP Ringan</div>
-                  <div class="cg-item-desc">Tidak harus lunas di awal; pelunasan dilakukan setelah sistem selesai diuji coba.</div>
-                </div>
-                <div class="cg-item">
-                  <div class="cg-item-title">2. Pantau Progres Live Demo</div>
-                  <div class="cg-item-desc">Dapatkan tautan pratinjau langsung selama pengerjaan untuk cek tampilan &amp; alur.</div>
-                </div>
-                <div class="cg-item">
-                  <div class="cg-item-title">3. Revisi &amp; Garansi Bug</div>
-                  <div class="cg-item-desc">Revisi alur sesuai kesepakatan awal serta garansi perbaikan bug teknis setelah rilis.</div>
-                </div>
-                <div class="cg-item">
-                  <div class="cg-item-title">4. Pendampingan Tim</div>
-                  <div class="cg-item-desc">Panduan singkat &amp; bantuan via WhatsApp agar staf/kasir Anda cepat paham.</div>
-                </div>
-              </div>
-
-              <button type="button" class="btn-cg-consult" onclick="askProductViaWhatsApp()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                </svg>
-                <span>Konsultasi Konsep Gratis via WhatsApp</span>
-              </button>
             </div>
 
-            <!-- Blok Edukasi Dinamis: 3 Langkah Alur Order & Pemakaian (Sesuai Kategori Produk) -->
-            <div class="how-to-use-card" id="detailStepsCard">
-              <div class="how-to-use-header">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 16 16 12 12 8"></polyline>
-                  <line x1="8" y1="12" x2="16" y2="12"></line>
+            <button type="button" class="btn-demo-dark" id="detailDemoBtn" onclick="openInAppDevicePreview()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span>Coba Demo</span>
+            </button>
+          </div>
+
+          <!-- Kartu Perbandingan Paket Berjenjang (Hanya Harga > 0) -->
+          <div class="variant-label" id="variantSectionLabel">Pilih Paket / Opsi Layanan</div>
+          <div class="variant-cards-grid" id="variantCardsWrap"></div>
+
+          <!-- Daftar Bonus & Fasilitas Termasuk (Read-Only, Tidak Bisa Diklik) -->
+          <div class="bonus-included-card" id="bonusIncludedCard" style="display: none;">
+            <div class="bonus-included-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 12 20 22 4 22 4 12"></polyline>
+                <rect x="2" y="7" width="20" height="5"></rect>
+                <line x1="12" y1="22" x2="12" y2="7"></line>
+                <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+                <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+              </svg>
+              <span>Bonus &amp; Fasilitas Termasuk</span>
+            </div>
+            <ul class="bonus-included-list" id="detailBonusIncludedList"></ul>
+          </div>
+
+          <!-- Yang Didapat dalam Pembelian (Pola Hybrid: Core Include + Sorotan Paket Terpilih) -->
+          <div class="include-package-card" id="includePackageCard" style="display: none;">
+            <div class="include-package-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+              <span>Yang Didapat dalam Pembelian</span>
+            </div>
+
+            <div class="include-tier-highlight" id="includePackageTierHighlight" style="display: none;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span id="includePackageTierHighlightText">+ Tambahan Khusus Paket Ini</span>
+            </div>
+
+            <ul class="include-package-list" id="detailIncludeList"></ul>
+          </div>
+
+          <!-- Problem-Solution Hook ("Cocok Untuk Kamu Jika...") -->
+          <div class="cocok-card" id="cocokCardWrap" style="display: none;">
+            <div class="cocok-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#689f38" stroke-width="2.4">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="6"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+              </svg>
+              <span>Cocok Untuk Kamu Jika...</span>
+            </div>
+            <ul class="cocok-list" id="detailCocokList"></ul>
+          </div>
+
+          <!-- Deskripsi & Fitur Kunci -->
+          <div class="detail-desc-title">Deskripsi &amp; Fitur Utama</div>
+          <p class="detail-desc-text" id="detailDesc"></p>
+          <ul class="feature-list" id="detailFeatures"></ul>
+
+          <!-- Kutipan Ulasan Klien -->
+          <div class="review-card" id="reviewCardWrap" style="display: none;">
+            <p class="review-quote" id="detailReviewQuote"></p>
+            <div class="review-author" id="detailReviewAuthor"></div>
+          </div>
+
+          <!-- 3 Trust Badges (Risk Reversal) -->
+          <div class="trust-grid">
+            <div class="trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              <span class="trust-item-title">100% Privasi</span>
+              <span class="trust-item-sub">Data Milik Anda</span>
+            </div>
+            <div class="trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span class="trust-item-title">Sekali Bayar</span>
+              <span class="trust-item-sub">Tanpa Langganan</span>
+            </div>
+            <div class="trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span class="trust-item-title">Panduan &amp; WA</span>
+              <span class="trust-item-sub">Dibantu Sampai Bisa</span>
+            </div>
+          </div>
+
+          <!-- Kartu "4 Jaminan Pengerjaan Custom AURUM" (Otomatis Tampil untuk Web App Custom & Pembuatan Website) -->
+          <div class="custom-guarantee-card" id="customGuaranteeCard" style="display: none;">
+            <div class="custom-guarantee-header">
+              <div class="custom-guarantee-badge-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <polyline points="9 12 11 14 15 10"></polyline>
                 </svg>
-                <span id="detailStepsHeaderTitle">3 Langkah Cara Pakai</span>
               </div>
-              <div class="how-to-use-steps" id="detailStepsContainer">
-                <div class="htu-step-item">
-                  <div class="htu-step-badge" id="htuStep1Icon">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M9 11l3 3L22 4"></path>
-                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                    </svg>
-                  </div>
-                  <div class="htu-step-body">
-                    <div class="htu-step-title" id="htuStep1Title">1. Checkout di Lynk.id</div>
-                    <div class="htu-step-desc" id="htuStep1Desc">Pilih paket layanan yang paling sesuai dengan kebutuhan Anda.</div>
-                  </div>
-                </div>
+              <div>
+                <div class="custom-guarantee-title">4 Jaminan Pengerjaan Custom AURUM</div>
+                <div class="custom-guarantee-sub">Transparan, aman &amp; didampingi penuh hingga sistem siap jalan</div>
+              </div>
+            </div>
 
-                <div class="htu-step-item">
-                  <div class="htu-step-badge" id="htuStep2Icon">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                    </svg>
-                  </div>
-                  <div class="htu-step-body">
-                    <div class="htu-step-title" id="htuStep2Title">2. Salin 1 Klik ke Google Drive</div>
-                    <div class="htu-step-desc" id="htuStep2Desc">Simpan salinan pribadi langsung di akun Google Drive Anda sendiri.</div>
-                  </div>
-                </div>
+            <div class="custom-guarantee-grid">
+              <div class="cg-item">
+                <div class="cg-item-title">1. Skema DP Ringan</div>
+                <div class="cg-item-desc">Tidak harus lunas di awal; pelunasan dilakukan setelah sistem selesai diuji coba.</div>
+              </div>
+              <div class="cg-item">
+                <div class="cg-item-title">2. Pantau Progres Live Demo</div>
+                <div class="cg-item-desc">Dapatkan tautan pratinjau langsung selama pengerjaan untuk cek tampilan &amp; alur.</div>
+              </div>
+              <div class="cg-item">
+                <div class="cg-item-title">3. Revisi &amp; Garansi Bug</div>
+                <div class="cg-item-desc">Revisi alur sesuai kesepakatan awal serta garansi perbaikan bug teknis setelah rilis.</div>
+              </div>
+              <div class="cg-item">
+                <div class="cg-item-title">4. Pendampingan Tim</div>
+                <div class="cg-item-desc">Panduan singkat &amp; bantuan via WhatsApp agar staf/kasir Anda cepat paham.</div>
+              </div>
+            </div>
 
-                <div class="htu-step-item">
-                  <div class="htu-step-badge" id="htuStep3Icon">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                    </svg>
-                  </div>
-                  <div class="htu-step-body">
-                    <div class="htu-step-title" id="htuStep3Title">3. Langsung Pakai Selamanya</div>
-                    <div class="htu-step-desc" id="htuStep3Desc">Dilengkapi panduan lengkap &amp; dibantu Admin WA sampai bisa.</div>
-                  </div>
+            <button type="button" class="btn-cg-consult" onclick="askProductViaWhatsApp()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+              </svg>
+              <span>Konsultasi Konsep Gratis via WhatsApp</span>
+            </button>
+          </div>
+
+          <!-- Blok Edukasi Dinamis: 3 Langkah Alur Order & Pemakaian (Sesuai Kategori Produk) -->
+          <div class="how-to-use-card" id="detailStepsCard">
+            <div class="how-to-use-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 16 16 12 12 8"></polyline>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+              <span id="detailStepsHeaderTitle">3 Langkah Cara Pakai</span>
+            </div>
+            <div class="how-to-use-steps" id="detailStepsContainer">
+              <div class="htu-step-item">
+                <div class="htu-step-badge" id="htuStep1Icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 11l3 3L22 4"></path>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                  </svg>
+                </div>
+                <div class="htu-step-body">
+                  <div class="htu-step-title" id="htuStep1Title">1. Checkout di Lynk.id</div>
+                  <div class="htu-step-desc" id="htuStep1Desc">Pilih paket layanan yang paling sesuai dengan kebutuhan Anda.</div>
+                </div>
+              </div>
+
+              <div class="htu-step-item">
+                <div class="htu-step-badge" id="htuStep2Icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </div>
+                <div class="htu-step-body">
+                  <div class="htu-step-title" id="htuStep2Title">2. Salin 1 Klik ke Google Drive</div>
+                  <div class="htu-step-desc" id="htuStep2Desc">Simpan salinan pribadi langsung di akun Google Drive Anda sendiri.</div>
+                </div>
+              </div>
+
+              <div class="htu-step-item">
+                <div class="htu-step-badge" id="htuStep3Icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                </div>
+                <div class="htu-step-body">
+                  <div class="htu-step-title" id="htuStep3Title">3. Langsung Pakai Selamanya</div>
+                  <div class="htu-step-desc" id="htuStep3Desc">Dilengkapi panduan lengkap &amp; dibantu Admin WA sampai bisa.</div>
                 </div>
               </div>
             </div>
@@ -825,7 +688,7 @@
     </section>
 
     <!-- ======================================================================
-         3. FULL-DIMENSION LIVE DEMO VIEWPORT (INDIKATOR LOADING + IZIN KAMERA)
+         3. FULL-DIMENSION LIVE DEMO VIEWPORT (IZIN KAMERA, MIC & AUTOPLAY)
          ====================================================================== -->
     <section class="device-preview-screen" id="devicePreviewScreen" aria-hidden="true">
       <div class="device-preview-top">
@@ -860,20 +723,12 @@
 
       <div class="device-frame-stage" id="deviceFrameStage">
         <div class="preview-canvas-wrapper mode-mobile" id="previewCanvasWrapper">
-          <!-- Indikator Loading Simulasi Live Demo -->
-          <div class="preview-loading-overlay" id="previewLoadingOverlay">
-            <div class="preview-spinner"></div>
-            <div class="preview-loading-text">Memuat Simulasi Interaktif...</div>
-            <div class="preview-loading-sub">Menyiapkan antarmuka karya AURUM PROJECT</div>
-          </div>
-
           <iframe
             id="devicePreviewIframe"
             class="preview-full-iframe"
             title="Live Preview Karya AURUM"
             allow="camera *; microphone *; autoplay *; fullscreen *; geolocation *"
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
-            onload="hideDevicePreviewLoader()"
           ></iframe>
 
           <div class="phone-fallback-overlay" id="deviceFallbackOverlay" style="display: none;">
@@ -1345,14 +1200,6 @@
                 onchange="handleAdminCoverFileUpload(this)"
               >
 
-              <input
-                type="file"
-                id="editProdGalleryFileInput"
-                accept="image/png,image/jpeg,image/webp"
-                style="display: none;"
-                onchange="handleAdminGalleryFileUpload(this)"
-              >
-
               <div class="form-group">
                 <label class="form-label">URL Gambar Sampul Utama</label>
                 <input
@@ -1382,24 +1229,9 @@
                 <img id="editProdGambarPreviewImg" src="https://placehold.co/600x600/e8efe9/0d2b1d?text=Pratinjau+Sampul+1:1" alt="Pratinjau Gambar Sampul">
               </div>
 
-              <div class="builder-header-bar" style="margin-top: 14px;">
+              <div class="builder-header-bar" style="margin-top: 12px;">
                 <label class="form-label" style="margin: 0;">Galeri Slide Tambahan</label>
-                <div class="builder-header-actions">
-                  <button
-                    type="button"
-                    class="btn-builder-upload"
-                    id="btnUploadGalleryPhoto"
-                    onclick="triggerAdminGalleryFilePicker()"
-                  >
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                      <polyline points="17 8 12 3 7 8"></polyline>
-                      <line x1="12" y1="3" x2="12" y2="15"></line>
-                    </svg>
-                    <span id="btnUploadGalleryPhotoLabel">Upload Slide</span>
-                  </button>
-                  <button type="button" class="btn-builder-add" onclick="addAdminTextListRow('adminGalleryBuilderList', 'https://...')">+ URL</button>
-                </div>
+                <button type="button" class="btn-builder-add" onclick="addAdminTextListRow('adminGalleryBuilderList', 'https://...')">+ Slide</button>
               </div>
               <div id="adminGalleryBuilderList"></div>
             </div>
@@ -1422,7 +1254,7 @@
               <div class="admin-group-heading">Rating &amp; Testimoni Klien</div>
               <div class="form-group">
                 <label class="form-label">Badge Rating &amp; Jumlah Pengguna</label>
-                <input type="text" class="form-input" id="editProdRating" placeholder="4.9 / 5 &bull; 120+ Pengguna">
+                <input type="text" class="form-input" id="editProdRating" placeholder="4.9 / 5 • 120+ Pengguna">
               </div>
 
               <div class="form-group">
@@ -1481,7 +1313,7 @@
 
             <div class="form-group">
               <label class="form-label">Sistem / Karya AURUM yang Digunakan *</label>
-              <input type="text" class="form-input" id="editPartnerSistem" required placeholder="Contoh: AURUM WashFlow &bull; Kasir &amp; Rak">
+              <input type="text" class="form-input" id="editPartnerSistem" required placeholder="Contoh: AURUM WashFlow • Kasir &amp; Rak">
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
@@ -1643,7 +1475,7 @@
           <div class="sheet-link-card" onclick="openExternalLink('lynk')">
             <div>
               <div style="font-size: 13px; font-weight: 800;">Etalase Produk Siap Pakai (Lynk.id)</div>
-              <div style="font-size: 11px; color: var(--text-muted);">lynk.id/aurum__ &bull; Akses instan seumur hidup</div>
+              <div style="font-size: 11px; color: var(--text-muted);">lynk.id/aurum__ • Akses instan seumur hidup</div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
               <line x1="7" y1="17" x2="17" y2="7"></line>
@@ -1654,7 +1486,7 @@
           <div class="sheet-link-card" onclick="openExternalLink('wa')">
             <div>
               <div style="font-size: 13px; font-weight: 800;">WhatsApp Customer Success</div>
-              <div style="font-size: 11px; color: var(--text-muted);">0822-3799-8997 &bull; Bantuan cepat &amp; diskusi</div>
+              <div style="font-size: 11px; color: var(--text-muted);">0822-3799-8997 • Bantuan cepat &amp; diskusi</div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
               <line x1="7" y1="17" x2="17" y2="7"></line>
@@ -1665,7 +1497,7 @@
           <div class="sheet-link-card" onclick="openExternalLink('ig')">
             <div>
               <div style="font-size: 13px; font-weight: 800;">Instagram Resmi AURUM</div>
-              <div style="font-size: 11px; color: var(--text-muted);">@_aurumproject__ &bull; Portofolio &amp; edukasi</div>
+              <div style="font-size: 11px; color: var(--text-muted);">@_aurumproject__ • Portofolio &amp; edukasi</div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d2b1d" stroke-width="2.3">
               <line x1="7" y1="17" x2="17" y2="7"></line>
@@ -1722,6 +1554,6 @@
   </div>
 
   <!-- Skrip Utama Frontend Statis (GitHub + Vercel) -->
-  <script src="app.js?v=8.0"></script>
+  <script src="app.js?v=7.8"></script>
 </body>
 </html>
