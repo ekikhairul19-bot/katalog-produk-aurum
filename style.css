@@ -1,17 +1,17 @@
 /* ==========================================================================
-AURUM PROJECT — DESIGN SYSTEM & DEVICE-FRIENDLY STYLES (v7.5)
+AURUM PROJECT — DESIGN SYSTEM & DEVICE-FRIENDLY STYLES (v7.6)
 File: style.css
 Deskripsi: Sistem visual Clean Luxury organik yang adaptif, rapi, lega,
 dan seimbang di seluruh perangkat:
-1. HP (360px+ & Aplikasi Android): Penguncian min-width: 0 pada
-flex container agar 0% sisi kanan terpotong, jarak antar-blok
-nyaman, serta jarak aman garis gestur bawah HP.
+1. HP (360px+ & Aplikasi Android): Susunan vertikal rapi pada
+blok Request Custom di layar sempit, penguncian min-width: 0
+dan max-width: 100% di seluruh wadah utama agar 0% sisi kanan
+terpotong meski ukuran font sistem HP diperbesar.
 2. Tablet (640px-959px): Grid 3 kolom adaptif & proporsi menengah.
-3. Laptop/Desktop (>= 960px): Navigasi atas inline, bilah cari
-proporsional, Hero Banner 2-kolom seimbang dengan panggung
-visual kaca di kanan (tanpa ruang kosong di tengah), jarak
-antar-seksi lega (tidak dempet-dempetan), grid 4 kolom lapang,
-serta popup/sheet terpusat di tengah layar.
+3. Laptop/Desktop (>= 960px): Garis tepi sejajar konsisten dari
+header hingga katalog, Hero Banner 2-kolom seimbang tanpa
+ruang kosong di tengah, jarak antar-seksi lega (tidak dempet),
+grid produk lapang, serta modal terpusat di tengah layar.
 ========================================================================== */
 
 /* 1. DESIGN TOKENS & PRESET TEMA STUDIO */
@@ -117,12 +117,13 @@ flex-direction: column;
 overflow: hidden;
 }
 
-/* Pembungkus Konten Adaptif agar Proporsional & Terkunci Lebarnya di HP, Tablet & Desktop */
+/* Pembungkus Konten Adaptif (Sejajar Rapi dari Atas ke Bawah di Semua Layar) */
 .home-inner-wrap {
 width: 100%;
-max-width: 1180px;
+max-width: 1160px;
 min-width: 0;
 margin: 0 auto;
+overflow-x: hidden;
 }
 
 .detail-header-inner,
@@ -271,7 +272,7 @@ opacity: 1;
 transform: translate(-50%, 0);
 }
 
-/* 4. KONTAINER BERANDA & TOP BAR FLEX SEIMBANG (MIN-WIDTH: 0 ANTI-CLIPPING HP) */
+/* 4. KONTAINER BERANDA & TOP BAR FLEX SEIMBANG (0% OVERFLOW DI HP 360px) */
 .view-container {
 flex: 1;
 width: 100%;
@@ -281,19 +282,19 @@ overflow-y: auto;
 overflow-x: hidden;
 overscroll-behavior-y: contain;
 overflow-anchor: none;
-padding: 14px 15px calc(98px + env(safe-area-inset-bottom, 0px)) 15px;
+padding: 14px 14px calc(98px + env(safe-area-inset-bottom, 0px)) 14px;
 scrollbar-width: none;
 }
 
 @media (min-width: 640px) {
 .view-container {
-padding: 18px 26px calc(102px + env(safe-area-inset-bottom, 0px)) 26px;
+padding: 18px 24px calc(104px + env(safe-area-inset-bottom, 0px)) 24px;
 }
 }
 
 @media (min-width: 960px) {
 .view-container {
-padding: 20px 36px 56px 36px;
+padding: 22px 40px 64px 40px;
 }
 }
 
@@ -318,7 +319,7 @@ margin-bottom: 13px;
 
 @media (min-width: 960px) {
 .top-bar {
-margin-bottom: 18px;
+margin-bottom: 20px;
 }
 }
 
@@ -331,8 +332,8 @@ flex-shrink: 1;
 }
 
 .circle-btn {
-width: 36px;
-height: 36px;
+width: 35px;
+height: 35px;
 border-radius: 50%;
 border: 1px solid var(--border-soft);
 background: var(--surface);
@@ -346,10 +347,10 @@ box-shadow: 0 2px 8px rgba(13, 43, 29, 0.04);
 transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
-@media (max-width: 380px) {
+@media (max-width: 390px) {
 .circle-btn {
-width: 34px;
-height: 34px;
+width: 33px;
+height: 33px;
 }
 }
 
@@ -385,17 +386,19 @@ min-width: 0;
 }
 
 .brand-name {
-font-size: 14.5px;
+font-size: 14px;
 font-weight: 800;
 letter-spacing: 0.08em;
 color: var(--dark-pine);
+white-space: nowrap;
 }
 
 .brand-sub {
-font-size: 8px;
+font-size: 7.5px;
 font-weight: 700;
 letter-spacing: 0.24em;
 color: var(--olive);
+white-space: nowrap;
 }
 
 @media (min-width: 768px) {
@@ -463,28 +466,29 @@ gap: 8px;
 }
 
 .top-custom-pill-btn {
-height: 35px;
+height: 34px;
 border-radius: 999px;
 border: none;
 background: var(--dark-pine);
 color: #ffffff;
 font-family: inherit;
-font-size: 11px;
+font-size: 10.5px;
 font-weight: 800;
 padding: 0 11px 0 9px;
 display: inline-flex;
 align-items: center;
 gap: 4px;
 cursor: pointer;
+white-space: nowrap;
 box-shadow: 0 4px 12px rgba(13, 43, 29, 0.14);
 transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
-@media (max-width: 380px) {
+@media (max-width: 390px) {
 .top-custom-pill-btn {
-height: 33px;
-font-size: 10.5px;
-padding: 0 10px 0 8px;
+height: 32px;
+font-size: 10px;
+padding: 0 9px 0 8px;
 }
 }
 
@@ -508,14 +512,14 @@ flex-shrink: 0;
 
 .music-toggle-btn {
 position: relative;
-width: 35px;
-height: 35px;
+width: 34px;
+height: 34px;
 }
 
-@media (max-width: 380px) {
+@media (max-width: 390px) {
 .music-toggle-btn {
-width: 33px;
-height: 33px;
+width: 32px;
+height: 32px;
 }
 }
 
@@ -574,7 +578,7 @@ animation-delay: 0.44s;
 50% { height: 14px; }
 }
 
-/* 5. SEARCH BAR & FILTER (PROPORSIONAL DI HP MAUPUN LAPTOP) */
+/* 5. SEARCH BAR & FILTER (SEJAJAR PENUH DENGAN GARIS TEPI HALAMAN) */
 .search-row {
 display: flex;
 align-items: center;
@@ -592,9 +596,8 @@ box-shadow: 0 3px 10px rgba(13, 43, 29, 0.03);
 
 @media (min-width: 960px) {
 .search-row {
-max-width: 720px;
-margin: 0 auto 20px auto;
-padding: 7px 8px 7px 20px;
+margin-bottom: 22px;
+padding: 8px 10px 8px 20px;
 box-shadow: 0 6px 18px rgba(13, 43, 29, 0.04);
 }
 }
@@ -647,19 +650,19 @@ background: var(--dark-pine);
 color: #ffffff;
 }
 
-/* 6. HERO BANNER (SEIMBANG & PROPORSIONAL DI HP, TABLET, LAPTOP + GESTUR SWIPE) */
+/* 6. HERO BANNER (SEIMBANG 2-KOLOM DI LAPTOP & PROPORSIONAL DI HP + SWIPE) */
 .hero-banner {
 position: relative;
 width: 100%;
 max-width: 100%;
 min-width: 0;
-height: 168px;
-min-height: 168px;
-max-height: 168px;
+height: 170px;
+min-height: 170px;
+max-height: 170px;
 border-radius: 20px;
 background: linear-gradient(135deg, var(--hero-grad-start) 0%, var(--hero-grad-end) 100%);
 color: #ffffff;
-padding: 14px 16px 22px 16px;
+padding: 14px 15px 22px 15px;
 margin-bottom: 14px;
 display: flex;
 flex-direction: column;
@@ -683,22 +686,22 @@ margin-bottom: 18px;
 
 @media (min-width: 960px) {
 .hero-banner {
-height: 238px;
-min-height: 238px;
-max-height: 238px;
+height: 246px;
+min-height: 246px;
+max-height: 246px;
 border-radius: 26px;
-padding: 26px 42px 32px 42px;
-margin-bottom: 22px;
+padding: 28px 44px 34px 44px;
+margin-bottom: 24px;
 }
 }
 
 .hero-banner::before {
 content: '';
 position: absolute;
-right: 220px;
+right: 240px;
 top: -60px;
-width: 210px;
-height: 210px;
+width: 220px;
+height: 220px;
 border-radius: 50%;
 background: rgba(255, 255, 255, 0.06);
 pointer-events: none;
@@ -718,8 +721,8 @@ pointer-events: none;
 
 @media (min-width: 960px) {
 .hero-banner::after {
-width: 260px;
-height: 260px;
+width: 280px;
+height: 280px;
 right: -18px;
 bottom: -48px;
 }
@@ -739,6 +742,9 @@ z-index: 2;
 
 @media (min-width: 960px) {
 .hero-grid {
+display: grid;
+grid-template-columns: 1.45fr 0.75fr;
+align-items: center;
 gap: 36px;
 }
 }
@@ -750,12 +756,6 @@ height: 100%;
 display: flex;
 flex-direction: column;
 align-items: flex-start;
-}
-
-@media (min-width: 960px) {
-.hero-content {
-max-width: 640px;
-}
 }
 
 .hero-badge {
@@ -774,8 +774,8 @@ text-transform: uppercase;
 @media (min-width: 960px) {
 .hero-badge {
 font-size: 10px;
-padding: 4.5px 13px;
-margin-bottom: 9px;
+padding: 4.5px 14px;
+margin-bottom: 10px;
 }
 }
 
@@ -799,7 +799,7 @@ margin-bottom: 6px;
 
 @media (min-width: 960px) {
 .hero-title {
-font-size: 27px;
+font-size: 28px;
 line-height: 1.18;
 letter-spacing: -0.015em;
 margin-bottom: 8px;
@@ -826,9 +826,9 @@ margin-bottom: 10px;
 
 @media (min-width: 960px) {
 .hero-desc {
-font-size: 14px;
-line-height: 1.46;
-max-width: 580px;
+font-size: 14.5px;
+line-height: 1.48;
+max-width: 620px;
 margin-bottom: 14px;
 }
 }
@@ -893,10 +893,10 @@ align-items: center;
 justify-content: center;
 }
 
-@media (max-width: 399px) {
+@media (max-width: 400px) {
 .hero-visual svg {
-width: 74px;
-height: 70px;
+width: 72px;
+height: 68px;
 }
 }
 
@@ -909,8 +909,8 @@ height: 118px;
 
 @media (min-width: 960px) {
 .hero-visual {
-width: 260px;
-height: 174px;
+width: 100%;
+height: 178px;
 border-radius: 22px;
 background: rgba(255, 255, 255, 0.14);
 border: 1px solid rgba(255, 255, 255, 0.24);
@@ -918,8 +918,8 @@ backdrop-filter: blur(6px);
 padding: 12px;
 }
 .hero-visual svg {
-width: 158px;
-height: 148px;
+width: 162px;
+height: 152px;
 }
 }
 
@@ -960,17 +960,17 @@ background: #ffffff;
 .studio-trust-strip {
 display: grid;
 grid-template-columns: repeat(3, minmax(0, 1fr));
-gap: 9px;
+gap: 7px;
 width: 100%;
 max-width: 100%;
 min-width: 0;
-margin-bottom: 15px;
+margin-bottom: 16px;
 }
 
 @media (min-width: 960px) {
 .studio-trust-strip {
-gap: 16px;
-margin-bottom: 24px;
+gap: 18px;
+margin-bottom: 26px;
 }
 }
 
@@ -978,40 +978,51 @@ margin-bottom: 24px;
 background: var(--surface);
 border: 1px solid var(--border-soft);
 border-radius: 15px;
-padding: 9px 8px;
+padding: 8px 4px;
 text-align: center;
 min-width: 0;
+overflow: hidden;
 box-shadow: 0 2px 8px rgba(13, 43, 29, 0.025);
 }
 
 @media (min-width: 960px) {
 .studio-trust-pill {
-padding: 13px 14px;
+padding: 15px 18px;
 border-radius: 18px;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 12px;
+text-align: left;
 }
 }
 
 .trust-num {
 display: block;
-font-size: 13px;
+font-size: 12.5px;
 font-weight: 800;
 color: var(--dark-pine);
+line-height: 1.2;
 }
 
 .trust-lbl {
 display: block;
-font-size: 9.5px;
+font-size: 9px;
 font-weight: 600;
 color: var(--text-muted);
 margin-top: 2px;
+line-height: 1.25;
+white-space: normal;
+word-break: break-word;
 }
 
 @media (min-width: 960px) {
 .trust-num {
-font-size: 16px;
+font-size: 18px;
 }
 .trust-lbl {
-font-size: 11.5px;
+font-size: 12.5px;
+margin-top: 0;
 }
 }
 
@@ -1028,7 +1039,7 @@ margin-bottom: 10px;
 
 @media (min-width: 960px) {
 .section-head {
-margin-bottom: 14px;
+margin-bottom: 15px;
 }
 }
 
@@ -1041,7 +1052,7 @@ min-width: 0;
 
 @media (min-width: 960px) {
 .section-title {
-font-size: 17.5px;
+font-size: 18px;
 }
 }
 
@@ -1085,14 +1096,14 @@ max-width: 100%;
 min-width: 0;
 overflow: visible;
 padding-bottom: 0;
-margin-bottom: 15px;
+margin-bottom: 16px;
 }
 
 @media (min-width: 960px) {
 .cat-scroll.cat-grid-4 {
 grid-template-columns: repeat(4, minmax(0, 1fr));
-gap: 16px;
-margin-bottom: 24px;
+gap: 18px;
+margin-bottom: 26px;
 }
 }
 
@@ -1117,34 +1128,29 @@ transition: all 0.18s ease;
 .cat-scroll.cat-grid-4 .cat-pill {
 width: 100%;
 min-width: 0;
+max-width: 100%;
+overflow: hidden;
 border-radius: 15px;
-padding: 9px 10px;
-gap: 8px;
+padding: 8px 9px;
+gap: 7px;
 justify-content: flex-start;
 white-space: normal;
 text-align: left;
 box-shadow: 0 2px 8px rgba(13, 43, 29, 0.03);
 }
 
-@media (max-width: 380px) {
-.cat-scroll.cat-grid-4 .cat-pill {
-padding: 8px 9px;
-gap: 7px;
-}
-}
-
 @media (min-width: 960px) {
 .cat-scroll.cat-grid-4 .cat-pill {
-border-radius: 17px;
-padding: 13px 16px;
+border-radius: 18px;
+padding: 14px 16px;
 gap: 12px;
 }
 }
 
 .cat-pill-icon {
-width: 25px;
-height: 25px;
-border-radius: 9px;
+width: 24px;
+height: 24px;
+border-radius: 8px;
 background: var(--surface-soft);
 color: var(--dark-pine);
 display: inline-flex;
@@ -1155,8 +1161,8 @@ flex-shrink: 0;
 
 @media (min-width: 960px) {
 .cat-pill-icon {
-width: 32px;
-height: 32px;
+width: 34px;
+height: 34px;
 border-radius: 10px;
 }
 }
@@ -1172,7 +1178,7 @@ word-break: break-word;
 
 @media (min-width: 960px) {
 .cat-pill-label {
-font-size: 12.5px;
+font-size: 13px;
 }
 }
 
@@ -1187,7 +1193,7 @@ background: rgba(255, 255, 255, 0.16);
 color: var(--gold-amber);
 }
 
-/* Custom Request Callout */
+/* Custom Request Callout (Vertikal Rapi di HP Sempit, Mendatar Lega di Tablet & Laptop) */
 .custom-callout {
 width: 100%;
 max-width: 100%;
@@ -1195,48 +1201,61 @@ min-width: 0;
 background: var(--dark-pine);
 color: #ffffff;
 border-radius: 18px;
-padding: 13px 14px;
+padding: 14px;
 display: flex;
-align-items: center;
+flex-direction: column;
+align-items: flex-start;
 justify-content: space-between;
-gap: 12px;
+gap: 10px;
 margin-bottom: 18px;
 box-shadow: 0 6px 18px rgba(13, 43, 29, 0.1);
 }
 
 .custom-callout > div {
+width: 100%;
 min-width: 0;
+}
+
+@media (min-width: 640px) {
+.custom-callout {
+flex-direction: row;
+align-items: center;
+padding: 16px 20px;
+gap: 16px;
+}
+.custom-callout > div {
 flex: 1;
+}
 }
 
 @media (min-width: 960px) {
 .custom-callout {
-border-radius: 20px;
-padding: 18px 24px;
-margin-bottom: 28px;
-gap: 20px;
+border-radius: 22px;
+padding: 20px 28px;
+margin-bottom: 30px;
+gap: 24px;
 }
 }
 
 .custom-callout h4 {
-font-size: 12px;
+font-size: 12.5px;
 font-weight: 800;
 margin-bottom: 3px;
 }
 
 .custom-callout p {
-font-size: 10.2px;
-line-height: 1.4;
-color: rgba(255, 255, 255, 0.85);
+font-size: 10.5px;
+line-height: 1.42;
+color: rgba(255, 255, 255, 0.86);
 }
 
 @media (min-width: 960px) {
 .custom-callout h4 {
-font-size: 15px;
+font-size: 15.5px;
 margin-bottom: 4px;
 }
 .custom-callout p {
-font-size: 12.5px;
+font-size: 13px;
 }
 }
 
@@ -1245,9 +1264,9 @@ background: var(--gold-amber);
 color: var(--charcoal);
 border: none;
 border-radius: 999px;
-padding: 8px 13px;
+padding: 8px 15px;
 font-family: inherit;
-font-size: 10.5px;
+font-size: 11px;
 font-weight: 800;
 white-space: nowrap;
 cursor: pointer;
@@ -1256,17 +1275,17 @@ flex-shrink: 0;
 
 @media (min-width: 960px) {
 .btn-gold-pill {
-padding: 11px 22px;
+padding: 11px 24px;
 font-size: 12.5px;
 }
 }
 
-/* 8. PRODUCT GRID RESPONSIF (2 KOLOM HP 50%:50%, 3 KOLOM TABLET, 4 KOLOM DESKTOP) */
+/* 8. PRODUCT GRID RESPONSIF (2 KOLOM HP 50%:50%, 3 KOLOM TABLET/LAPTOP KECIL, 4 KOLOM DESKTOP) */
 .product-grid {
 display: grid;
 grid-template-columns: repeat(2, minmax(0, 1fr));
-gap: 11px;
-margin-bottom: 20px;
+gap: 10px;
+margin-bottom: 22px;
 width: 100%;
 max-width: 100%;
 min-width: 0;
@@ -1281,9 +1300,16 @@ gap: 16px;
 
 @media (min-width: 960px) {
 .product-grid {
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 22px;
+margin-bottom: 30px;
+}
+}
+
+@media (min-width: 1140px) {
+.product-grid {
 grid-template-columns: repeat(4, minmax(0, 1fr));
 gap: 22px;
-margin-bottom: 28px;
 }
 }
 
@@ -1304,6 +1330,7 @@ animation: shimmerLoad 1.2s infinite;
 
 .product-card {
 width: 100%;
+max-width: 100%;
 min-width: 0;
 overflow: hidden;
 background: var(--surface);
@@ -1320,7 +1347,7 @@ transition: transform 0.18s ease, box-shadow 0.18s ease;
 @media (min-width: 960px) {
 .product-card {
 border-radius: 22px;
-padding: 12px;
+padding: 13px;
 }
 .product-card:hover {
 transform: translateY(-3px);
@@ -1477,7 +1504,7 @@ margin-top: auto;
 display: flex;
 align-items: flex-end;
 justify-content: space-between;
-gap: 6px;
+gap: 5px;
 min-width: 0;
 }
 
@@ -1503,7 +1530,7 @@ font-size: 10px;
 
 .card-price {
 display: block;
-font-size: 11.5px;
+font-size: 11px;
 font-weight: 800;
 color: var(--dark-pine);
 white-space: nowrap;
@@ -1525,9 +1552,9 @@ background: var(--charcoal);
 color: #ffffff;
 border: none;
 border-radius: 999px;
-padding: 5px 8px;
+padding: 5px 7px;
 font-family: inherit;
-font-size: 9.5px;
+font-size: 9px;
 font-weight: 800;
 cursor: pointer;
 flex-shrink: 0;
@@ -1595,15 +1622,15 @@ cursor: pointer;
 width: 100%;
 max-width: 100%;
 min-width: 0;
-margin-top: 20px;
-padding-top: 16px;
+margin-top: 22px;
+padding-top: 18px;
 border-top: 1px solid var(--border-soft);
 }
 
 @media (min-width: 960px) {
 .partner-showcase-section {
-margin-top: 32px;
-padding-top: 24px;
+margin-top: 36px;
+padding-top: 28px;
 }
 }
 
@@ -1618,7 +1645,7 @@ margin-bottom: 12px;
 @media (min-width: 960px) {
 .partner-section-sub {
 font-size: 12.5px;
-margin-bottom: 16px;
+margin-bottom: 18px;
 }
 }
 
@@ -1636,8 +1663,8 @@ scrollbar-width: none;
 
 @media (min-width: 960px) {
 .partner-logos-scroll {
-gap: 14px;
-margin-bottom: 18px;
+gap: 16px;
+margin-bottom: 20px;
 }
 }
 
@@ -1662,9 +1689,9 @@ transition: transform 0.16s ease, border-color 0.16s ease;
 
 @media (min-width: 960px) {
 .partner-logo-card {
-width: 156px;
-min-width: 156px;
-padding: 14px 12px;
+width: 160px;
+min-width: 160px;
+padding: 15px 12px;
 border-radius: 18px;
 }
 }
@@ -1699,9 +1726,9 @@ padding: 4px;
 
 @media (min-width: 960px) {
 .partner-logo-frame {
-width: 62px;
-height: 62px;
-margin-bottom: 9px;
+width: 64px;
+height: 64px;
+margin-bottom: 10px;
 }
 }
 
@@ -1758,7 +1785,7 @@ word-break: break-word;
 
 @media (min-width: 960px) {
 .partner-biz-name {
-font-size: 12px;
+font-size: 12.5px;
 }
 }
 
@@ -1795,7 +1822,7 @@ user-select: none;
 
 @media (min-width: 960px) {
 .partner-testi-spotlight {
-padding: 18px 24px;
+padding: 20px 26px;
 border-radius: 20px;
 }
 }
@@ -1833,7 +1860,7 @@ margin-bottom: 10px;
 
 @media (min-width: 960px) {
 .partner-testi-quote {
-font-size: 13px;
+font-size: 13.5px;
 }
 }
 
@@ -1973,7 +2000,7 @@ position: absolute;
 left: 0;
 right: 0;
 bottom: 0;
-padding: 8px 15px calc(12px + env(safe-area-inset-bottom, 0px)) 15px;
+padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px)) 14px;
 background: linear-gradient(to top, var(--bg-app) 76%, rgba(244, 247, 245, 0));
 z-index: 30;
 pointer-events: none;
@@ -2826,9 +2853,9 @@ color: var(--text-main);
 white-space: nowrap;
 }
 
-@media (max-width: 380px) {
+@media (max-width: 390px) {
 .price-block-val {
-font-size: 14.5px;
+font-size: 14px;
 }
 }
 
@@ -2876,15 +2903,15 @@ white-space: nowrap;
 box-shadow: 0 8px 18px rgba(104, 159, 56, 0.28);
 }
 
-@media (max-width: 380px) {
+@media (max-width: 390px) {
 .btn-wa-round {
-width: 39px;
-height: 39px;
+width: 38px;
+height: 38px;
 }
 .btn-primary-checkout {
-height: 39px;
-font-size: 11.5px;
-padding: 0 12px;
+height: 38px;
+font-size: 11px;
+padding: 0 11px;
 }
 }
 
